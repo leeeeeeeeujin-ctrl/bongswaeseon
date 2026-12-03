@@ -22580,6 +22580,14 @@ window.BGM = (() => {
 // Steps: { bg }, { show, at, expr, face }, { hide }, { say, text, expr }, { nar }, { me }, { choice: [[label, [steps]]] },
 //        { title: [small, big] }, { black }, { flash }, { shake }, { wait }
 //        { mono } (a line alone in the middle of a dark screen), { sys } (the link's voice); "{name}" is the player's name
+// Trial steps (STORY_MAP_C1·C3; a story-only stage whose script has a testimony keeps its progress and counts only when seen through):
+//        { evidence: { id, name, text, pic } } into the notebook · { flag: "x" | [..] } · { if: "x" | "!x" | [..], then: [steps], else: [steps] } (a flag or an evidence id)
+//        { checkpoint: "c2" } (leaving and coming back starts here) · { callout: "잠깐만요" } (the red band) · { simulate: "SIM-1", give: {evidence} } (stand-in for the flashback stage)
+//        { testimony: { id, title, by, hp: 5, cost: 1, lines: [line], wrong: [steps], fail: [steps], done: [steps] } }
+//          line: { t: "text, {{m1|word}} a word the witness cannot say, {{m9|word|x}} one that opens to broken letters", if: flag, hint: flag,
+//                  press: [steps], nohit: [steps] (anything laid here costs nothing), wrong: [steps],
+//                  hits: [{ ev: "E2" | [..], main: true, open: "m1", flag, ok: [steps] }], sim: { label, if, steps } }
+//          the testimony ends when every main hit is found; a wrong piece costs `cost`; at 0 the testimony starts over from its first line
 // Yui's faces: neutral smile closed pray strain shout wince startle red
 // illustrated standing sprites: base image and face patches (x, y in the base image's pixels)
 window.BSL_STAND = {
@@ -25384,6 +25392,54 @@ window.BSL_DEV = true;
   .story .choices div:hover { background:#ffd400; color:#111; }
   .story .title { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding-left:140px; background:rgba(0,0,0,.55); opacity:0; transition:opacity 1s; }
   .story .title .a { font-size:21px; color:#ffd400; letter-spacing:.3em; } .story .title .b { font-size:72px; font-weight:900; margin-top:6px; } .story .title .c { width:420px; height:2px; background:linear-gradient(90deg,#fff,transparent); margin-top:18px; }
+  /* the trial (STORY_MAP_C1·C3): a testimony panel, the notebook, a word the witness cannot say, the evidence card, the callout */
+  .story .testi { position:absolute; left:0; right:0; bottom:0; height:270px; z-index:3; background:linear-gradient(transparent, rgba(6,8,12,.86) 24%, rgba(6,8,12,.96)); }
+  .story .testi .th { position:absolute; left:200px; top:34px; display:flex; align-items:baseline; gap:14px; }
+  .story .testi .th .k { font-size:14px; font-weight:700; letter-spacing:.32em; color:#ff7a45; }
+  .story .testi .th .n { font-size:24px; font-weight:900; color:#fff; } .story .testi .tb, .story .nb .tb { color:#e8ecf2; }
+  .story .testi .th .by { font-size:16px; color:#9aa0aa; }
+  .story .testi .hp { position:absolute; right:200px; top:40px; display:flex; gap:7px; }
+  .story .testi .hp i { width:26px; height:10px; background:#ffd400; transform:skewX(-24deg); box-shadow:0 0 8px rgba(255,212,0,.5); transition:background .3s; }
+  .story .testi .hp i.off { background:rgba(255,255,255,.14); box-shadow:none; }
+  .story .testi .ln { position:absolute; left:200px; right:200px; top:84px; font-size:23px; line-height:1.75; color:#ffe2a8; min-height:82px; word-break:keep-all; animation:lnIn .3s ease-out; }
+  @keyframes lnIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
+  .story .testi .ln .no { font-size:14px; font-weight:700; color:#ff9a6b; letter-spacing:.12em; margin-right:14px; vertical-align:2px; }
+  .story .testi .ln .hint { display:inline-block; width:22px; height:22px; margin-right:8px; border-radius:50%; background:#ff7a45; color:#111; font-size:15px; text-align:center; line-height:22px; vertical-align:2px; }
+  .story .mask { display:inline-block; height:1.05em; vertical-align:-.16em; margin:0 .12em; background:#050506; border:1px solid rgba(255,255,255,.42); box-shadow:inset 0 0 0 2px #000; }
+  .story .opened { color:#7fe3ff; font-weight:800; border-bottom:2px solid rgba(127,227,255,.6); }
+  .story .broken { display:inline-block; color:#c38bff; font-weight:800; letter-spacing:.12em; animation:brk .18s steps(2) infinite; }
+  @keyframes brk { 0% { transform:translateX(0); opacity:1; } 50% { transform:translateX(1px); opacity:.7; } 100% { transform:translateX(-1px); opacity:1; } }
+  .story .testi .nav { position:absolute; left:200px; right:200px; bottom:26px; display:flex; align-items:center; gap:10px; }
+  .story .testi .sp { flex:1; }
+  .story .tb { padding:10px 24px; font-size:18px; font-weight:800; background:rgba(12,13,15,.92); border:1px solid rgba(255,255,255,.4); color:#e8ecf2; cursor:pointer; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+  .story .tb:hover { background:#ffd400; color:#111; }
+  .story .tb.nv { padding:10px 18px; }
+  .story .tb.press { border-color:#ffd400; color:#ffd400; } .story .tb.pres { border-color:#ff7a45; color:#ff9a6b; } .story .tb.sim { border-color:#7fe3ff; color:#7fe3ff; }
+  .story .tb.press:hover, .story .tb.pres:hover, .story .tb.sim:hover { color:#111; }
+  .story .tb.dis { opacity:.35; pointer-events:none; }
+  .story .tban { position:absolute; left:0; right:0; top:250px; z-index:6; text-align:center; opacity:0; transition:opacity .4s; pointer-events:none; }
+  .story .tban::before { content:""; position:absolute; left:0; right:0; top:-26px; bottom:-26px; background:linear-gradient(90deg,transparent,rgba(0,0,0,.78) 28%,rgba(0,0,0,.78) 72%,transparent); z-index:-1; }
+  .story .tban .a { font-size:20px; letter-spacing:.6em; color:#ff7a45; font-weight:700; } .story .tban .b { font-size:46px; font-weight:900; color:#fff; margin-top:6px; } .story .tban .c { font-size:18px; color:#9aa0aa; margin-top:6px; }
+  .story .nb { position:absolute; inset:0; z-index:8; background:rgba(0,0,0,.62); display:flex; align-items:center; justify-content:center; }
+  .story .nb .pan { position:relative; width:1000px; height:560px; color:#e8ecf2; background:#0c0e12; border:1px solid rgba(255,255,255,.28); display:grid; grid-template-columns:400px 1fr; grid-template-rows:58px 1fr 72px; }
+  .story .nb .hd { grid-column:1/3; padding:16px 26px; font-size:20px; font-weight:900; border-bottom:1px solid rgba(255,255,255,.14); }
+  .story .nb .hd .en { color:#ffd400; letter-spacing:.3em; font-size:14px; margin-right:12px; } .story .nb .hd small { color:#9aa0aa; margin-left:8px; font-size:15px; font-weight:500; }
+  .story .nb .list { overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; border-right:1px solid rgba(255,255,255,.1); }
+  .story .nb .it { padding:12px 16px; font-size:18px; border:1px solid rgba(255,255,255,.16); cursor:pointer; flex:none; }
+  .story .nb .it.on { border-color:#ffd400; background:rgba(255,212,0,.1); } .story .nb .it .id { font-size:13px; color:#8b919b; margin-right:10px; letter-spacing:.08em; }
+  .story .nb .det { padding:26px 30px; overflow-y:auto; } .story .nb .det h4 { margin:0 0 14px; font-size:26px; color:#fff; } .story .nb .det p { margin:0; font-size:18px; line-height:1.75; color:#d6d9de; white-space:pre-wrap; word-break:keep-all; }
+  .story .nb .det .pic { height:200px; margin-bottom:16px; background:center/contain no-repeat; }
+  .story .nb .bts { grid-column:1/3; display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:12px 26px; border-top:1px solid rgba(255,255,255,.14); }
+  .story .nb .bts .q { flex:1; font-size:16px; color:#ffe2a8; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .story .nb .empty { color:#8b919b; padding:12px; }
+  .story .evget { position:absolute; left:50%; top:120px; z-index:7; width:520px; margin-left:-260px; padding:18px 26px; background:rgba(10,14,18,.95); border:1px solid #7fe3ff; box-shadow:0 0 24px rgba(127,227,255,.25); opacity:0; transform:translateY(-12px); transition:opacity .35s, transform .35s; pointer-events:none; }
+  .story .evget.in { opacity:1; transform:none; } .story .evget .k { font-size:13px; letter-spacing:.32em; color:#7fe3ff; } .story .evget .n { font-size:24px; font-weight:900; margin:6px 0; color:#fff; } .story .evget .t { font-size:16px; color:#c9ced6; line-height:1.6; }
+  .story .callout { position:absolute; left:0; right:0; top:240px; height:170px; z-index:7; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,transparent,rgba(150,22,10,.94) 16%,rgba(150,22,10,.94) 84%,transparent); animation:coIn 1.25s ease-out forwards; pointer-events:none; }
+  .story .callout::before, .story .callout::after { content:""; position:absolute; left:8%; right:8%; height:3px; background:linear-gradient(90deg,transparent,#fff 20%,#fff 80%,transparent); } .story .callout::before { top:10px; } .story .callout::after { bottom:10px; }
+  .story .callout span { font-size:80px; font-weight:900; color:#fff; letter-spacing:.06em; text-shadow:4px 4px 0 #000; }
+  @keyframes coIn { 0% { transform:skewY(-4deg) scaleY(0); opacity:1; } 12% { transform:skewY(-4deg) scaleY(1.1); } 22%, 78% { transform:skewY(-4deg) scaleY(1); opacity:1; } 100% { transform:skewY(-4deg) scaleY(1); opacity:0; } }
+  .story .hpflash { position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(ellipse at center, transparent 40%, rgba(200,20,10,.55)); animation:hpf .7s ease-out forwards; }
+  @keyframes hpf { from { opacity:1; } to { opacity:0; } }
   .story .black { position:absolute; inset:0; background:#000; pointer-events:none; opacity:0; transition:opacity .7s; z-index:4; }
   /* documents handed over in a scene: a note, a leaflet, a newspaper, a wanted poster */
   .story .sdoc { position:absolute; left:50%; top:47%; width:400px; height:540px; box-sizing:border-box; padding:150px 54px 60px; color:#2b2118; font-family:"Noto Serif KR",serif; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; opacity:0; transform:translate(-50%,-44%) rotate(2deg) scale(.94); transition:opacity .45s, transform .45s; filter:drop-shadow(0 16px 26px rgba(0,0,0,.7)); z-index:7; text-align:center; }
@@ -28466,7 +28522,8 @@ window.BSL_DEV = true;
       const bts = h("div", "tm-bts"), g = h("div", "btn go st", `<i class="wm"><svg viewBox="0 0 120 50"><use href="#wm-net"/></svg></i><div class="a">${read ? "다시 열람" : "스토리 열람"}</div><div class="b"><span>기력 소모 없음</span></div>`);
       g.onclick = () => {
         (S.seen = S.seen || {})[m.story] = 1; save();
-        playStory(m.story, () => { const r = S.stages[s.code] || (S.stages[s.code] = { stars: 0, clears: 0 }); r.clears++; r.stars = Math.max(r.stars, 1); save(); go("terminal", sel); });
+        const trial = JSON.stringify(STORIES[m.story] || []).includes('"testimony"');   // a trial (STORY_MAP_C1·C3) keeps its progress and only counts once seen through
+        playStory(m.story, (res = {}) => { if (!(trial && res.skipped)) { const r = S.stages[s.code] || (S.stages[s.code] = { stars: 0, clears: 0 }); r.clears++; r.stars = Math.max(r.stars, 1); save(); } go("terminal", sel); }, { trial, trialKey: s.code });
       };
       bts.append(g); d.appendChild(bts); return d;
     }
@@ -29291,7 +29348,7 @@ window.BSL_DEV = true;
     }
     g.restore();
   }
-  window.__bslPlay = (key) => playStory(key, () => {});   // for checking a scene on its own
+  window.__bslPlay = (key, o) => playStory(key, (r) => { window.__bslLast = r || {}; }, o || {});   // for checking a scene on its own (o.trial: as its stage would, keeping trial progress)
   /* the test build only (window.BSL_DEV, set by deploy_dev.sh): every story scene in a list, read in any order without playing the stage */
   if (window.BSL_DEV) {   /* test build: frames per second and the worst frame of the last second, bottom right */
     const fp = document.createElement("div"); fp.style.cssText = "position:fixed;right:6px;bottom:6px;z-index:9999;font:700 11px monospace;color:#9f9;background:rgba(0,0,0,.55);padding:2px 5px;pointer-events:none"; document.body.appendChild(fp);
@@ -29328,6 +29385,92 @@ window.BSL_DEV = true;
     const log = [];
     let auto = false, typing = null, waitClick = false, ended = false, stack = [{ list: script, i: 0 }], speakingId = null;
     const X = { l: 330, c: 640, r: 950, ll: 200, rr: 1080 };
+    /* ---- the trial (STORY_MAP_C1·C3): testimony, notebook, evidence, flags, checkpoints.
+       What is found and solved lives in S.trial[code] only when the scene is played as its stage (opt.trial); read from the viewer it is a scratch copy that goes when the scene ends ---- */
+    const tkey = opt.trialKey || String(key).split(":")[0];
+    const blankTR = () => ({ ev: [], flags: {}, solved: {}, cp: null });
+    const TR = opt.trial ? ((S.trial = S.trial || {})[tkey] = (S.trial[tkey] || blankTR())) : blankTR();
+    const trSave = () => { if (opt.trial) save(); };
+    let ff = opt.trial && TR.cp && JSON.stringify(script).includes(`"checkpoint":"${TR.cp}"`) ? TR.cp : null;   // picking a trial up again: run quietly to the last checkpoint
+    let testi = null;   // the testimony on screen: { T, hp, cur, el }
+    const hasEv = (id) => TR.ev.some((e) => e.id === id);
+    const giveEv = (e) => { if (hasEv(e.id)) return false; TR.ev.push({ id: e.id, name: e.name, text: e.text || "", pic: e.pic || "" }); trSave(); return true; };
+    const flagOn = (f) => f[0] === "!" ? !(TR.flags[f.slice(1)] || hasEv(f.slice(1))) : !!(TR.flags[f] || hasEv(f));   // a flag, or a piece of evidence by its id; "!x" is its absence
+    const hitKey = (T, l, q) => `${T.id || "t"}:${T.lines.indexOf(l)}:${[].concat(q.ev).join("/")}`;
+    // a testimony line: "{{m1|악마}}" is a word the witness cannot say, a blank box until mask m1 is opened; "{{m9|누구|x}}" opens to letters nobody can read
+    const GLY = "▚▞▓░▒█◆◇※¤§▙▟";
+    const lineHTML = (t) => esc(fill(t)).replace(/\{\{([^|}]+)\|([^|}]+)(\|x)?\}\}/g, (m, id, word, bro) => {
+      const n = Math.max(2, [...word].length);
+      if (!TR.flags["mask:" + id]) return `<span class="mask" style="width:${(n * 1.05).toFixed(2)}em"></span>`;
+      if (bro) { let o = ""; for (let k = 0; k < Math.max(3, n); k++) o += GLY[(k * 7 + n * 3 + id.length) % GLY.length]; return `<span class="broken">${o}</span>`; }
+      return `<span class="opened">${word}</span>`;
+    });
+    const visLines = () => testi.T.lines.filter((l) => !l.if || [].concat(l.if).every(flagOn));
+    function testiShow() {
+      const T = testi.T, vis = visLines();
+      if (!testi.cur || !vis.includes(testi.cur)) testi.cur = vis[0];
+      const cur = testi.cur, i = vis.indexOf(cur), max = T.hp || 5;
+      dlg.style.visibility = "hidden"; speakingId = T.by || null;
+      if (!testi.el) { testi.el = h("div", "testi"); box.appendChild(testi.el); }
+      const el = testi.el; el.hidden = false;
+      const sim = cur.sim && (!cur.sim.if || [].concat(cur.sim.if).every(flagOn)) ? cur.sim : null;
+      el.innerHTML = `<div class="th"><span class="k en">TESTIMONY</span><span class="n">${esc(fill(T.title || "증언"))}</span>${T.by ? `<span class="by">${esc(speaker(T.by).main)}</span>` : ""}</div>
+        <div class="hp">${Array.from({ length: max }, (_, k) => `<i class="${k < testi.hp ? "" : "off"}"></i>`).join("")}</div>
+        <div class="ln"><span class="no en">${i + 1} / ${vis.length}</span>${cur.hint && flagOn(cur.hint) ? `<b class="hint">!</b>` : ""}${lineHTML(cur.t)}</div>
+        <div class="nav"><div class="tb nv${i > 0 ? "" : " dis"}" data-a="prev">◀</div><div class="tb nv" data-a="nextl">▶</div><div class="sp"></div>${sim ? `<div class="tb sim" data-a="sim">${esc(sim.label || "그 말대로라면?")}</div>` : ""}<div class="tb press" data-a="press">추궁</div><div class="tb pres" data-a="pres">제시</div><div class="tb" data-a="nb">수첩</div></div>`;
+      el.onclick = (ev) => ev.stopPropagation();
+      el.querySelectorAll(".tb").forEach((b) => b.onclick = (ev) => {
+        ev.stopPropagation(); const a = b.dataset.a;
+        if (a === "prev") { testi.cur = vis[Math.max(0, i - 1)]; return testiShow(); }
+        if (a === "nextl") { testi.cur = vis[(i + 1) % vis.length]; return testiShow(); }   // past the last line it comes round to the first, as a witness repeats himself
+        if (a === "nb") return openNb(false);
+        if (a === "pres") return openNb(true);
+        el.hidden = true;
+        if (a === "press") { log.push({ name: S.name || "지휘관", text: "추궁 — " + lineHTML(cur.t).replace(/<[^>]+>/g, "□").replace(/&[a-z]+;/g, ""), me: true }); stack.push({ list: [...(cur.press || [{ say: T.by, text: "…말씀드린 그대로입니다." }]), { _testi: 1 }], i: 0 }); return next(); }
+        if (a === "sim") { stack.push({ list: [...(sim.steps || []), { _testi: 1 }], i: 0 }); return next(); }
+      });
+    }
+    function testiClose() { if (testi && testi.el) testi.el.remove(); testi = null; dlg.style.visibility = ""; }
+    function testiPresent(evId) {
+      const T = testi.T, cur = testi.cur, e = TR.ev.find((q) => q.id === evId);
+      testi.el.hidden = true;
+      log.push({ name: S.name || "지휘관", text: "제시 — " + (e ? fill(e.name) : evId), me: true });
+      const hit = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId));
+      if (hit) {
+        TR.solved[hitKey(T, cur, hit)] = 1;
+        if (hit.open) TR.flags["mask:" + hit.open] = 1;
+        if (hit.flag) [].concat(hit.flag).forEach((f) => { TR.flags[f] = 1; });
+        trSave();
+        const finished = hit.main && !T.lines.some((l) => (l.hits || []).some((q) => q.main && !TR.solved[hitKey(T, l, q)]));
+        const steps = [...(hit.ok || [])];
+        if (finished) { testiClose(); steps.push(...(T.done || [])); } else steps.push({ _testi: 1 });
+        stack.push({ list: steps, i: 0 }); return next();
+      }
+      if (cur.nohit) { stack.push({ list: [...cur.nohit, { _testi: 1 }], i: 0 }); return next(); }   // a line nothing can be laid against: it costs nothing, it just gets nowhere
+      testi.hp = Math.max(0, testi.hp - (T.cost || 1));
+      const fx = h("div", "hpflash"); box.appendChild(fx); setTimeout(() => fx.remove(), 800);
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      const steps = [...(cur.wrong || T.wrong || [{ say: T.by, text: "…그게 지금 무슨 상관입니까." }])];
+      if (testi.hp <= 0) steps.push(...(T.fail || [{ sys: "내구 한계. 증언을 처음부터 다시 듣습니다." }]), { _testi: 1, reset: 1 });
+      else steps.push({ _testi: 1 });
+      stack.push({ list: steps, i: 0 }); next();
+    }
+    function openNb(present) {
+      const nb = h("div", "nb"); box.appendChild(nb);
+      let sel = TR.ev.length ? TR.ev[TR.ev.length - 1].id : null;
+      const draw = () => {
+        const e = TR.ev.find((q) => q.id === sel);
+        nb.innerHTML = `<div class="pan"><div class="hd"><span class="en">NOTEBOOK</span>수첩<small>${TR.ev.length}</small></div>
+          <div class="list">${TR.ev.map((q) => `<div class="it${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}"><span class="id en">${esc(q.id)}</span>${esc(fill(q.name))}</div>`).join("") || `<div class="empty">아직 적은 것이 없다.</div>`}</div>
+          <div class="det">${e ? `${e.pic && ART[e.pic] ? `<div class="pic" style="background-image:url(${ART[e.pic]})"></div>` : ""}<h4>${esc(fill(e.name))}</h4><p>${esc(fill(e.text))}</p>` : ""}</div>
+          <div class="bts">${present && testi ? `<div class="q">${lineHTML(testi.cur.t)}</div><div class="tb pres${e ? "" : " dis"}">이걸 댄다</div>` : ""}<div class="tb cl">닫기</div></div></div>`;
+        nb.querySelectorAll(".it").forEach((it) => it.onclick = (ev) => { ev.stopPropagation(); sel = it.dataset.id; draw(); });
+        nb.querySelector(".cl").onclick = (ev) => { ev.stopPropagation(); nb.remove(); };
+        const p = nb.querySelector(".tb.pres"); if (p && e) p.onclick = (ev) => { ev.stopPropagation(); nb.remove(); testiPresent(sel); };
+      };
+      nb.onclick = (ev) => ev.stopPropagation();
+      draw();
+    }
     let t0 = performance.now();
     let lastT = 0;
     function frame(now) {
@@ -29394,6 +29537,36 @@ window.BSL_DEV = true;
       while (stack.length && stack[stack.length - 1].i >= stack[stack.length - 1].list.length) stack.pop();
       if (!stack.length) return end();
       const top = stack[stack.length - 1], s = top.list[top.i++];
+      if (ff) {   // resuming a trial: what sets the scene is put in place at once, everything said or done before the checkpoint is passed over
+        if (s.checkpoint !== undefined || s.evidence || s.flag !== undefined || s.if !== undefined) { /* handled below; they know about ff */ }
+        else if (s.bg !== undefined) { bg.style.backgroundImage = s.bg ? `url(${artOf(s.bg)})` : "none"; bg.style.opacity = 1; return next(); }
+        else if (s.show) { chars[s.show] = { at: s.at || "c", expr: s.expr, face: s.face, out: false, a: 1, x: X[s.at || "c"] }; return next(); }
+        else if (s.hide) { delete chars[s.hide]; return next(); }
+        else if (s.weather !== undefined) { weather = s.weather; if (!weather) flakes = []; return next(); }
+        else if (s.black !== undefined) { black.style.transition = "none"; black.style.opacity = s.black ? 1 : 0; return next(); }
+        else return next();
+      }
+      if (s.checkpoint !== undefined) { if (ff) { if (ff === s.checkpoint) ff = null; } else { TR.cp = s.checkpoint; trSave(); } return next(); }
+      if (s.flag !== undefined) { [].concat(s.flag).forEach((f) => { TR.flags[f] = 1; }); trSave(); return next(); }
+      if (s.if !== undefined) { const br = [].concat(s.if).every(flagOn) ? s.then : s.else; if (br && br.length) stack.push({ list: br.slice(), i: 0 }); return next(); }
+      if (s.evidence) {   // into the notebook: a card at the top and one line saying so (nothing at all when it was already there)
+        const e = s.evidence, isNew = giveEv(e); if (ff || !isNew) return next();
+        const card = h("div", "evget", `<div class="k en">EVIDENCE</div><div class="n">${esc(fill(e.name))}</div>${e.text ? `<div class="t">${esc(fill(e.text))}</div>` : ""}`); box.appendChild(card);
+        requestAnimationFrame(() => card.classList.add("in")); setTimeout(() => { card.classList.remove("in"); setTimeout(() => card.remove(), 450); }, 2800);
+        speakingId = null; return type("", "", `수첩에 적었다 — ${fill(e.name)}`, "sys");
+      }
+      if (s.testimony) {   // a witness's statement: a title across the screen, then the panel (line by line, press, present, the notebook)
+        testi = { T: s.testimony, hp: s.testimony.hp || 5, cur: null, el: null }; dlg.style.visibility = "hidden";
+        const T = s.testimony, tb = h("div", "tban", `<div class="a en">TESTIMONY</div><div class="b">${esc(fill(T.title || "증언"))}</div>${T.by ? `<div class="c">${esc(speaker(T.by).main)}</div>` : ""}`); box.appendChild(tb);
+        requestAnimationFrame(() => { tb.style.opacity = 1; }); setTimeout(() => { tb.style.opacity = 0; setTimeout(() => { tb.remove(); if (testi) testiShow(); }, 420); }, 1500);
+        return;
+      }
+      if (s._testi) { if (!testi) return next(); if (s.reset) { testi.hp = testi.T.hp || 5; testi.cur = null; } return testiShow(); }
+      if (s.callout) { const c = h("div", "callout", `<span>${esc(fill(s.callout))}</span>`); box.appendChild(c); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); dlg.style.visibility = "hidden"; setTimeout(() => c.remove(), 1300); return setTimeout(() => { dlg.style.visibility = ""; next(); }, 1150); }
+      if (s.simulate) {   // the flashback stage (SIM) is not built yet: what it would hand over goes straight into the notebook, and a line says so
+        if (s.give) giveEv(s.give); speakingId = null;
+        return type("", "", `회상 판 ${s.simulate} — 아직 준비 중. ${s.give ? "결과만 수첩에 적는다: " + fill(s.give.name) : ""}`, "sys");
+      }
       if (s.bg !== undefined || s.black !== undefined || s.cg !== undefined) dropMono();
       if (s.bg !== undefined) { bg.style.opacity = 0; setTimeout(() => { bg.style.backgroundImage = s.bg ? `url(${artOf(s.bg)})` : "none"; bg.style.opacity = 1; }, s.cut ? 0 : 400); return setTimeout(next, s.cut ? 0 : 500); }
       if (s.weather !== undefined) { weather = s.weather; if (!weather) flakes = []; return next(); }   // snow over the scene, or a blizzard, or nothing
@@ -29469,14 +29642,15 @@ window.BSL_DEV = true;
       if (s.mono !== undefined) { speakingId = null; return type("", "", fill(s.mono), "mono"); }
       next();
     }
-    function end() {
+    function end(res = {}) {
       if (ended) return; ended = true; clearInterval(typing);
-      if (opt.cut) { done && done(); setTimeout(() => box.remove(), 100); return; }   // straight into whatever comes next, no fade back to the lobby
-      box.style.transition = "opacity .6s"; box.style.opacity = 0; setTimeout(() => { box.remove(); done && done(); }, 600);
+      if (opt.trial && !res.skipped) { TR.cp = null; TR.done = 1; trSave(); }   // a trial seen through starts from the top next time; one left halfway keeps its checkpoint
+      if (opt.cut) { done && done(res); setTimeout(() => box.remove(), 100); return; }   // straight into whatever comes next, no fade back to the lobby
+      box.style.transition = "opacity .6s"; box.style.opacity = 0; setTimeout(() => { box.remove(); done && done(res); }, 600);
     }
     box.onclick = () => { if (typing) return txt.finish(); if (waitClick) { if (docOpen) closeDoc(); next(); } };
     bAuto.onclick = (ev) => { ev.stopPropagation(); auto = !auto; bAuto.classList.toggle("on", auto); if (auto && waitClick) { if (docOpen) closeDoc(); next(); } };
-    bSkip.onclick = (ev) => { ev.stopPropagation(); confirmBox("스토리 건너뛰기", "남은 스토리를 건너뜁니다. 작전 화면에서 언제든 다시 볼 수 있습니다.", "건너뛰기", end); };
+    bSkip.onclick = (ev) => { ev.stopPropagation(); if (opt.trial) confirmBox("재판 중단", "여기서 나갑니다. 다시 들어오면 마지막 기록 지점부터 이어집니다. 끝까지 보기 전에는 완료로 치지 않습니다.", "나가기", () => end({ skipped: true })); else confirmBox("스토리 건너뛰기", "남은 스토리를 건너뜁니다. 작전 화면에서 언제든 다시 볼 수 있습니다.", "건너뛰기", () => end({ skipped: true })); };
     bLog.onclick = (ev) => {
       ev.stopPropagation();
       const l = h("div", "log btn"); l.innerHTML = log.map((e) => `<div class="l${e.me ? " me" : ""}">${e.name ? `<b>${esc(e.name)}</b>` : ""}<span>${esc(e.text)}</span></div>`).join("") || "<div style='color:#888'>아직 기록이 없습니다</div>";
