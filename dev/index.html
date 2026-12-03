@@ -6124,7 +6124,7 @@ window.BGM = (() => {
   ];
 
   const STAGES = [
-    { code: "BL-01", name: "마트로 가는 길", map: MAP_C1.alley, bg: "bg_c1_alley", scene: { paint: "mb_bl01_v9" }, cam: [0.8368, 14.6214, 1553.44, 640.28, 285.49], hz: 0.3, mul: { hp: 0.7, atk: 0.85, def: 0.5 },
+    { code: "BL-01", name: "마트로 가는 길", map: MAP_C1.alley, bg: "bg_c1_alley", scene: { paint: "mb_bl01_v8" }, cam: [0.8368, 14.6214, 1553.44, 640.28, 285.49], hz: 0.3, mul: { hp: 0.7, atk: 0.85, def: 0.5 },
       waves: W1([[5, "soldier", 0, 2, 5], [16, "dog", 0, 3, 1.5], [26, "soldier", 0, 3, 3], [38, "dog", 0, 4, 1.2], [48, "soldier", 0, 3, 2.5],
         [58, "dog", 0, 3, 1], [60, "soldier", 0, 2, 3], [72, "soldier", 0, 4, 2], [76, "dog", 0, 4, 1]]),
       boss: ["", ""], desc: "좁은 길목 하나로 병사와 사냥개가 밀려옵니다. 입구 앞을 근거리 가사인격으로 막고, 뒤에서 받쳐 주십시오.",
@@ -29567,7 +29567,7 @@ window.BSL_DEV = true;
    Data comes from the bake itself (mb2/mklive.py); each entry is tied to the painting it was baked with. [kind, x, y, z, size] in board squares, z above the floor.
    kind 0 fire, 1 glint. ui2.js calls MBLIVE.draw(ctx, clock, P, code, VW, VH) right after the painting. */
 (function () {
-  const D = {"BL-01":{"paint":"mb_bl01_v9","items":[[0,4.2,3,0.3,0.55],[0,4.8,2.95,0.18,0.35],[0,-1.7,-1.48,0.3,0.35],[0,1.8,-1.1,0.62,0.4],[0,8.1,-1.25,0.62,0.32],[0,10.08,-2.5,1.54,0.6],[0,10.08,-4.1,2.54,0.7],[0,11.7,-1.58,3.34,0.8],[0,13.5,-1.58,4.34,1.2],[0,5.1,4.8,0.25,0.5]]},"BL-03":{"paint":"mb_bl03_v3","items":[[0,-1.05,5.25,0,0.55],[0,10.1,-4.8,3.54,1.4],[0,12.3,-4.8,3.54,1.1]]},"BL-05":{"paint":"mb_bl05_v2","items":[[0,9.4,0,-0.15,0.6],[0,9.4,6,-0.15,0.6]]},"BL-06":{"paint":"mb_bl06_v3","items":[[0,10.8,1.45,-0.16,0.3],[0,13.05,4.1,0.9,0.5],[0,13.05,2.3,1.9,0.5],[0,13.05,1,0.9,0.5]]},"IM-01":{"paint":"mb_im01_v4","items":[[0,3.3,-1.8,0.33,0.55]]},"IM-02":{"paint":"mb_im02_v2","items":[[1,5.55,6.21,0.02,0.5]]},"IM-03":{"paint":"mb_im03_v2","items":[[0,12.1,-2.1,1,0.9],[0,-1.7,4.8,0.7,0.8],[0,3.9,-2,1.1,0.6]]},"IM-05":{"paint":"mb_im05_v2","items":[[0,2.6,7,0.34,0.42]]},"IM-08":{"paint":"mb_im08_v3","items":[[0,-0.3,7.05,0.05,0.45],[0,14,3.4,0.05,0.45]]},"BL-02":{"paint":"mb_bl02_v3","items":[[0,6.35,3.05,0.12,0.34]]}};
+  const D = {"BL-01":{"paint":"mb_bl01_v8","items":[[0,1.15,4.92,0.24,0.52],[0,1.66,4.74,0.1,0.34]]},"BL-03":{"paint":"mb_bl03_v3","items":[[0,-1.05,5.25,0,0.55],[0,10.1,-4.8,3.54,1.4],[0,12.3,-4.8,3.54,1.1]]},"BL-05":{"paint":"mb_bl05_v2","items":[[0,9.4,0,-0.15,0.6],[0,9.4,6,-0.15,0.6]]},"BL-06":{"paint":"mb_bl06_v3","items":[[0,10.8,1.45,-0.16,0.3],[0,13.05,4.1,0.9,0.5],[0,13.05,2.3,1.9,0.5],[0,13.05,1,0.9,0.5]]},"IM-01":{"paint":"mb_im01_v4","items":[[0,3.3,-1.8,0.33,0.55]]},"IM-02":{"paint":"mb_im02_v2","items":[[1,5.55,6.21,0.02,0.5]]},"IM-03":{"paint":"mb_im03_v2","items":[[0,12.1,-2.1,1,0.9],[0,-1.7,4.8,0.7,0.8],[0,3.9,-2,1.1,0.6]]},"IM-05":{"paint":"mb_im05_v2","items":[[0,2.6,7,0.34,0.42]]},"IM-08":{"paint":"mb_im08_v3","items":[[0,-0.3,7.05,0.05,0.45],[0,14,3.4,0.05,0.45]]},"BL-02":{"paint":"mb_bl02_v3","items":[[0,6.35,3.05,0.12,0.34]]}};
   let still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { }
   const h = (n) => { const t = Math.sin(n * 127.1 + 311.7) * 43758.5453; return t - Math.floor(t); };
   const paintOf = (code) => { const S = window.TD && TD.STAGES ? TD.STAGES.find((s) => s.code === code) : null; return S && S.scene ? S.scene.paint : null; };
