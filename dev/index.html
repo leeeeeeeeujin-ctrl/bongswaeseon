@@ -5055,6 +5055,22 @@ window.BGM = (() => {
       hp: 2600, atk: 160, def: 90, res: 10, speed: 0.75, interval: 2.2, weight: 1, mass: 2, life: 1, snuff: "force", lantern: true },
     mouchard: { name: "밀고자", info: ["경찰청의 끄나풀. 싸우지 않고 가사인격 하나를 지목한다.", "지목되면 10초간 피해 1.6배, 원거리 적의 표적이 된다. 고지의 가사인격부터 지목한다."],
       hp: 1900, atk: 0, def: 60, res: 20, speed: 0.6, interval: 99, weight: 1, mass: 1, life: 1, mark: { r: 4.5, dur: 10, amp: 1.6, every: 9 } },
+    // ---- chapter 3 (c3_c4_decisions "3장 지목 기믹"): the pointing is the chapter's game; the map only gives sight (houses, walls, carts block it) ----
+    // the informer of the new chapter 3: waits on his post (wave option at/until) where he is hard to reach, sees nearly the whole board, points out the face he has not seen before
+    mouchard3: { name: "밀고자", info: ["포고문 벽이나 지붕 같은 자리에서 지켜보는 끄나풀. 싸우지 않는다.", "시선이 닿는 가사인격 중 가장 늦게 배치된 이를 지목한다(피해 1.4배, 원거리 적이 먼저 노림). 지목은 7초 가고, 3초 뒤 다시 고른다. 집·벽·수레 뒤는 보지 못한다. 쓰러지면 지목이 풀린다."],
+      hp: 1900, atk: 0, def: 60, res: 20, speed: 0.6, interval: 99, weight: 1, mass: 1, life: 1, mark: { r: 14, dur: 7, amp: 1.4, every: 10, los: true, rule: "newest", excl: true, repick: true } },
+    // the Guard's sergeant: a heavy who remembers who hurt him most and points them out for the others (no sight needed)
+    sergent: { name: "근위 하사", info: ["중장갑의 근위 하사. 둘 몫으로 저지된다.", "자기에게 가장 많은 피해를 준 가사인격을 지목한다(피해 1.3배, 원거리 적이 먼저 노림). 지목은 7초, 9초마다 다시 고른다. 쓰러지면 지목이 풀린다."],
+      hp: 6800, atk: 520, def: 480, res: 20, speed: 0.55, interval: 2.4, weight: 2, mass: 3, life: 1, elite: true, mark: { r: 99, dur: 7, amp: 1.3, every: 9, rule: "dmg", excl: true, repick: true, label: "보복" } },
+    // the battery's gunner: very long reach, slow; shoots only the one pointed out, and the shell takes a while to land (withdraw in time and it falls on an empty square)
+    batterie: { name: "포대 포수", info: ["멀리 놓인 포대의 포수. 사거리가 아주 길고 느리다.", "지목된 가사인격만 쏜다. 포탄은 1.4초 뒤에 떨어진다(가운데와 네 옆 칸). 그 전에 물러나면 빈 칸에 떨어진다."],
+      hp: 2600, atk: 900, def: 120, res: 20, speed: 0.4, interval: 5.0, weight: 1, mass: 2, life: 1, ranged: 9, lob: true, lobDelay: 1.4, markedOnly: true, rscale: true },
+    // the court mage: picks the spot where most of ours stand together and blows up the three squares around it after a warning
+    savant: { name: "궁정 마도사", info: ["궁정에 고용된 마도사. 마법으로 공격한다.", "11초마다 사거리 안에서 가사인격이 가장 많이 모인 곳을 정해 2.2초 뒤 3×3 범위에 큰 마법 피해를 준다. 바닥에 표시가 차오르는 동안 흩어지면 피할 수 있다."],
+      hp: 2400, atk: 380, def: 60, res: 50, speed: 0.6, interval: 2.6, weight: 1, mass: 1, life: 1, ranged: 3.5, blast: { every: 11, delay: 2.2, mult: 1.8 }, rscale: true },
+    // the red guard: while anyone of ours is pointed out, he strikes half again as hard
+    garderouge: { name: "붉은 근위병", info: ["붉은 외투의 근위병.", "가사인격 중 누구 하나라도 지목되어 있으면 공격력이 1.5배가 된다."],
+      hp: 5200, atk: 560, def: 260, res: 30, speed: 0.75, interval: 1.8, weight: 1, mass: 2, life: 1, markRage: 1.5 },
     // WL-05's master of the coronation guns: he fights like an officer of the Guard, but his orders are the danger. At two thirds he calls "lights out" (every lamp goes dark,
     // kept or not) and at one third "every gun"; each time two of the line come up. His called shots look for a medic first. The men round him keep step. At his own scale (noMul)
     colonel: { name: "의장 포병 대령", info: ["대관식의 예포를 맡은 근위 포병 대령. 둘레 2.2칸의 적은 빨라지고 세진다. 둘 몫으로 저지된다.", "문 아래 서 있는 동안은 포를 멈추거나 빼앗을 수 없다. 걸으면서는 12초마다 한 명을 가리켜 그 자리에 포탄을 부른다(의무 가사인격부터). 체력이 2/3가 되면 \"소등\": 모든 등이 꺼진다. 지키던 이가 그대로 서 있으면 14초, 새로 배치된 이는 6초 만에 다시 켠다. 1/3이 되면 \"전 포문\"(30초 동안 포가 9초마다 쏜다)."],
@@ -7623,6 +7639,8 @@ window.BGM = (() => {
     auraMul(e, k) { if (!this.auras) return 1; let m = 1; for (const q of this.auras) if (q !== e && !q.dead && q.hp > 0) m += q.def.aura[k] || 0; return m; }
     /* the mortar's shell: the square and the four beside it; ours there are struck, and so is a lit brazier there */
     lobShell(e, x, y) { const atk = e.def.atk * (e.atkMul || 1), tiles = [[x, y], [x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+      if (e.def.lobDelay && !e.lobNow) { (this.lobQ || (this.lobQ = [])).push({ e, x, y, at: this.t + e.def.lobDelay }); this.fx.push({ k: "lobwarn", tiles, t: 0, life: e.def.lobDelay }); e.face = x >= e.x ? 1 : -1; e.firedAt = this.t; e.aiming = false;
+        this.fx.push({ k: "bolt", x0: e.x, y0: e.y, x1: x, y1: y, foe: true, t: 0, life: 0.4 }); return; }   /* chapter 3's battery: the shell is in the air a while; whoever leaves the square in time is not there when it lands */
       for (const u of this.units.slice()) if (tiles.some(([a, b]) => a === u.x && b === u.y)) { this.damage(u, atk, "phys", null, e); u.flash = 0.2; }
       for (const [a, b] of tiles) { const k = b * 100 + a, L = this.lampHp && this.lampHp.get(k); if (!L || !this.lampLit(a, b)) continue; L.hp = Math.max(0, L.hp - atk * this.auraMul(e, "atk")); L.hitAt = this.t; this.fx.push({ k: "firehit", x: a, y: b, t: 0, life: 0.4 }); if (L.hp <= 0 && this.snuff(a, b, e, true)) this.lampBroken.delete(k); }
       e.face = x >= e.x ? 1 : -1; e.hitAt = this.t; e.firedAt = this.t; e.aiming = false; e.shells = (e.shells || 0) + 1;
@@ -8031,6 +8049,7 @@ window.BGM = (() => {
       if (target.underT > 0) return 0;   /* underground in a tunnel */
       if (target.mask && !target.judged) return 0;   // lab L3 (LAB-04): nor harmed by a blast   // a boss between his two stages, or an armour still lying where it fell: nothing harms them
       if (fromEnemy && !target.isEnemy && this.auras) raw *= this.auraMul(fromEnemy, "atk");   /* the standard bearers lift every other foe's blows */
+      if (fromUnit && target.isEnemy && target.def.mark && target.def.mark.rule === "dmg") (target.dmgBy || (target.dmgBy = new Map())).set(fromUnit, (target.dmgBy.get(fromUnit) || 0) + raw);   /* chapter 3's sergeant remembers who hurt him */
       if (fromEnemy && !target.isEnemy && target.markT > this.t) raw *= target.markAmp || 1;   // pointed out by an informer
       if (target.isEnemy && target.nwMarkT > this.t) raw *= target.nwMarkAmp || 1;   /* 동무는 강제 노역소로: the one pointed out takes more from everyone */
       if (fromUnit && target.isEnemy && this.onRamp(fromUnit) && !ONWALL(tileAt(Math.round(target.x), Math.round(target.y)))) raw *= RAMPART.out;   /* from the rampart down onto the ground */
@@ -8703,9 +8722,33 @@ window.BGM = (() => {
         if (e.def.groundOnly && (!this.onGround(u) || this.onRamp(u))) continue;   /* the long rifle cannot aim up at a rise (nor a rampart) */
         if (FL && !this.warmAt(u.x, u.y)) continue;   /* stage.firelight: in the dark this marksman cannot pick anyone out */
         if (e.def.litOnly && !this.litFor(u)) continue;   /* the long rifle and the seer: only ours in the light (or under the balloon's mark) */
+        if (e.def.markedOnly && !(u.markT > this.t)) continue;   /* chapter 3's battery: only the one pointed out */
         const d = Math.hypot(u.x - e.x, u.y - e.y), key = (u.def.unseen ? 1e6 : 0) - (u.seq || 0) * 100 + d - ((e.def.vsFrozen || e.def.melt) && u.frozenT > 0 ? 1e5 : 0) - (u.markT > this.t ? 2e5 : 0) - (LT && this.lighting(u) ? 3e5 : 0) - (e.def.wallFirst && this.onRamp(u) ? 4e5 : 0) - (e.def.litOnly && u.spotT > this.t ? 5e5 : 0); if (d <= this.foeReach(e) && key < bd) { bd = key; best = u; } }   // those who feed on the frozen look for them first
       return best;
     }
+    /* chapter 3's pointing (c3_c4_decisions "3장 지목 기믹"): who a pointer picks. los: only those he can see (houses, walls, carts block: M.block). rule "newest": the face he has not seen
+       before (the one deployed last); "dmg": whoever has hurt him most; none: the old informer's way (high ground first, the strongest). excl: one mark to a body (a second pointer passes on) */
+    markPick(e, M) {
+      const ok = (u) => !u.def.nwAmbush && Math.hypot(u.x - e.x, u.y - e.y) <= M.r && !(M.excl && u.markT > this.t && u.markBy && u.markBy !== e && !u.markBy.dead) && (!M.los || this.sightClear(e, u, M.block));
+      const C = this.units.filter(ok); if (!C.length) return null;
+      if (M.rule === "newest") return C.reduce((a, b) => ((b.seq || 0) > (a.seq || 0) ? b : a));
+      if (M.rule === "dmg") { const D = e.dmgBy; if (!D) return null; let best = null, bv = 0; for (const u of C) { const v = D.get(u) || 0; if (v > bv) { bv = v; best = u; } } return best; }
+      let tg = null; for (const high of [true, false]) { for (const u of C) if ((tileAt(u.x, u.y) === "h" || this.onRamp(u)) === high && (!tg || this.stat(u, "atk") > this.stat(tg, "atk"))) tg = u; if (tg) break; }   // an operator up on high ground first
+      return tg;
+    }
+    /* a line of sight from a foe to one of ours: blocked by any square on the way (not the two ends) whose letter is in block (houses, walls) */
+    sightClear(e, u, block = "#W") { const x0 = e.x, y0 = e.y, x1 = u.x, y1 = u.y, n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4)), sx = Math.round(x0), sy = Math.round(y0), tx = Math.round(x1), ty = Math.round(y1);
+      for (let i = 1; i < n; i++) { const t = i / n, cx = Math.round(x0 + (x1 - x0) * t), cy = Math.round(y0 + (y1 - y0) * t); if ((cx === sx && cy === sy) || (cx === tx && cy === ty)) continue; const c = tileAt(cx, cy); if (c !== undefined && block.includes(c)) return false; }
+      return true; }
+    /* chapter 3's court mage (def blast): every so often he picks the spot where the most of ours stand within one square of each other (in his reach), shows it filling, and blows it up */
+    blastStep(e, dt) { const B = e.def.blast; if (e.blastCD === undefined) e.blastCD = B.every * 0.5;
+      if (e.blastAt) { if (this.t < e.blastAt) return; const [bx, by] = e.blastC; for (const u of this.units.slice()) if (Math.abs(u.x - bx) <= 1 && Math.abs(u.y - by) <= 1) { this.damage(u, e.def.atk * B.mult * (e.atkMul || 1), "arts", null, e); u.flash = 0.2; }
+        this.fx.push({ k: "blast", tiles: e.blastTiles, t: 0, life: 0.5 }); this.snd("boom"); e.blastAt = 0; return; }
+      if ((e.blastCD -= dt) > 0) return; let best = null, bn = 0;
+      for (const u of this.units) { if (Math.hypot(u.x - e.x, u.y - e.y) > this.foeReach(e)) continue; const n = this.units.filter((q) => Math.abs(q.x - u.x) <= 1 && Math.abs(q.y - u.y) <= 1).length; if (n > bn) { bn = n; best = u; } }
+      if (!best) { e.blastCD = 0.5; return; }
+      e.blastC = [best.x, best.y]; e.blastTiles = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) e.blastTiles.push([best.x + dx, best.y + dy]);
+      e.blastAt = this.t + B.delay; e.blastCD = B.every; this.fx.push({ k: "lobwarn", tiles: e.blastTiles, t: 0, life: B.delay, arts: true }); }
     /* a ranged foe's reach: a climber (def climb) standing on a wall top or a ladder sees and shoots a square further */
     foeReach(e) { return e.def.ranged + (e.def.climb && ONWALL(tileAt(Math.round(e.x), Math.round(e.y))) ? RAMPART.reach : 0); }
     /* the night (stage.firelight: [enemy types]): those marksmen see only ours who stand in a brazier's warmth, and hit them half again as hard */
@@ -9115,6 +9158,7 @@ window.BGM = (() => {
       if (this.frost && this.frost.clearT !== null) { this.t += dt; for (const f of this.fx) f.t += dt; this.fx = this.fx.filter((f) => f.t < f.life); if (this.t >= this.frost.clearT + FRZ.clear) this.over = "win"; return; }   /* the blizzard lifts: the board clears, then the stage is won */
       if (this.march && this.march.choose) return;   // the road forks: everything waits for the choice
       this.t += dt;
+      if (this.lobQ && this.lobQ.length) { const due = this.lobQ.filter((q) => q.at <= this.t); if (due.length) { this.lobQ = this.lobQ.filter((q) => q.at > this.t); for (const q of due) { q.e.lobNow = true; this.lobShell(q.e, q.x, q.y); q.e.lobNow = false; } } }   /* the shells in the air land */
       const FH = this.frost && this.frost.final && this.stage.frost.finalHeal !== undefined ? this.stage.frost.finalHeal : null, fh0 = FH === null ? null : new Map(this.units.map((u) => [u, u.hp]));   /* frost finalHeal: what ours regain in the final storm is cut to this share */
       if (this.march) { this.marchStep(); if (this.march.choose) return; if (this.bar) this.barrageStep(dt); }
       if (this.fires.length) this.fireStep(dt);
@@ -9212,8 +9256,11 @@ window.BGM = (() => {
         if (e.def.stake && !e.staked && !(e.climbT > 0)) { const sx = Math.round(e.x), sy = Math.round(e.y); if (tileAt(sx, sy) === "T" && this.canDeployAt(STAKE_CARD, sx, sy)) this.plantStake(e, sx, sy); }   /* the staker: the first empty rampart square it steps on gets its stake */
         if (e.def.snuff) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) this.snuff(Math.round(e.x) + dx, Math.round(e.y) + dy, e, e.def.snuff === "force");   // the snuffer: every lamp he passes that nobody stands by goes out (the lamp-breaker breaks it even so)
         if (e.def.mark) { const M = e.def.mark; if (e.markCD === undefined) e.markCD = M.every * 0.4;   // the informer: he points someone out, and for a while they are hit harder and shot at first
-          if ((e.markCD -= dt) <= 0) { let tg = null; for (const high of [true, false]) { for (const u of this.units) if (!u.def.nwAmbush && (tileAt(u.x, u.y) === "h" || this.onRamp(u)) === high && Math.hypot(u.x - e.x, u.y - e.y) <= M.r && (!tg || this.stat(u, "atk") > this.stat(tg, "atk"))) tg = u; if (tg) break; }   // an operator up on high ground first
-            if (tg) { e.markCD = M.every; tg.markT = this.t + M.dur; tg.markAmp = M.amp; this.fx.push({ k: "marked", e, u: tg, x: tg.x, y: tg.y, t: 0, life: M.dur }); } else e.markCD = 0.5; } }
+          if (M.repick && e.markTarget && !this.units.includes(e.markTarget)) { e.markTarget = null; e.markCD = Math.min(e.markCD, 0.3); }   // chapter 3: the one pointed out is gone (withdrawn, fallen): he points again at once
+          if ((e.markCD -= dt) <= 0) { const tg = this.markPick(e, M);
+            if (tg) { e.markCD = M.every; tg.markT = this.t + M.dur; tg.markAmp = M.amp; tg.markBy = e; e.markTarget = tg; this.fx = this.fx.filter((f) => !(f.k === "marked" && f.u === tg)); this.fx.push({ k: "marked", e, u: tg, x: tg.x, y: tg.y, t: 0, life: M.dur, label: M.label });
+              if (M.los || M.rule) this.fx.push({ k: "markline", e, u: tg, t: 0, life: 1.1, col: M.col }); } else e.markCD = 0.5; } }
+        if (e.def.blast) this.blastStep(e, dt);
         if (e.def.retake && !e.retook && !e.blockedBy && this.t >= (e.retakeAt || 0)) this.retakeStep(e);
         if (e.def.ember && !e.emberDone && !e.blockedBy && this.t >= (e.emberAt || 0)) this.emberStep(e);
         if (e.unsmoke && this.smoke.size) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) this.clearSmoke(Math.round(e.x) + dx, Math.round(e.y) + dy, e.unsmoke);   // it beats the smoke away as it passes
@@ -9430,7 +9477,7 @@ window.BGM = (() => {
             if (e.charged && !reach) { e.charged = false; if (hit > 1) this.fx.push({ k: "trample", x: target.x, y: target.y, t: 0, life: 0.6 }); }
             const more = (e.def.fourth && (e.shotN = (e.shotN || 0) + 1) % 4 === 0 ? e.def.fourth : 1) * (e.def.firstBlow && !e.shown ? e.def.firstBlow : 1);   /* the long rifle's fourth shot; the ambusher's first blow */
             if (e.def.melt) this.throwBottle(e, target);
-            else this.damage(target, e.def.atk * hit * more * (1 + (e.darkM || 0)) * (e.weakT > 0 ? 1 - e.weakAmt : 1) * (e.enraged ? RAGE.atk : 1) * (e.atkMul || 1), (e.def.ranged && (!e.def.phys || (e.def.darkArts && this.darkAt(Math.round(e.x), Math.round(e.y))))) || e.def.artsMelee ? "arts" : "phys", null, e);
+            else this.damage(target, e.def.atk * hit * more * (1 + (e.darkM || 0)) * (e.weakT > 0 ? 1 - e.weakAmt : 1) * (e.enraged ? RAGE.atk : 1) * (e.atkMul || 1) * (e.def.markRage && this.units.some((q) => q.markT > this.t) ? e.def.markRage : 1), (e.def.ranged && (!e.def.phys || (e.def.darkArts && this.darkAt(Math.round(e.x), Math.round(e.y))))) || e.def.artsMelee ? "arts" : "phys", null, e);
             if (this.ch4) this.ch4Hit(e, target);   /* chapter 4: stolen cost, the cross, bleeding, the cauldron, the broom's hop, the marksman's rounds */
             if (e.def.darkGrow) e.darkM = 0;   /* the night raider spends what it stored on the blow */
             if (e.def.fearBehind && !target.isEnemy) this.fearStrike(e, target, e.def.atk * hit * (e.weakT > 0 ? 1 - e.weakAmt : 1) * (e.enraged ? RAGE.atk : 1) * (e.atkMul || 1));
@@ -9747,6 +9794,7 @@ window.BGM = (() => {
         if (this.ch4) this.ch4Death(e);   /* chapter 4: a paper lamp downed in the festival, a cauldron's swallowed one given back */
         if (e.riders && e.riders.length) this.unload(e);   /* the wagon broken: whoever rode in it gets out there */
         if (e.def.spot) { for (const u of this.units) if (u.spotBy === e) u.spotT = 0; this.fx = this.fx.filter((f) => !(f.k === "marked" && f.e === e)); }   /* the balloon down: its marks go with it */
+        if (e.def.mark) { for (const u of this.units) if (u.markBy === e) { u.markT = 0; u.markBy = null; } this.fx = this.fx.filter((f) => !((f.k === "marked" || f.k === "markline") && f.e === e)); }   /* the pointer down: his marks are lifted (사용자 12/4) */
         if (e.def.douse && !e.ally) this.douse(e);   /* the frost sack bursts where he falls */
         if (e.def.call && e.def.call.rapid && !e.ally) for (const v of this.volleys) if (v.rapidUntil > this.t) { v.rapidUntil = this.t;   // "every gun" dies with the one who gave it: the guns go back to their own time
           if (v.shotT !== undefined && v.next < v.shotT + v.every) { v.next = v.shotT + v.every; v.st = 0; } }
@@ -10838,7 +10886,7 @@ window.BGM = (() => {
   // the board's coordinates: files a, b, c… from the left, ranks counted up from the bottom row
   const skSquare = (x, y) => "abcdefghijklmnop"[Math.round(x)] + (H - Math.round(y));
   // what she sees on the board: every foe near her is a piece
-  const SK_PIECE = { shield: "sk_rook", airship: "sk_knight", rebel: "sk_pawn", soldier: "sk_pawn", shooter: "sk_pawn", ambusher: "sk_pawn", snowsniper: "sk_bishop", chouan: "sk_pawn", chxbow: "sk_pawn", chxelite: "sk_bishop", chxlong: "sk_bishop", molotov: "sk_pawn", frostgun: "sk_pawn", iceguard: "sk_rook", icecaptain: "sk_rook", snowblade: "sk_pawn", mortar: "sk_bishop", standard: "sk_pawn", frostmarshal: "sk_rook", yshield: "sk_rook", yfang: "sk_knight", yrazor: "sk_knight", cart: "sk_rook", frosthound: "sk_knight", frostmage: "sk_bishop", icestalker: "sk_pawn", berserk: "sk_rook", bomber: "sk_pawn", drone: "sk_pawn", hound: "sk_knight", scout: "sk_knight", heavy: "sk_rook", hexer: "sk_bishop", boss: "sk_king", cadoudal: "sk_king", eagle: "sk_king", colonel: "sk_king", armour: "sk_rook", kingarmour: "sk_king", emperor: "sk_king", chasseur: "sk_bishop", snuffer: "sk_pawn", lampbreaker: "sk_pawn", cuirassier: "sk_rook", mouchard: "sk_bishop", grenadier: "sk_rook", drummer: "sk_pawn", vicar: "sk_bishop", lancer: "sk_pawn", gunretaker: "sk_rook" };
+  const SK_PIECE = { shield: "sk_rook", airship: "sk_knight", rebel: "sk_pawn", soldier: "sk_pawn", shooter: "sk_pawn", ambusher: "sk_pawn", snowsniper: "sk_bishop", chouan: "sk_pawn", chxbow: "sk_pawn", chxelite: "sk_bishop", chxlong: "sk_bishop", molotov: "sk_pawn", frostgun: "sk_pawn", iceguard: "sk_rook", icecaptain: "sk_rook", snowblade: "sk_pawn", mortar: "sk_bishop", standard: "sk_pawn", frostmarshal: "sk_rook", yshield: "sk_rook", yfang: "sk_knight", yrazor: "sk_knight", cart: "sk_rook", frosthound: "sk_knight", frostmage: "sk_bishop", icestalker: "sk_pawn", berserk: "sk_rook", bomber: "sk_pawn", drone: "sk_pawn", hound: "sk_knight", scout: "sk_knight", heavy: "sk_rook", hexer: "sk_bishop", boss: "sk_king", cadoudal: "sk_king", eagle: "sk_king", colonel: "sk_king", armour: "sk_rook", kingarmour: "sk_king", emperor: "sk_king", chasseur: "sk_bishop", snuffer: "sk_pawn", lampbreaker: "sk_pawn", cuirassier: "sk_rook", mouchard: "sk_bishop", mouchard3: "sk_bishop", sergent: "sk_rook", batterie: "sk_bishop", savant: "sk_bishop", garderouge: "sk_rook", grenadier: "sk_rook", drummer: "sk_pawn", vicar: "sk_bishop", lancer: "sk_pawn", gunretaker: "sk_rook" };
   function drawSkSight() {
     const eyes = game.units.filter((u) => u.def.id === "skakea" && game.t - u.born > 1.0); if (!eyes.length) return;
     for (const e of game.enemies) {
@@ -12524,6 +12572,14 @@ window.BGM = (() => {
         const c0 = P(fx.x, fx.y, 1.2), u = fx.t / fx.life, slot = lampSlots(fx.x, fx.y), col = fx.k === "snuff" ? `rgba(160,185,230,${1 - u})` : `rgba(255,210,120,${1 - u})`;
         if (slot) lampLabel(fx.x, fx.y, 1, () => text(fx.k === "snuff" ? "소등" : "점등", slot.c[0], slot.c[1], 16, col, { align: "center", weight: 800, shadow: true }));   // the middle of the lamp's row of labels: it stays put and fades
         else text(fx.k === "snuff" ? "소등" : "점등", c0[0], c0[1] - u * 14, 22, col, { align: "center", weight: 800, shadow: true });
+      } else if (fx.k === "lobwarn") {   // chapter 3: a battery's shell in the air (red) / the court mage's spot filling (violet): the squares it will fall on
+        const u = fx.t / fx.life, pl = 0.5 + 0.5 * Math.sin(clock * (10 + 8 * u));
+        for (const [x, y] of fx.tiles) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const z = RISE(tileAt(x, y)) ? HZ + 0.015 : 0.015; poly(ctx, quad(x, y, z)); ctx.fillStyle = fx.arts ? `rgba(170,110,255,${0.14 + 0.34 * u + 0.1 * pl})` : `rgba(255,70,40,${0.14 + 0.34 * u + 0.1 * pl})`; ctx.fill();
+          ctx.strokeStyle = fx.arts ? `rgba(205,170,255,${0.5 + 0.4 * u})` : `rgba(255,150,120,${0.5 + 0.4 * u})`; ctx.lineWidth = 1.5; ctx.stroke(); }
+      } else if (fx.k === "markline") {   // chapter 3: the pointing finger: a dashed line from his eye to the one he points out, fading
+        if (fx.e && !fx.e.dead && game.units.includes(fx.u)) { const u = fx.t / fx.life, a = P(fx.e.x, fx.e.y, 1.0), b = P(fx.u.x, fx.u.y, RISE(tileAt(fx.u.x, fx.u.y)) ? HZ + 0.55 : 0.55);
+          ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u * u); ctx.strokeStyle = fx.col || "rgba(255,226,196,.95)"; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.lineDashOffset = -clock * 60; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(255,80,60,.95)"; ctx.beginPath(); ctx.arc(b[0], b[1], 5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       } else if (fx.k === "marked") {   // pointed out by an informer: a white eye-ring under them for as long as it lasts, and a line from the finger
         if (!game.units.includes(fx.u)) { fx.t = fx.life; } else { const c0 = P(fx.u.x, fx.u.y, RISE(tileAt(fx.u.x, fx.u.y)) ? HZ + 0.02 : 0.02), k0 = c0[2], pl = 0.5 + 0.5 * Math.sin(clock * 10);
           ctx.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * pl})`; ctx.lineWidth = 2.5; ctx.setLineDash([2, 5]); ctx.lineDashOffset = clock * 20; ctx.beginPath(); ctx.ellipse(c0[0], c0[1], k0 * 0.46, k0 * 0.19, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
@@ -15430,7 +15486,7 @@ window.BGM = (() => {
   const ENI = ART.en_info || {};
   // the winter's foes wear the same figures, recoloured
   const EN_TINT = { mortar: "sepia(.4) hue-rotate(170deg) saturate(.8) brightness(.85) contrast(1.2)", standard: "sepia(.7) hue-rotate(-20deg) saturate(2.2) brightness(1.1)", frostmarshal: "hue-rotate(185deg) saturate(1.4) brightness(.5) contrast(1.35)", snowblade: "grayscale(.7) hue-rotate(180deg) saturate(1.3) brightness(1.6)", icecaptain: "saturate(1.3) brightness(.6) contrast(1.25)", emberstrag: "sepia(.8) saturate(2.4) hue-rotate(-12deg) brightness(1.08)", frostsack: "grayscale(.4) hue-rotate(175deg) saturate(1.6) brightness(1.3)", chxelite: "saturate(1.25) hue-rotate(-20deg) brightness(.82) contrast(1.15)", chxlong: "saturate(.7) hue-rotate(150deg) brightness(1.05)", frosthound: "hue-rotate(185deg) saturate(.7) brightness(1.25)", frostmage: "hue-rotate(160deg) saturate(1.3) brightness(1.1)", icestalker: "grayscale(.85) brightness(1.55)", berserk: "sepia(.6) hue-rotate(-30deg) saturate(2.2) brightness(.95)",
-    chasseur: "hue-rotate(70deg) saturate(1.1) brightness(.9)", colonel: "hue-rotate(190deg) saturate(.9) brightness(.9)", armour: "grayscale(1) brightness(.75) contrast(1.3)", kingarmour: "sepia(1) saturate(1.6) brightness(.9) contrast(1.2)", emperor: "hue-rotate(95deg) saturate(.7) brightness(1.15)", snuffer: "hue-rotate(200deg) saturate(.8) brightness(.7)", mouchard: "grayscale(.9) brightness(.85)",
+    chasseur: "hue-rotate(70deg) saturate(1.1) brightness(.9)", colonel: "hue-rotate(190deg) saturate(.9) brightness(.9)", armour: "grayscale(1) brightness(.75) contrast(1.3)", kingarmour: "sepia(1) saturate(1.6) brightness(.9) contrast(1.2)", emperor: "hue-rotate(95deg) saturate(.7) brightness(1.15)", snuffer: "hue-rotate(200deg) saturate(.8) brightness(.7)", mouchard: "grayscale(.9) brightness(.85)", mouchard3: "grayscale(.9) brightness(.8) contrast(1.15)", sergent: "saturate(.8) brightness(.8) contrast(1.2)", batterie: "sepia(.4) hue-rotate(170deg) saturate(.8) brightness(.75) contrast(1.2)", savant: "hue-rotate(250deg) saturate(1.2) brightness(.95)", garderouge: "sepia(.8) hue-rotate(-30deg) saturate(2.6) brightness(.9)",
     grenadier: "hue-rotate(200deg) saturate(.75) brightness(.8) contrast(1.15)", drummer: "hue-rotate(-35deg) saturate(1.5) brightness(1.15)", vicar: "grayscale(.85) brightness(.55) contrast(1.3)", lancer: "hue-rotate(95deg) saturate(1.25) brightness(.95)", gunretaker: "sepia(.5) hue-rotate(-15deg) saturate(1.6) brightness(.8) contrast(1.15)",
     lampbreaker: "sepia(.8) hue-rotate(-25deg) saturate(1.6) brightness(.7)", sweep: "grayscale(1) brightness(.5) contrast(1.25)", masked: "grayscale(.7) brightness(1.3)", collector: "grayscale(.5) sepia(.4) hue-rotate(60deg) saturate(1.3) brightness(.85)", maskGuest: "sepia(.85) saturate(1.8) brightness(1.2)", maskAssassin: "sepia(1) hue-rotate(-45deg) saturate(5) brightness(.8)", baton: "sepia(.7) saturate(1.4) brightness(1.35)", cuirassier: "grayscale(.4) sepia(.3) hue-rotate(170deg) saturate(1.4) brightness(.9)" };   // chapter 2's roster has its own drawings now   // the lamp-breaker in red-brown, the cuirassier in steel blue
   const RIGS = {};   // enemy walk rigs, cut from their sprites on first draw
@@ -15815,6 +15871,7 @@ window.BGM = (() => {
   EN_POSED.vghost = Object.assign({}, EN_POSED.soldier, { h: 1.0 }); EN_POSED.offhound = Object.assign({}, EN_POSED.yfang, { h: 0.55 }); EN_POSED.trumpet = EN_POSED.lancer; EN_POSED.horn = EN_POSED.chasseur;
   EN_POSED.busker = EN_POSED.chouang; EN_POSED.drunk = Object.assign({}, EN_POSED.chouan, { h: 1.12 }); EN_POSED.cello = Object.assign({}, EN_POSED.iceguard, { h: 1.6 }); EN_POSED.organ = EN_POSED.frostgun;
   EN_POSED.violin1 = EN_POSED.snowsniper; EN_POSED.timpani = Object.assign({}, EN_POSED.drummer, { h: 1.12 }); EN_POSED.prima = Object.assign({}, EN_POSED.vicar, { h: 1.3 }); EN_POSED.heckler = EN_POSED.mouchard;
+  EN_POSED.mouchard3 = EN_POSED.mouchard; EN_POSED.sergent = Object.assign({}, EN_POSED.heavy, { h: EN_POSED.heavy.h * 1.08 }); EN_POSED.batterie = EN_POSED.mortar; EN_POSED.savant = Object.assign({}, EN_POSED.hexer, { h: 1.15 }); EN_POSED.garderouge = Object.assign({}, EN_POSED.heavy, { h: EN_POSED.heavy.h });   // chapter 3's pointers and hunters wear the figures they are nearest to
   EN_POSED.crescendo = EN_POSED.nightblade; EN_POSED.contrabass = Object.assign({}, EN_POSED.grenadier, { h: 1.62 }); EN_POSED.kapell = EN_POSED.icecaptain; EN_POSED.tuner5 = EN_POSED.sapper;
   EN_POSED.echo = Object.assign({}, EN_POSED.armour, { h: 1.3 }); EN_POSED.ear = Object.assign({}, EN_POSED.mouchard, { h: 0.9 });
   EN_ART.ariel = ["eagle", 1.55];
@@ -20979,6 +21036,10 @@ window.BGM = (() => {
         break;
       }
       case "blast": for (const [x, y] of f.tiles) if (x >= 0 && y >= 0 && x < W && y < H) tileFill(x, y, `rgba(190,140,255,${0.55 * (1 - u)})`); break;
+      case "lobwarn": { const pl = 0.5 + 0.5 * Math.sin(game.t * (10 + 8 * u)); for (const [x, y] of f.tiles) if (x >= 0 && y >= 0 && x < W && y < H) tileFill(x, y, f.arts ? `rgba(170,110,255,${0.12 + 0.32 * u + 0.1 * pl})` : `rgba(255,70,40,${0.12 + 0.32 * u + 0.1 * pl})`); break; }   // chapter 3: a shell in the air / the mage's spot filling
+      case "markline": { if (!f.e || f.e.dead || !game.units.includes(f.u)) break; const [x0, y0] = at(f.e.x, f.e.y, 1.0), [x1, y1] = at(f.u.x, f.u.y, 0.55);   // chapter 3: the pointing finger, his line of sight to the one he points out
+        ctx.globalAlpha = Math.max(0, 1 - u * u); ctx.strokeStyle = f.col || "rgba(255,226,196,.95)"; ctx.lineWidth = 2.5; ctx.setLineDash([10, 6]); ctx.lineDashOffset = -game.t * 60; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(255,80,60,.95)"; ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill(); break; }
       case "push": {
         const [dx, dy] = rotate([1, 0], f.dir);
         const [x, y, k] = at(f.x + dx * (0.6 + u), f.y + dy * (0.6 + u), 0.3);
@@ -29567,7 +29628,7 @@ window.BSL_DEV = true;
    Data comes from the bake itself (mb2/mklive.py); each entry is tied to the painting it was baked with. [kind, x, y, z, size] in board squares, z above the floor.
    kind 0 fire, 1 glint, 2 wisp (a blue flame breathing, no smoke). ui2.js calls MBLIVE.draw(ctx, clock, P, code, VW, VH) right after the painting. */
 (function () {
-  const D = {"BL-01":{"paint":"mb_bl01_v8","items":[[0,1.15,4.92,0.24,0.52],[0,1.66,4.74,0.1,0.34]]},"BL-03":{"paint":"mb_bl03_v3","items":[[0,-1.05,5.25,0,0.55],[0,10.1,-4.8,3.54,1.4],[0,12.3,-4.8,3.54,1.1]]},"BL-05":{"paint":"mb_bl05_v2","items":[[0,9.4,0,-0.15,0.6],[0,9.4,6,-0.15,0.6]]},"BL-06":{"paint":"mb_bl06_v3","items":[[0,10.8,1.45,-0.16,0.3],[0,13.05,4.1,0.9,0.5],[0,13.05,2.3,1.9,0.5],[0,13.05,1,0.9,0.5]]},"IM-01":{"paint":"mb_im01_v4","items":[[0,3.3,-1.8,0.33,0.55]]},"IM-02":{"paint":"mb_im02_v2","items":[[1,5.55,6.21,0.02,0.5]]},"IM-03":{"paint":"mb_im03_v4","items":[[0,0.818,-0.3,1.707,0.6788762246258557],[0,2.143,-0.3,1.61,0.6449046616442502],[0,3.038,-0.3,1.523,0.609233088651672],[0,3.997,-0.3,1.598,0.7256943838670851],[0,5.012,-0.3,1.542,0.6600428018718958],[0,12.062,3,0.899,0.4],[0,11.165,5,0.896,0.4],[0,-0.042,0.028,-0.12,0.27247316399589183],[0,13.167,-0.108,-0.12,0.25668939790688455],[0,13.078,4.147,-0.12,0.23075110074132682],[0,12.999,2.959,-0.12,0.24706922964192926],[0,10.007,1.151,-0.12,0.2571325445175171],[0,10.111,1.946,-0.12,0.3122174564283341],[0,9.9,1.887,-0.12,0.292279457245022],[0,-2.338,-2.1,1.94,0.9],[0,2.694,-2.1,2.24,0.9],[0,7.34,-2.1,1.84,0.9],[0,13.462,-2.1,2.14,0.9],[0,-0.98,2.3,0.55,0.16],[0,-0.86,3,0.55,0.16],[0,-0.98,3.7,0.55,0.16],[0,-0.86,4.4,0.55,0.16],[0,-0.98,5.1,0.55,0.16]]},"IM-05":{"paint":"mb_im05_v3","items":[[2,14.598,1.5,2.561,0.5632],[2,2.509,0.05,1.331,0.16],[2,3.488,0,1.287,0.16],[2,9.088,0,1.429,0.16],[2,6.006,2.6,1.032,0.16],[2,6,3.4,1.084,0.16],[2,5.993,4.15,1.081,0.16],[2,7.984,2.8,0.864,0.16],[2,10.703,1.9,0.99,0.16],[2,13.008,3.7,0.805,0.16],[2,13.008,4.7,1.06,0.16],[2,3.107,4.9,0.962,0.16],[2,9.102,4.95,1.088,0.16],[2,1.012,3.8,1.067,0.16],[2,-1.257,-1.219,1.435,0.16],[2,0.752,-1.289,1.432,0.16],[2,2.42,-1.246,1.433,0.16],[2,4.504,-1.255,1.461,0.16],[2,6.129,-1.348,1.498,0.16],[2,8.186,-1.358,1.571,0.16]]},"IM-08":{"paint":"mb_im08_v4","items":[[0,2.7,-1.1,0.077,0.2]]},"BL-02":{"paint":"mb_bl02_v3","items":[[0,6.35,3.05,0.12,0.34]]},"IM-07":{"paint":"mb_im07_v2","items":[[0,12.1,4.4,0.235,0.22]]}};
+  const D = {"BL-01":{"paint":"mb_bl01_v8","items":[[0,1.15,4.92,0.24,0.52],[0,1.66,4.74,0.1,0.34]]},"BL-03":{"paint":"mb_bl03_v3","items":[[0,-1.05,5.25,0,0.55],[0,10.1,-4.8,3.54,1.4],[0,12.3,-4.8,3.54,1.1]]},"BL-05":{"paint":"mb_bl05_v2","items":[[0,9.4,0,-0.15,0.6],[0,9.4,6,-0.15,0.6]]},"BL-06":{"paint":"mb_bl06_v3","items":[[0,10.8,1.45,-0.16,0.3],[0,13.05,4.1,0.9,0.5],[0,13.05,2.3,1.9,0.5],[0,13.05,1,0.9,0.5]]},"IM-01":{"paint":"mb_im01_v4","items":[[0,3.3,-1.8,0.33,0.55]]},"IM-02":{"paint":"mb_im02_v2","items":[[1,5.55,6.21,0.02,0.5]]},"IM-03":{"paint":"mb_im03_v4","items":[[0,-2.338,-2.1,1.94,0.9],[0,2.694,-2.1,2.24,0.9],[0,7.34,-2.1,1.84,0.9],[0,13.462,-2.1,2.14,0.9],[0,3.997,-0.3,1.598,0.7256943838670851],[0,0.818,-0.3,1.707,0.6788762246258557],[0,5.012,-0.3,1.542,0.6600428018718958],[0,2.143,-0.3,1.61,0.6449046616442502],[0,3.038,-0.3,1.523,0.609233088651672],[0,12.062,3,0.899,0.4]]},"IM-05":{"paint":"mb_im05_v3","items":[[2,14.598,1.5,2.561,0.5632],[2,2.509,0.05,1.331,0.16],[2,3.488,0,1.287,0.16],[2,9.088,0,1.429,0.16],[2,6.006,2.6,1.032,0.16],[2,6,3.4,1.084,0.16],[2,5.993,4.15,1.081,0.16],[2,7.984,2.8,0.864,0.16],[2,10.703,1.9,0.99,0.16],[2,13.008,3.7,0.805,0.16],[2,13.008,4.7,1.06,0.16],[2,3.107,4.9,0.962,0.16],[2,9.102,4.95,1.088,0.16],[2,1.012,3.8,1.067,0.16],[2,-1.257,-1.219,1.435,0.16],[2,0.752,-1.289,1.432,0.16],[2,2.42,-1.246,1.433,0.16],[2,4.504,-1.255,1.461,0.16],[2,6.129,-1.348,1.498,0.16],[2,8.186,-1.358,1.571,0.16]]},"IM-08":{"paint":"mb_im08_v4","items":[[0,2.7,-1.1,0.077,0.2]]},"BL-02":{"paint":"mb_bl02_v3","items":[[0,6.35,3.05,0.12,0.34]]},"IM-07":{"paint":"mb_im07_v2","items":[[0,12.1,4.4,0.235,0.22]]}};
   let still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { }
   const h = (n) => { const t = Math.sin(n * 127.1 + 311.7) * 43758.5453; return t - Math.floor(t); };
   const paintOf = (code) => { const S = window.TD && TD.STAGES ? TD.STAGES.find((s) => s.code === code) : null; return S && S.scene ? S.scene.paint : null; };
