@@ -23395,7 +23395,7 @@ window.BSL_STORIES = {
   // BL-ST (12/5 02:37–02:55): the day after, at the lighthouse. The opening and every talk are the user's lines; pacing, shakes and effects are Claude's.
   // Talks open in the user's order (서브테러 1 → 2 → 하이어 1 → 2 → the crash → 서브테러 3). "예" leads into the last talk with Subterra (the trial over past words), still to be written.
   "BL-ST:story": [
-    { ver: "1205a" },
+    { ver: "1205a" }, { fresh: true },   // seen through, the next entry starts over; left halfway, it picks up where it was
     { black: true },
     { bg: "bg_lh_in", zoom: 1.32, origin: "0% 58%", cut: true },
     { place: "일이 끝난 하루 뒤 · (날짜) (시간) am/pm" },
@@ -29869,7 +29869,8 @@ window.BSL_DEV = true;
     const blankTR = () => ({ ev: [], flags: {}, solved: {}, cp: null });
     const TR = opt.trial ? ((S.trial = S.trial || {})[tkey] = (S.trial[tkey] || blankTR())) : blankTR();
     const trSave = () => { if (opt.trial) save(); };
-    { const sv = (script.find((q) => q && q.ver) || {}).ver; if (opt.trial && sv && TR.ver !== sv) Object.assign(TR, blankTR(), { ver: sv }); }   // { ver: "…" }: a rewritten scene drops what was kept from its older version
+    { const sv = (script.find((q) => q && q.ver) || {}).ver; if (opt.trial && sv && TR.ver !== sv) Object.assign(TR, blankTR(), { ver: sv }); }
+    if (opt.trial && TR.reset) { Object.assign(TR, blankTR()); delete TR.reset; trSave(); }   // { fresh: true } and seen through last time: this entry starts from the beginning (done and rewards stay)   // { ver: "…" }: a rewritten scene drops what was kept from its older version
     let ff = opt.trial && TR.cp && JSON.stringify(script).includes(`"checkpoint":"${TR.cp}"`) ? TR.cp : null;   // picking a trial up again: run quietly to the last checkpoint
     let testi = null;   // the testimony on screen: { T, hp, cur, el }
     const hasEv = (id) => TR.ev.some((e) => e.id === id);
@@ -29993,7 +29994,12 @@ window.BSL_DEV = true;
     const needOk = (n) => !n || [].concat(n).every(flagOn);
     const inqHere = (I) => { const loc = TR.flags[inqKey(I, "at")] || I.start; return { loc, L: I.locs[loc] }; };
     const inqWho = (L) => inqPeople(L).filter((P) => needOk(P.need));
-    const inqTopics = (P) => (P.talk || []).filter((t) => needOk(t.need));
+    const inqTopics = (P) => { const seen = new Set(), out = [];   // a person's topics go with them: every place they stand in is gathered (a talk heard on one side is still there after they cross the room)
+      for (const L of Object.values(inqCur ? inqCur.locs : {})) for (const Q of inqPeople(L)) if (Q.id === P.id) for (const t of Q.talk || []) if (!seen.has(t.id) && needOk(t.need)) { seen.add(t.id); out.push(t); }
+      if (!inqCur) for (const t of P.talk || []) if (needOk(t.need)) out.push(t);
+      return out; };
+    // hearing a talk again: only what was said comes back (no evidence, flags, choices, crashes or camera moves a second time)
+    const inqReplay = (steps) => (steps || []).filter((q) => q && (q.say || q.me || q.nar || q.mono !== undefined || (q.sys && !q.hint))).map((q) => Object.assign({}, q, { cutoff: false }));
     function inqPush(list) { while (stack.length > 1 && stack[stack.length - 1].i >= stack[stack.length - 1].list.length) stack.pop(); stack.push({ list, i: 0 }); next(); }
     function inqGo(I, loc, initial) {
       const L = I.locs[loc]; if (!L) return next();
@@ -30043,7 +30049,8 @@ window.BSL_DEV = true;
     function inqTalk(I, pid) {
       const { L } = inqHere(I), P = inqWho(L).find((q) => q.id === pid); if (!P) return inqMenu(I);
       const topics = inqTopics(P);
-      inqChoices([...topics.map((t) => ({ label: t.t, read: !!TR.flags[inqKey(I, "t", t.id)], go: () => inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]) })),
+      inqChoices([...topics.map((t) => { const heard = !!TR.flags[inqKey(I, "t", t.id)];
+        return { label: t.t, read: heard, go: () => inqPush(heard ? [...inqReplay(t.steps), { _inqTalkAgain: [I, pid] }] : [...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]) }; }),
         { label: "그만 묻는다", back: true, go: () => inqMenu(I) }], "talk");
     }
     function openNb(present, pick) {   // pick: { label, q, onPick(id), onClose() } — showing something to the person in front during an inquiry
@@ -30320,7 +30327,7 @@ window.BSL_DEV = true;
     }
     function end(res = {}) {
       if (ended) return; ended = true; clearInterval(typing);
-      if (opt.trial && !res.skipped) { TR.cp = null; TR.done = 1; trSave(); }
+      if (opt.trial && !res.skipped) { TR.cp = null; TR.done = 1; if (script.some((q) => q && q.fresh)) TR.reset = 1; trSave(); }
       res.score = trialScore(script, TR);   // a trial seen through starts from the top next time; one left halfway keeps its checkpoint
       if (opt.cut) { done && done(res); setTimeout(() => box.remove(), 100); return; }   // straight into whatever comes next, no fade back to the lobby
       box.style.transition = "opacity .6s"; box.style.opacity = 0; setTimeout(() => { box.remove(); done && done(res); }, 600);
