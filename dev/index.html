@@ -23956,6 +23956,45 @@ window.BSL_STORIES = {
     { cg: null, cut: true },
   ],
   // after chapter 1: the way past the lighthouse is shut for now, so the ground already taken is put to work (leads into the base guide)
+  // the lab: a trial run of the inquiry (조사) step. Lines in parentheses are placeholders; the quoted lines are the user's draft (12/4 19:52)
+  "LAB:inq": [
+    { black: true },
+    { black: false, slow: 0.8 },
+    { inq: {
+      id: "lab", start: "bank", done: ["T1", "T2"], doneLabel: "조사를 마친다",
+      locs: {
+        bank: { name: "등대 아래 · 강가", bg: "parade", who: "alpha",
+          first: [{ say: "alpha", text: "(대사 미정 — 강가에 처음 왔을 때 하이어가 건네는 말)" }],
+          talk: [
+            { id: "h1", t: "어깨는 괜찮아?", steps: [{ say: "alpha", text: "(대사 미정)" }] },
+            { id: "h2", t: "등대에 온 이유", steps: [{ say: "alpha", text: "(대사 미정)" }] },
+            { id: "h3", t: "유자", need: ["hy_yuzu"], steps: [{ say: "alpha", text: "(대사 미정 — 테카의 말을 보여준 뒤에 생기는 화제)" }, { evidence: { id: "T3", name: "하이어가 한 말", text: "(대사 미정)" } }] },
+          ],
+          show: {
+            T1: [{ say: "alpha", text: "(대사 미정 — 테카의 말을 보여줬을 때의 반응)" }, { flag: "hy_yuzu" }],
+            "*": [{ say: "alpha", text: "(대사 미정 — 모르는 이야기라는 반응)" }],
+          } },
+        room: { name: "등대 1층 당직실", bg: "room", who: "capy",
+          first: [
+            { say: "teka", text: "이 유자, 키울 수 없을까?" },
+            { say: "yui", text: "자생지 외. 생육 사례 추정 불가." },
+            { me: "……그러고보니, 저 녀석은 어디서 유자를 가져와서 쏘는 걸까?" },
+            { evidence: { id: "T1", name: "테카가 한 말", text: "“이 유자, 키울 수 없을까?” 시트러스의 바구니를 들여다보며." } },
+          ],
+          talk: [{ id: "c1", t: "그 유자", steps: [{ nar: "(삑삑거리는 울음소리)" }] }],
+          show: { "*": [{ nar: "(대사 미정 — 시트러스의 반응)" }] } },
+        front: { name: "등대 앞", bg: "cg_lighthouse", who: "yui", noShow: true,
+          talk: [{ id: "y1", t: "너희는 대체 뭐야", steps: [
+            { me: "대답해줄 마음이 없는 거야?" },
+            { say: "yui", text: "본 개체에게 마음의 성립을——" },
+            { me: "중요한 것만 말해줘." },
+            { say: "yui", text: "……중요하기 때문에, 언급할 수 없습니다." },
+            { evidence: { id: "T2", name: "서브테러가 한 말", text: "“중요하기 때문에, 언급할 수 없습니다.”" } },
+          ] }],
+          show: { "*": [{ say: "yui", text: "(대사 미정 — 서브테러의 반응)" }] } },
+      } } },
+    { nar: "(시험 장면 끝)" },
+  ],
   "BASE:intro": [
     { black: true },
     { bg: "room", cut: true },
@@ -26145,6 +26184,8 @@ window.BSL_DEV = true;
   .story .choices { position:absolute; right:60px; top:200px; display:flex; flex-direction:column; gap:12px; z-index:2; }
   .story .choices div { min-width:420px; padding:14px 26px; background:rgba(12,13,15,.9); border:1px solid rgba(255,255,255,.4); font-size:20px; clip-path:polygon(0 0,100% 0,96% 100%,0 100%); }
   .story .choices div:hover { background:#ffd400; color:#111; }
+  .story .choices div.rd { color:#a7afba; } .story .choices div.rd::after { content:"들음"; float:right; margin:3px 0 0 18px; font-size:14px; color:#7fd39a; } .story .choices div.rd:hover { color:#111; } .story .choices div.rd:hover::after { color:#3a6a48; }
+  .story .choices div.back { color:#c9ced6; border-style:dashed; } .story .choices div.back:hover { color:#111; }
   .story .title { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding-left:140px; background:rgba(0,0,0,.55); opacity:0; transition:opacity 1s; }
   .story .title .a { font-size:21px; color:#ffd400; letter-spacing:.3em; } .story .title .b { font-size:72px; font-weight:900; margin-top:6px; } .story .title .c { width:420px; height:2px; background:linear-gradient(90deg,#fff,transparent); margin-top:18px; }
   /* the trial (STORY_MAP_C1·C3): a testimony panel, the notebook, a word the witness cannot say, the evidence card, the callout */
@@ -26188,8 +26229,14 @@ window.BSL_DEV = true;
   .story .nb .bts { grid-column:1/3; display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:12px 26px; border-top:1px solid rgba(255,255,255,.14); }
   .story .nb .bts .q { flex:1; font-size:16px; color:#ffe2a8; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .story .nb .empty { color:#8b919b; padding:12px; }
-  .story .evget { position:absolute; left:50%; top:120px; z-index:7; width:520px; margin-left:-260px; padding:18px 26px; background:rgba(10,14,18,.95); border:1px solid #7fe3ff; box-shadow:0 0 24px rgba(127,227,255,.25); opacity:0; transform:translateY(-12px); transition:opacity .35s, transform .35s; pointer-events:none; }
-  .story .evget.in { opacity:1; transform:none; } .story .evget .k { font-size:13px; letter-spacing:.32em; color:#7fe3ff; } .story .evget .n { font-size:24px; font-weight:900; margin:6px 0; color:#fff; } .story .evget .t { font-size:16px; color:#c9ced6; line-height:1.6; }
+  .story .evget { position:absolute; left:22px; top:64px; z-index:7; width:460px; padding:16px 22px; background:rgba(10,14,18,.95); border:1px solid #7fe3ff; box-shadow:0 0 24px rgba(127,227,255,.25); opacity:0; transform:translateX(-14px); transform-origin:24px -28px; transition:opacity .35s, transform .35s; pointer-events:none; }
+  .story .evget.in { opacity:1; transform:none; } .story .evget.out { opacity:0; transform:translate(-6px,-40px) scale(.1); transition:opacity .4s ease-in, transform .45s ease-in; }
+  .story .evget .k { font-size:13px; letter-spacing:.32em; color:#7fe3ff; } .story .evget .n { font-size:24px; font-weight:900; margin:6px 0; color:#fff; } .story .evget .t { font-size:16px; color:#c9ced6; line-height:1.6; }
+  /* the notebook icon, top left: the evidence card comes out of it and goes back into it; a tap opens the notebook */
+  .story .nbi { position:absolute; left:22px; top:18px; z-index:6; height:34px; padding:0 12px 0 10px; display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.35); cursor:pointer; }
+  .story .nbi svg { width:18px; height:18px; } .story .nbi b { font-family:Oswald,sans-serif; font-weight:500; font-size:16px; color:#7fe3ff; min-width:10px; }
+  .story .nbi.pulse { animation:nbiP .7s ease-out; } @keyframes nbiP { 0% { box-shadow:0 0 0 0 rgba(127,227,255,.75); border-color:#7fe3ff; } 100% { box-shadow:0 0 0 14px rgba(127,227,255,0); } }
+  .story.hasnb .place { top:62px; }
   .story .callout { position:absolute; left:0; right:0; top:240px; height:170px; z-index:7; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,transparent,rgba(150,22,10,.94) 16%,rgba(150,22,10,.94) 84%,transparent); animation:coIn 1.25s ease-out forwards; pointer-events:none; }
   .story .callout::before, .story .callout::after { content:""; position:absolute; left:8%; right:8%; height:3px; background:linear-gradient(90deg,transparent,#fff 20%,#fff 80%,transparent); } .story .callout::before { top:10px; } .story .callout::after { bottom:10px; }
   .story .callout span { font-size:80px; font-weight:900; color:#fff; letter-spacing:.06em; text-shadow:4px 4px 0 #000; }
@@ -27630,6 +27677,10 @@ window.BSL_DEV = true;
           row.querySelector(".tx").appendChild(eb);
         }
         box.appendChild(row); });
+      if (STORIES["LAB:inq"]) {   // story systems on trial, played from here (nothing is saved)
+        const row = h("div", "lab-r", `<div class="c en">ST</div><div class="tx"><div class="n">조사 시험</div><div class="d">장소마다 말을 걸고, 들은 말을 수첩에서 골라 보여준다. 대사는 대부분 자리만 채운 것.</div></div>`);
+        const go1 = h("div", "btn lab-go", "보기"); go1.onclick = () => playStory("LAB:inq", () => render()); row.appendChild(go1); box.appendChild(row);
+      }
     },
 
     // squads, after the original: a light room, twelve cards in two rows, arrows to page through the squads, their tabs along the bottom
@@ -30179,6 +30230,8 @@ window.BSL_DEV = true;
     const black = h("div", "black"), fl = h("div", "flashw"), monoBg = h("div", "black"); box.append(black, fl, monoBg);
     Object.assign(monoBg.style, { zIndex: 4, opacity: 0, transition: "opacity .35s", background: "#000" });   // a monologue line darkens what is behind it
     const ctl = h("div", "ctl"); const bAuto = h("div", "btn en", "AUTO"), bLog = h("div", "btn en", "LOG"), bSkip = h("div", "btn en", "SKIP"); ctl.append(bAuto, bLog, bSkip); box.appendChild(ctl);
+    const nbi = h("div", "nbi btn", `<svg viewBox="0 0 20 20" fill="none" stroke="#e8ecf2" stroke-width="1.6"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 2.5v15M9.5 7h4M9.5 10h4"/></svg><b>0</b>`);   // shown only in scenes that hand out evidence
+    if (/"(evidence|testimony|give)"/.test(JSON.stringify(script))) { box.appendChild(nbi); box.classList.add("hasnb"); }
     const chars = {};   // id -> { at, expr, face, a (alpha), x }
     const log = [];
     let auto = false, typing = null, waitClick = false, ended = false, stack = [{ list: script, i: 0 }], speakingId = null;
@@ -30193,6 +30246,8 @@ window.BSL_DEV = true;
     let testi = null;   // the testimony on screen: { T, hp, cur, el }
     const hasEv = (id) => TR.ev.some((e) => e.id === id);
     const giveEv = (e) => { if (hasEv(e.id)) return false; TR.ev.push({ id: e.id, name: e.name, text: e.text || "", pic: e.pic || "" }); trSave(); return true; };
+    const nbiCount = () => { nbi.querySelector("b").textContent = TR.ev.length; }; nbiCount();
+    nbi.onclick = (ev) => { ev.stopPropagation(); if (!box.querySelector(".nb")) openNb(false); };
     const flagOn = (f) => f[0] === "!" ? !(TR.flags[f.slice(1)] || hasEv(f.slice(1))) : !!(TR.flags[f] || hasEv(f));   // a flag, or a piece of evidence by its id; "!x" is its absence
     const hitKey = (T, l, q) => `${T.id || "t"}:${T.lines.indexOf(l)}:${[].concat(q.ev).join("/")}`;
     // a testimony line: "{{m1|악마}}" is a word the witness cannot say, a blank box until mask m1 is opened; "{{m2|지옥|테오히}}" keeps the name she can say over the box;
@@ -30297,7 +30352,52 @@ window.BSL_DEV = true;
         next();
       }, { seen: {}, mark: () => {}, practice: true, cost: 0, me: S.name || "지휘관", sim: true });
     }
-    function openNb(present) {
+    /* ---- the inquiry (조사): an Ace Attorney-style search run on the story's own choices.
+       { inq: { id, start, done: [flags], doneLabel, locs: { key: { name, bg, who, noShow, at, need, first: [steps], talk: [{ id, t, need, steps }], show: { evId: [steps], "*": [steps] } } } } }
+       Everyone at a place can be spoken to at once (no hidden people). Topics stay on the list once heard (marked 들음); a topic or a place with need appears
+       only when those flags or evidence are in hand. What is shown is answered per piece of evidence, "*" for anything else. Where we are and what was heard
+       live in TR.flags (q:<id>:...), so a stage played as a trial keeps them. ---- */
+    const inqKey = (I, ...k) => ["q", I.id, ...k].join(":");
+    const needOk = (n) => !n || [].concat(n).every(flagOn);
+    function inqPush(list) { while (stack.length > 1 && stack[stack.length - 1].i >= stack[stack.length - 1].list.length) stack.pop(); stack.push({ list, i: 0 }); next(); }
+    function inqGo(I, loc) {
+      const L = I.locs[loc]; if (!L) return next();
+      TR.flags[inqKey(I, "at")] = loc; trSave();
+      const steps = Object.keys(chars).filter((id) => !chars[id].out && id !== (L.noShow ? "" : L.who)).map((id) => ({ hide: id }));
+      if (L.bg) steps.push({ bg: L.bg }); steps.push({ place: L.name });
+      if (L.who && !L.noShow) steps.push({ show: L.who, at: L.at || "c" });
+      if (!TR.flags[inqKey(I, "seen", loc)]) { steps.push(...(L.first || []), { flag: inqKey(I, "seen", loc) }); }
+      steps.push({ _inqMenu: I });
+      inqPush(steps);
+    }
+    function inqChoices(items) {   // the story's own choice buttons; heard ones marked, a way back dashed
+      dlg.style.visibility = "hidden"; speakingId = null;
+      const cb = h("div", "choices");
+      items.forEach((it) => { const c = h("div", "btn" + (it.read ? " rd" : "") + (it.back ? " back" : ""), esc(fill(it.label)));
+        c.onclick = (ev) => { ev.stopPropagation(); cb.remove(); dlg.style.visibility = ""; if (!it.back) log.push({ name: S.name || "지휘관", text: fill(it.label), me: true }); it.go(); };
+        cb.appendChild(c); });
+      box.appendChild(cb);
+    }
+    function inqMenu(I) {
+      const loc = TR.flags[inqKey(I, "at")] || I.start, L = I.locs[loc], nm = L.who ? speaker(L.who).main : "";
+      const items = [];
+      const topics = (L.talk || []).filter((t) => needOk(t.need));
+      if (L.who && topics.length) items.push({ label: `${nm}에게 말을 건다`, go: () => inqTalk(I) });
+      if (L.who) items.push({ label: `${nm}에게 보여준다`, go: () => openNb(true, { label: `${nm}에게 보여준다`, q: `${nm}에게 무엇을 보여줄까`,
+        onPick: (id) => { const r = (L.show && (L.show[id] || L.show["*"])) || [{ say: L.who, text: "……?" }]; inqPush([...r, { flag: inqKey(I, "shown", loc, id) }, { _inqMenu: I }]); },
+        onClose: () => inqMenu(I) }) });
+      const others = Object.keys(I.locs).filter((k) => k !== loc && needOk(I.locs[k].need));
+      if (others.length) items.push({ label: "다른 곳으로 간다", go: () => inqChoices([...others.map((k) => ({ label: I.locs[k].name, go: () => inqGo(I, k) })), { label: "그만둔다", back: true, go: () => inqMenu(I) }]) });
+      if (I.done && needOk(I.done)) items.push({ label: I.doneLabel || "조사를 마친다", go: () => next() });
+      inqChoices(items);
+    }
+    function inqTalk(I) {
+      const loc = TR.flags[inqKey(I, "at")] || I.start, L = I.locs[loc];
+      const topics = (L.talk || []).filter((t) => needOk(t.need));
+      inqChoices([...topics.map((t) => ({ label: t.t, read: !!TR.flags[inqKey(I, "t", t.id)], go: () => inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: I }]) })),
+        { label: "그만 묻는다", back: true, go: () => inqMenu(I) }]);
+    }
+    function openNb(present, pick) {   // pick: { label, q, onPick(id), onClose() } — showing something to the person in front during an inquiry
       const nb = h("div", "nb"); box.appendChild(nb);
       let sel = TR.ev.length ? TR.ev[TR.ev.length - 1].id : null;
       const draw = () => {
@@ -30305,10 +30405,10 @@ window.BSL_DEV = true;
         nb.innerHTML = `<div class="pan"><div class="hd"><span class="en">NOTEBOOK</span>수첩<small>${TR.ev.length}</small></div>
           <div class="list">${TR.ev.map((q) => `<div class="it${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}"><span class="id en">${esc(q.id)}</span>${esc(fill(q.name))}</div>`).join("") || `<div class="empty">아직 적은 것이 없다.</div>`}</div>
           <div class="det">${e ? `${e.pic && ART[e.pic] ? `<div class="pic" style="background-image:url(${ART[e.pic]})"></div>` : ""}<h4>${esc(fill(e.name))}</h4><p>${esc(fill(e.text))}</p>` : ""}</div>
-          <div class="bts">${present && testi ? `<div class="q">${lineHTML(testi.cur.t)}</div><div class="tb pres${e ? "" : " dis"}">이걸 댄다</div>` : ""}<div class="tb cl">닫기</div></div></div>`;
+          <div class="bts">${present && pick ? `<div class="q">${esc(pick.q || "")}</div><div class="tb pres${e ? "" : " dis"}">${esc(pick.label)}</div>` : present && testi ? `<div class="q">${lineHTML(testi.cur.t)}</div><div class="tb pres${e ? "" : " dis"}">이걸 댄다</div>` : ""}<div class="tb cl">닫기</div></div></div>`;
         nb.querySelectorAll(".it").forEach((it) => it.onclick = (ev) => { ev.stopPropagation(); sel = it.dataset.id; draw(); });
-        nb.querySelector(".cl").onclick = (ev) => { ev.stopPropagation(); nb.remove(); };
-        const p = nb.querySelector(".tb.pres"); if (p && e) p.onclick = (ev) => { ev.stopPropagation(); nb.remove(); testiPresent(sel); };
+        nb.querySelector(".cl").onclick = (ev) => { ev.stopPropagation(); nb.remove(); if (pick && pick.onClose) pick.onClose(); };
+        const p = nb.querySelector(".tb.pres"); if (p && e) p.onclick = (ev) => { ev.stopPropagation(); nb.remove(); if (pick) pick.onPick(sel); else testiPresent(sel); };
       };
       nb.onclick = (ev) => ev.stopPropagation();
       draw();
@@ -30392,9 +30492,10 @@ window.BSL_DEV = true;
       if (s.flag !== undefined) { [].concat(s.flag).forEach((f) => { TR.flags[f] = 1; }); trSave(); return next(); }
       if (s.if !== undefined) { const br = [].concat(s.if).every(flagOn) ? s.then : s.else; if (br && br.length) stack.push({ list: br.slice(), i: 0 }); return next(); }
       if (s.evidence) {   // into the notebook: a card at the top and one line saying so (nothing at all when it was already there)
-        const e = s.evidence, isNew = giveEv(e); if (ff || (!isNew && !s.loud)) return next();
+        const e = s.evidence, isNew = giveEv(e); if (ff || (!isNew && !s.loud)) { nbiCount(); return next(); }
         box.querySelectorAll(".evget").forEach((c) => c.remove()); const card = h("div", "evget", `<div class="k en">EVIDENCE</div><div class="n">${esc(fill(e.name))}</div>${e.text ? `<div class="t">${esc(fill(e.text))}</div>` : ""}`); box.appendChild(card);
-        requestAnimationFrame(() => card.classList.add("in")); setTimeout(() => { card.classList.remove("in"); setTimeout(() => card.remove(), 450); }, 2800);
+        requestAnimationFrame(() => card.classList.add("in"));
+        setTimeout(() => { card.classList.add("out"); setTimeout(() => { card.remove(); nbiCount(); nbi.classList.remove("pulse"); void nbi.offsetWidth; nbi.classList.add("pulse"); }, 450); }, 2800);   // it shrinks into the notebook icon
         speakingId = null; return type("", "", `수첩에 적었다 — ${fill(e.name)}`, "sys");
       }
       if (s.testimony) {   // a witness's statement: a title across the screen, then the panel (line by line, press, present, the notebook)
@@ -30407,6 +30508,9 @@ window.BSL_DEV = true;
         inv = { I: s.investigate, si, seen: new Set(Object.keys(TR.flags).filter((k) => k.startsWith("inv:")).map((k) => k.slice(4))), el: null }; return invShow(); }
       if (s._inv) { if (!inv) return next(); return invShow(); }
       if (s._testi) { if (!testi) return next(); if (s.reset) { testi.hp = testi.T.hp || 5; testi.cur = null; } return testiShow(); }
+      if (s.inq) { const I = s.inq; return inqGo(I, TR.flags["q:" + I.id + ":at"] || I.start); }
+      if (s._inqMenu) return inqMenu(s._inqMenu);
+      if (s._inqTalkAgain) return inqTalk(s._inqTalkAgain);
       if (s.callout) { const c = h("div", "callout", `<span>${esc(fill(s.callout))}</span>`); box.appendChild(c); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); dlg.style.visibility = "hidden"; setTimeout(() => c.remove(), 1300); return setTimeout(() => { dlg.style.visibility = ""; next(); }, 1150); }
       if (s.simulate && s.stage && TD.STAGES.some((q) => q.code === s.stage)) return simRun(s);
       if (s.simulate) {   // a flashback named without a stage yet: what it would hand over goes straight into the notebook, and a line says so
