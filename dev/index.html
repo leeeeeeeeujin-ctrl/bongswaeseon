@@ -25856,6 +25856,8 @@ window.BSL_DEV = true;
   .story .sfx { position:absolute; inset:0; z-index:8; pointer-events:none; }
   .story .sfx i { position:absolute; display:block; background-repeat:no-repeat; transform-origin:50% 60%; }
   .story.rumble { animation:rumble .09s linear infinite; } @keyframes rumble { 0% { transform:translate(0,0); } 25% { transform:translate(-3px,1px); } 50% { transform:translate(2px,-2px); } 75% { transform:translate(-1px,2px); } 100% { transform:translate(0,0); } }
+  .story.past::after { content:"회상"; position:absolute; right:24px; top:60px; z-index:6; padding:4px 14px; font-size:15px; letter-spacing:.3em; color:#efe6d2; border:1px solid rgba(239,230,210,.5); background:rgba(40,32,22,.55); pointer-events:none; }
+  .story.past .dlg { background:linear-gradient(transparent, rgba(30,24,16,.8) 30%, rgba(26,20,14,.92)); }
   .story .dust { position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse at 70% 60%, rgba(190,175,150,.7), rgba(120,110,95,.45) 45%, transparent 75%); animation:dust 2.6s ease-out forwards; } @keyframes dust { 0% { opacity:0; } 12% { opacity:1; } 100% { opacity:0; transform:scale(1.25); } }
   .story.hasnb .place { top:62px; }
   .story .callout { position:absolute; left:0; right:0; top:240px; height:170px; z-index:7; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,transparent,rgba(150,22,10,.94) 16%,rgba(150,22,10,.94) 84%,transparent); animation:coIn 1.25s ease-out forwards; pointer-events:none; }
@@ -29862,7 +29864,7 @@ window.BSL_DEV = true;
     let auto = false, typing = null, waitClick = false, ended = false, stack = [{ list: script, i: 0 }], speakingId = null;
     const X = { l: 330, c: 640, r: 950, ll: 200, rr: 1080 };
     const callAs = {}, spk = (id) => callAs[id] ? { main: callAs[id], sub: "" } : speaker(id);   // { call: { sunae: "순애기사" } }: what this scene calls someone, over the roster's name
-    let inqCur = null, inqBase = 0, evShow = null;   // the inquiry being played and the stack depth it runs above; a card held open over the scene
+    let inqCur = null, inqBase = 0, evShow = null, pastSave = null;   // the inquiry being played and the stack depth it runs above; a card held open over the scene
     /* ---- the trial (STORY_MAP_C1·C3): testimony, notebook, evidence, flags, checkpoints.
        What is found and solved lives in S.trial[code] only when the scene is played as its stage (opt.trial); read from the viewer it is a scratch copy that goes when the scene ends ---- */
     const tkey = opt.trialKey || String(key).split(":")[0];
@@ -29999,7 +30001,17 @@ window.BSL_DEV = true;
       if (!inqCur) for (const t of P.talk || []) if (needOk(t.need)) out.push(t);
       return out; };
     // hearing a talk again: only what was said comes back (no evidence, flags, choices, crashes or camera moves a second time)
-    const inqReplay = (steps) => (steps || []).filter((q) => q && (q.say || q.me || q.nar || q.mono !== undefined || (q.sys && !q.hint))).map((q) => Object.assign({}, q, { cutoff: false }));
+    const inqReplay = (steps) => (steps || []).flatMap((q) => {
+      if (!q) return [];
+      if (q.impact) return [{ shake: 2 }];   // a crash comes back as a jolt only (no swap of the room)
+      if (q.say || q.me || q.nar || q.mono !== undefined || (q.sys && !q.hint)) return [Object.assign({}, q, { cutoff: false })];
+      if (q.show || q.hide || q.wait || q.shake || q.ache || q.dust || q.rumble || q.weather !== undefined || q.card !== undefined) return [q];   // the picture may move; nothing is gained
+      return []; });
+    // 회상: a talk is remembered with the scene it was first heard in (side, room, who stood where). Heard again after the scene has changed,
+    // it plays inside that scene, faded, and the present comes back after; progress is never touched
+    const snapNow = (I) => ({ loc: inqHere(I).loc, k: bg.dataset.k || "", weather, chars: Object.keys(chars).filter((id) => !chars[id].out).map((id) => ({ id, at: chars[id].at, face: chars[id].face, expr: chars[id].expr })) });
+    const snapDiffers = (I, P) => { const n = snapNow(I), ids = (q) => q.chars.map((c) => c.id).sort().join(",");
+      return P.loc !== n.loc || P.k.split("|")[0] !== n.k.split("|")[0] || ids(P) !== ids(n); };
     function inqPush(list) { while (stack.length > 1 && stack[stack.length - 1].i >= stack[stack.length - 1].list.length) stack.pop(); stack.push({ list, i: 0 }); next(); }
     function inqGo(I, loc, initial) {
       const L = I.locs[loc]; if (!L) return next();
@@ -30049,8 +30061,11 @@ window.BSL_DEV = true;
     function inqTalk(I, pid) {
       const { L } = inqHere(I), P = inqWho(L).find((q) => q.id === pid); if (!P) return inqMenu(I);
       const topics = inqTopics(P);
-      inqChoices([...topics.map((t) => { const heard = !!TR.flags[inqKey(I, "t", t.id)];
-        return { label: t.t, read: heard, go: () => inqPush(heard ? [...inqReplay(t.steps), { _inqTalkAgain: [I, pid] }] : [...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]) }; }),
+      inqChoices([...topics.map((t) => { const heard = !!TR.flags[inqKey(I, "t", t.id)], snap = (TR.snap || {})[t.id];
+        return { label: t.t, read: heard, go: () => {
+          if (!heard) { (TR.snap = TR.snap || {})[t.id] = snapNow(I); return inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]); }
+          if (snap && snapDiffers(I, snap)) return inqPush([{ _past: snap }, ...inqReplay(t.steps), { _present: true }, { _inqTalkAgain: [I, pid] }]);
+          inqPush([...inqReplay(t.steps), { _inqTalkAgain: [I, pid] }]); } }; }),
         { label: "그만 묻는다", back: true, go: () => inqMenu(I) }], "talk");
     }
     function openNb(present, pick) {   // pick: { label, q, onPick(id), onClose() } — showing something to the person in front during an inquiry
@@ -30240,6 +30255,14 @@ window.BSL_DEV = true;
         evShow = h("div", "evget hold", `<div class="k en">NOTEBOOK · ${esc(e.id)}</div><div class="n">${esc(fill(e.name))}</div>${e.text ? `<div class="t">${esc(fill(e.text))}</div>` : ""}`); box.appendChild(evShow);
         requestAnimationFrame(() => evShow && evShow.classList.add("in")); return setTimeout(next, 350); }
       if (s._inqTalkAgain) return inqTalk(...s._inqTalkAgain);
+      if (s._past || s._present) {   // into the remembered scene, or back out of it
+        const tint = (on) => { for (const el of [bg, cv]) { el.style.transition = "filter .5s"; el.style.filter = on ? "sepia(.5) saturate(.55) brightness(.92) contrast(.94)" : ""; } box.classList.toggle("past", on); };
+        const scene = (Q) => { for (const id in chars) delete chars[id]; for (const c of Q.chars) chars[c.id] = { at: c.at, face: c.face, expr: c.expr, out: false, a: 1, x: X[c.at] };
+          const [b, z, o] = (Q.k || "").split("|"); if (b) { bgSet({ bg: b, zoom: z ? +z : undefined, origin: o || undefined }); bg.style.opacity = 1; } weather = Q.weather || null; if (!weather) flakes = []; };
+        dropMono(); dlg.style.visibility = "hidden"; fl.style.background = "#efe6d2"; fl.style.transition = "none"; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = "opacity .8s"; fl.style.opacity = 0; });
+        if (s._past) { pastSave = { loc: null, k: bg.dataset.k || "", weather, chars: Object.keys(chars).filter((id) => !chars[id].out).map((id) => ({ id, at: chars[id].at, face: chars[id].face, expr: chars[id].expr })) }; scene(s._past); tint(true); }
+        else { if (pastSave) scene(pastSave); pastSave = null; tint(false); }
+        return setTimeout(next, 450); }
       if (s.callout) { const c = h("div", "callout", `<span>${esc(fill(s.callout))}</span>`); box.appendChild(c); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); dlg.style.visibility = "hidden"; setTimeout(() => c.remove(), 1300); return setTimeout(() => { dlg.style.visibility = ""; next(); }, 1150); }
       if (s.simulate && s.stage && TD.STAGES.some((q) => q.code === s.stage)) return simRun(s);
       if (s.simulate) {   // a flashback named without a stage yet: what it would hand over goes straight into the notebook, and a line says so
