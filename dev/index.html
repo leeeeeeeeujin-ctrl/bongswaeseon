@@ -10712,16 +10712,38 @@ window.BGM = (() => {
   }
   // generated art (pose sprites, illustrations, card crops) shipped as data URIs
   const ART = window.__ART || {}, ARTI = ART.info || {};
-  const IMG = {};
-  // every picture is its own file; with hundreds asked for at once a few can fail to arrive, so a failed one is asked for again, a little later each time
+  // pictures come in tiers (12/4: the loading screen had grown to every one of ~1600 files, ~100 MB, before the lobby opened).
+  // Tier 0, waited for by the loading screen: what the lobby, the story scenes and any battle's units and foes draw on a canvas.
+  // The rest is fetched when something first reads it (IMG is a proxy: reading IMG[k] asks for k), and trickles in after the lobby is up:
+  // a board's painting, its camera-cut sheets, the march map, stage backdrops, the trial operators' rig parts, the foes' big atlases,
+  // story stills and rooms (those are CSS pictures; the trickle only warms the browser's cache). A painting no stage uses any more is never fetched unless read.
+  const IMG0 = {};
   const loadImg = (im, src, n = 0) => { im.dead = false; im.onerror = () => { if (n < 6) setTimeout(() => loadImg(im, src, n + 1), 300 * (n + 1) + Math.random() * 400); else im.dead = true; }; im.src = n ? src + (src.includes("?") ? "&" : "?") + "r=" + n : src; };
   window.__loadImg = loadImg;
-  const PRELOAD = [];
-  for (const k of Object.keys(ART)) if (typeof ART[k] === "string") { const im = new Image(); im.onload = () => { if ((k.startsWith("bg") || k.startsWith("tex_")) && typeof resize === "function") terrain = drawTerrain(); }; loadImg(im, ART[k]); IMG[k] = im; PRELOAD.push([im, ART[k]]); }
-  // the lobby's loading screen waits on these: how many pictures have arrived, how many gave up, and a fresh try for those
+  const LAZY = /^(nw_|mb_|cut_|map_|bg_|st_|st2_|cg_|doc_|rm_|lb_|atl_)|_e[012]$|^e[02]$/;   // the last: operator illustrations (menus show them as CSS pictures; a battle asks for its squad's)
+  const CUR_PAINT = new Set(); for (const s of (TD.STAGES || [])) if (s.scene && s.scene.paint) CUR_PAINT.add(s.scene.paint);
+  const stale = (k) => (k.startsWith("mb_") && !CUR_PAINT.has(k)) || (k.startsWith("cut_") && !(window.MBCAM && MBCAM.sheets.includes(k)));
+  const PRELOAD = [], LATER = [];
+  const want = (k) => { const im = IMG0[k]; if (!im || im._go) return; im._go = 1; loadImg(im, ART[k]); };
+  for (const k of Object.keys(ART)) if (typeof ART[k] === "string") {
+    const im = new Image(); im.onload = () => { if ((k.startsWith("bg") || k.startsWith("tex_")) && typeof resize === "function") terrain = drawTerrain(); }; IMG0[k] = im;
+    if (ART[k].startsWith("data:") || !LAZY.test(k)) { want(k); PRELOAD.push([im, ART[k]]); } else if (!stale(k)) LATER.push(k);
+  }
+  const IMG = new Proxy(IMG0, { get(t, k) { const im = t[k]; if (im && !im._go && typeof k === "string") want(k); return im; } });
+  // the order the rest comes in once the lobby is up: the foes' atlases, the boards, the backdrops, the trial operators, then what only the story shows
+  const RANK = [/^atl_/, /_e[012]$|^e[02]$/, /^mb_/, /^(cut_|map_)/, /^bg_/, /^nw_/, /^(st_|st2_|cg_|doc_)/, /^(rm_|lb_)/];
+  LATER.sort((a, b) => RANK.findIndex((r) => r.test(a)) - RANK.findIndex((r) => r.test(b)));
+  let trickling = false;
+  const trickle = () => { if (trickling) return; trickling = true; let i = 0; const next = () => { while (i < LATER.length && IMG0[LATER[i]]._go) i++; if (i >= LATER.length) return; const k = LATER[i++], im = IMG0[k];
+      const done = () => setTimeout(next, 30); im.addEventListener("load", done, { once: true }); im.addEventListener("error", done, { once: true }); want(k); };
+    for (let n = 0; n < 4; n++) next(); };
+  // the lobby's loading screen waits on tier 0: how many have arrived, how many gave up, and a fresh try for those
   window.__tdAssets = {
     status() { let ok = 0, bad = 0; for (const [im] of PRELOAD) { if (im.complete && im.naturalWidth > 0) ok++; else if (im.dead) bad++; } return { total: PRELOAD.length, ok, bad }; },
     retry() { for (const [im, src] of PRELOAD) if (im.dead) loadImg(im, src, 1 + Math.floor(Math.random() * 3)); },
+    afterBoot() { setTimeout(trickle, 1500); },   // the lobby is up: the rest, a few at a time
+    need(keys) { for (const k of keys) want(k); },
+    later() { return { total: LATER.length, ok: LATER.filter((k) => IMG0[k].naturalWidth > 0).length }; },
   };
   const ready = (im) => im && im.complete && im.naturalWidth > 0;
   const YRIG = window.RIG3 && ART.y_rig ? new RIG3.Rig3(ART.y_rig, IMG) : null;
@@ -22397,6 +22419,30 @@ window.BGM = (() => {
     } catch (e) { /* not available here */ }
   }
 
+  // what a battle draws that the loading screen did not wait for (tier 1): the painting, its camera cut, the march map, backdrops, the squad's trial-operator rigs, the foes' atlases
+  function stageNeed() {
+    const st = game.stage, S = st.scene || {}, k = [S.paint, S.bg, S.tex, st.bg, game.march && game.march.def && game.march.def.tex];
+    if (window.MBCAM && S.paint === MBCAM.paint) k.push(...MBCAM.sheets);
+    const keys = Object.keys(ART);
+    for (const c of game.cards || []) { const d = c.def, id = d && d.id; if (!id) continue; const pre = "nw_" + id + "_"; for (const key of keys) if (key.startsWith(pre)) k.push(key);
+      if (d.art === true) k.push("e0", "e2", "card_e0", "card_e2"); else if (d.art) k.push(d.art.e0, d.art.e2, d.art.card, d.art.card2); }
+    for (const w of game.waves || []) { const D = EN_POSED[w[1]]; if (D && D.atlas) k.push(D.atlas); }
+    return [...new Set(k.filter((x) => x && typeof ART[x] === "string"))];
+  }
+  // true while those are still coming (at most 25 s; one that gave up does not hold the battle)
+  function assetsPending() {
+    const A = game && game.assetWait; if (!A) return false;
+    if (performance.now() - A.t0 > 25000 || A.keys.every((k) => { const im = IMG0[k]; return !im || im.naturalWidth > 0 || im.dead; })) { game.assetWait = null; return false; }
+    return true;
+  }
+  function drawLoadVeil() {
+    const A = game && game.assetWait; if (!A) return; const n = A.keys.length, ok = A.keys.filter((k) => IMG0[k] && IMG0[k].naturalWidth > 0).length;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = "rgba(8,9,11,.86)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e8ecf2"; ctx.font = `800 ${Math.round(H * 0.03)}px ${FONT_KR}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("전장 준비 중", W / 2, H * 0.47);
+    const bw = W * 0.28, bh = Math.max(3, Math.round(H * 0.005)); ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect((W - bw) / 2, H * 0.52, bw, bh); ctx.fillStyle = "#ffd400"; ctx.fillRect((W - bw) / 2, H * 0.52, bw * (n ? ok / n : 1), bh);
+    ctx.restore();
+  }
   // ---------- loop ----------
   let last = performance.now();
   let paceT = 0, paceN = 0, paceSlow = 0;
@@ -22410,13 +22456,14 @@ window.BGM = (() => {
     // the game time that passed since the previous frame (none with no battle, or if the clock went back); what fades by the wall clock fades at least this fast
     const uiGdt = game && prevGameT !== null ? Math.max(0, game.t - prevGameT) : 0; prevGameT = game ? game.t : null;
     if (game && window.SFX && !BATTLE_MUTE) playBattleSounds();
-    if (tut && phase === "play" && !paused) tut.update(real);
-    if (phase === "play" && !paused) { if (sscr) sscr.update(real); updateFoeNotes(uiGdt, real); }   // the new-enemy note ages with game time only
+    const gateOn = phase === "play" && assetsPending();   // the battle's own pictures are still coming: nothing moves yet
+    if (tut && phase === "play" && !paused && !gateOn) tut.update(real);
+    if (phase === "play" && !paused && !gateOn) { if (sscr) sscr.update(real); updateFoeNotes(uiGdt, real); }   // the new-enemy note ages with game time only
     if (selected && game && game.units.includes(selected)) { const [sx, sy, k] = unitScreen(selected); CAM.F = [sx, sy - k * 0.45]; }
     const tcam = tut && tut.cam && tut.cam();
     if (tcam && !selected) CAM.F = tcam;
     CAM.a += ((selected || tcam ? 1 : 0) - CAM.a) * Math.min(1, real * (tcam ? 3 : 9));
-    if (phase === "play" && !paused && !game.over) {
+    if (phase === "play" && !paused && !game.over && !gateOn) {
       // the original's feel: the battle crawls while you place or inspect an operator
       const scale_ = (window.__tdScale != null ? window.__tdScale : tut && tut.freeze ? 0 : sscr && sscr.freeze ? 0 : selected || selFire ? 0.06 : (drag && drag.moved) || aim ? 0.2 : pending >= 0 || inspect >= 0 ? 0.35 : speed) * cineScale();
       const before = game.leaked, beforeIdx = game.waveIdx;
@@ -22465,6 +22512,7 @@ window.BGM = (() => {
     updatePFX(gdt); skillAmbience(gdt);
     if (window.__tdPerf) { const PF = window.__tdPerf, t0 = performance.now(); render(real); if (PF.sync) ctx.getImageData(0, 0, 1, 1); const d = performance.now() - t0; if (PF.on) { PF.n++; PF.sum += d; PF.all.push(d); } }   /* test hook: time spent drawing each frame (sync forces the canvas to finish) */
     else render(real);
+    if (gateOn) drawLoadVeil();
     requestAnimationFrame(frame);
   }
 
@@ -22481,6 +22529,7 @@ window.BGM = (() => {
       UZ.z = 1; UZ.x = 0; UZ.y = 0;
       stageIdx = stage; squadOverride = squad; onEnd = cb; endSent = false; startOpt = opt || {};
       newGame(); resize(); phase = "play"; paused = false; if (!tut && !(game && game.stage.sandbox)) banner("작전 개시", "OPERATION START", "op");
+      game.assetWait = { keys: stageNeed(), t0: performance.now() }; window.__tdAssets.need(game.assetWait.keys);   // the board, its cut, the squad's rigs, the foes' atlases: the clock waits for them
     },
     abandon() { if (onEnd && game) { game.over = "lose"; game.life = 0; if (game.echoSave) game.echoSave(); } },   // lab L5: a given-up attempt keeps its record too
     idle() { phase = "idle"; },
@@ -29799,7 +29848,7 @@ window.BSL_DEV = true;
     tick();
   }
   render();
-  bootLoad(() => { booted = true; if (!S.started) firstStart(); else playMain(); });
+  bootLoad(() => { booted = true; if (window.__tdAssets && window.__tdAssets.afterBoot) window.__tdAssets.afterBoot(); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ fill: 1 }); if (!S.started) firstStart(); else playMain(); });
 })();
 
 /* mblive.js — the live layer over a baked board (mb2): fires breathe and throw sparks and a little smoke, a blade catches the light.
