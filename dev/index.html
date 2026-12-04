@@ -23393,9 +23393,9 @@ window.BSL_STORIES = {
   // BL-ST 「일곱 번째 탄」: optional since 12/5 (BL-07 alone opens chapter 2). A day after the line: the user's opening (12/4 19:52, quoted as written),
   // then an inquiry around the lighthouse — everything in the notebook comes from talking to someone — then Subterra's three testimonies.
   // BL-ST (12/5 02:37–02:55): the day after, at the lighthouse. The opening and every talk are the user's lines; pacing, shakes and effects are Claude's.
-  // Talks open in the user's order (서브테러 1 → 2 → 하이어 1 → 2 → the crash → 서브테러 3). "예" leads into the last talk with Subterra (the trial over past words), still to be written.
+  // Talks open in the user's order (서브테러 1 → 2 → 하이어 1 → 2 → the crash → 서브테러 3). "예" leads into the last talk with Subterra: her past words pressed (the user's script; the can at 3, then Haier's words at 6, then the remembered "수신자입니다.").
   "BL-ST:story": [
-    { ver: "1205a" }, { fresh: true },   // seen through, the next entry starts over; left halfway, it picks up where it was
+    { ver: "1205b" }, { fresh: true },   // seen through, the next entry starts over; left halfway, it picks up where it was
     { black: true },
     { bg: "bg_lh_in", zoom: 1.32, origin: "0% 58%", cut: true },
     { place: "일이 끝난 하루 뒤 · (날짜) (시간) am/pm" },
@@ -23517,6 +23517,7 @@ window.BSL_STORIES = {
               { me: "그렇게 되나?" },
               { say: "alpha", text: "나도 잘 몰라. 눈 떴더니 여기에 떨어져 있었던 걸 빼면 아무 지식도 없어." },
               { mono: "아는 것처럼 이야기하더니." },
+              { evidence: { id: "E2", name: "하이어의 말", text: "\"간단한 추론이지. 테오히니 뭐니, 어쨌든 그걸로 네가 우릴 소환했다지? 그럼 네가 없어지면 아마……\"" } },
               { say: "alpha", text: "아, 그 전에. 낫 들고 와. 네가 먹을 밥은 네가 수확해야지." },
               { me: "윽." },
               { wait: 0.5 },
@@ -23536,11 +23537,155 @@ window.BSL_STORIES = {
           { id: "lilith" },
         ] },
     } } },
-    // "예": getting ready to leave, and the last talk with Subterra (to be written: pressing her past words)
-    { black: true, slow: 1.0 },
-    { hide: "yui" }, { hide: "alpha" }, { hide: "sunae" }, { hide: "hiro" }, { hide: "lilith" },
-    { sys: "— 출발 준비 · 서브테러와의 마지막 대화 (작성 중) —" },
-    { wait: 0.6 },
+    // "예": while Subterra gets him ready, her past words, pressed (the user's script, 12/5 05:38–06:47; mono lines without their brackets)
+    { black: true, slow: 0.8 },
+    { hide: "alpha" }, { hide: "sunae" }, { hide: "hiro" }, { hide: "lilith" }, { weather: "snow" },
+    { bg: "bg_lh_in_broken", zoom: 1.32, origin: "0% 58%", cut: true },
+    { show: "yui", at: "c" },
+    { checkpoint: "trial" },
+    { black: false, slow: 0.8 },
+    { nar: "대개의 짐은 가사인격들이 들고 나왔다. 정확히는, 아까의 그 두 녀석." },
+    { nar: "통조림을 가져갔으니 자기들도 내 짐을 가져가겠다고 한다." },
+    { mono: "……잃어버리지나 않으려나. 기껏해야 담요 정도가 끝이지만." },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "출정에 앞서, 옷가지를 정돈해드리겠습니다." },
+    { testimony: { id: "T1", title: "과거 발언", by: "yui", hp: 5, cost: 1,
+      wrong: [{ say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "의미불명." }],
+      lines: [
+        { t: "섭식 활동을 필수적으로 시행하는 개체는 수신자뿐입니다.", press: [
+          { me: "그러니까, 너희는 아무것도 안 먹는다고?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "먹을 수 있지만 기호의 영역입니다. 생명유지에 이점이 되는 경우는 없습니다." },
+          { mono: "그러고보니 이전의 지하보도에서도……" },
+          { recall: { bg: "underpass", chars: [{ id: "yui", at: "c" }] } },
+          { me: "……먹을래?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "본 개체는 섭식 활동을 필요로 하지 않습니다." },
+          { recallEnd: true },
+          { mono: "……확신인가?" },
+          { mono: "조금 더 추궁해볼까." },
+          { choice: [["예", [
+            { me: "어떻게 알아?" },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "의도를 확정해주십시오." },
+            { me: "그러니까, 어째서 \"모든\" 것이 그럴 거라고 확신하는 거야?" },
+            { me: "너는 지옥의 모든 이들을 전부 만나본 적도 없잖아. 그러면, 그들의 \"성질\"을 아는 거지?" },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "기록된 영역입니다." },
+            { me: "기록?" },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+            { mono: "윽, 입을 다물었다. 중요한 걸 건든 것 같은데 더 캐물을 수는 없겠어." },
+          ]], ["아니오", []]], ask: true },
+        ] },
+        { t: "순전히 식량이 될 생태의 절멸.", press: [
+          { me: "처음에 바로 이해가 가진 않았는데. 그러니까……" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "지구의 생태계는 생산자, 포식자, 분해자의 영양을 분배하는 과정이 있습니다." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "다만 사후세계는 특성상 그런 절차가 없고, 사망한 생명체의 \"기억\"이나 \"욕망\"이 실체화되는 과정만이 존재합니다." },
+          { me: "……머리가 더 복잡해졌어." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "땅에서 풀이 자라지 않기에, 망령이 마법과 비슷한 공정을 이용해 생산해내야 합니다." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "때문에 야생 풀이라는 개념이 없고, 수량이 적습니다." },
+          { me: "아하." },
+          { mono: "증언을 기록해둘까." },
+          { choice: [["예", [{ evidence: { id: "E3", name: "서브테러의 말 — 지옥의 풀", text: "땅에서 풀이 자라지 않기에, 망령이 마법과 비슷한 공정을 이용해 생산해내야 합니다. 때문에 야생 풀이라는 개념이 없고, 수량이 적습니다." }, line: "서브테러의 말을 수첩에 기록했다." }]], ["아니오", []]], ask: true },
+        ] },
+        { t: "마트는 미셸 네의 폭발형 탄환에 분쇄되었습니다.", hint: "h3", press: [
+          { me: "으응, 우리가 도망친 바로 다음에? 주인이 있었던 것 같은데 분명." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "탄소의 동위원소가 되었을 것으로 추정." },
+          { me: "……이 마을엔 마트가 하나 뿐이야?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "설령 더 존재하더라도, 대개 주인이 수명을 이기지 못하고 탄소의 동위원소가 되었을 것으로 추정." },
+          { mono: "결론이 너무 깔끔해서 두려울 정도인데." },
+          { mono: "으응, 그런데 무언가 잊어버린 것 같아. 짚이는 게 있었는데……" },
+          { flag: "h3" },
+        ], hits: [{ ev: "E1", main: true, flag: "can_done", ok: [
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "표본의 분석을 원하십니까?" },
+          { me: "아니, 잘 맡아보면 음식 냄새가 나. 안에는 내용물도 멀쩡히 들어있고." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "의미불명." },
+          { me: "그러니까, 이건 리틀 브레이브가 전장에서 \"발견\"한 물건이야." },
+          { me: "전쟁 한복판에 몇 번이고 구른 것 치고는 내용물 상태가 좋아. 바스라지지도 않았고." },
+          { me: "근데 마트의 물건이라기엔 낡았어." },
+          { me: "망령이 먹을 물건도 아니었겠지. 이 꼴이 될 정도로 들고만 다녔으니까." },
+          { me: "그럼 누군가에게 \"주기\" 위한 것이었을텐데, 혹시 나 말고 밥을 먹어야 하는 존재가 더 있는 거 아냐?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { mono: "생각이 많은 표정일까? 모르겠다. 대답은…… 안 하겠지." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "모릅니다." },
+          { me: "……" },
+          { me: "응? 모른다고?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "일견 타당하나, 확인된 바 없습니다. 제 지식은 여기까지입니다. \"육체가 산 채로 지옥에 들어온 인간은 수신자뿐\"." },
+          { mono: "증언을 기록해야겠는걸…… 입을 다문 게 아니라면, 정말로 모르는 건가?" },
+          { evidence: { id: "E4", name: "서브테러의 말 — 산 채로 들어온 인간", text: "육체가 산 채로 지옥에 들어온 인간은 수신자뿐." }, line: "서브테러의 말을 수첩에 기록했다." },
+        ] }] },
+        { t: "다음 식량 확보까지 3일 이상 지연 시, 수신자의 육체는——", press: [
+          { me: "망령이 되는 거겠지." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "표본이 없어 답변 불가." },
+          { me: "재미없네……" },
+        ] },
+        { t: "이곳에 존재하는 [인간|악마]종은 수신자와 본 개체뿐.", press: [
+          { me: "인간……이랑 악마가 사실 같은 거야? 소리가 겹쳐 들려서 처음 들을 땐 헷갈렸단 말이지." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "직접적으로 물으면 말할 수 없게 됩니다." },
+          { mono: "윽, 민감한 주제인가. 우회적으로 물어볼 증언이……" },
+        ] },
+        { t: "[인간|악마]은, 스스로 죽기를 원하지 않습니다.", hint: "h6", press: [
+          { me: "……그건 인간 뿐만 아니라 다 마찬가지 아니야?" },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "생명이라면 그렇습니다." },
+          { me: "망령도 살아남으려고는…… 아니다. 아닌 것 같은 녀석들이 많았지. 그 낙오병인가." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { mono: "이건…… 깔끔하게 무시당하고 있다. 민감한 걸 건드려서가 아닌 것 같은데." },
+          { mono: "혹시 말뜻 그대로가 아니었던 건가?" },
+          { flag: "h6" },
+        ], hits: [{ ev: "E2", main: true, if: "can_done", ok: [
+          { me: "알————", cutoff: true },
+          { ache: 2 },
+          { me: "아악, 으, 그러니까 하이어가." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "진정하십시오." },
+          { me: "진정했어. 후, 그래. 그러니까, 그렇게 말했거든." },
+          { recall: { snap: "a2", bg: "bg_lh_in", zoom: 1.32, origin: "100% 58%", chars: [{ id: "hiro", at: "l" }, { id: "alpha", at: "c" }, { id: "lilith", at: "r" }] } },
+          { say: "alpha", text: "간단한 추론이지. 테오히니 뭐니, 어쨌든 그걸로 네가 우릴 소환했다지? 그럼 네가 없어지면 아마……" },
+          { recallEnd: true },
+          { me: "내가 너희를 소환한 거라서, 내가 없어지면 너희도 없어질지도 모른다." },
+          { me: "그래서 지켜야 한다————라고." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "추론으로써는 타당합니다." },
+          { me: "……응. 그 말로 확실해졌어. 처음에는 네가 한 말을 그렇게 생각했거든." },
+          { me: "인간은 악마이며, 사후세계에서 살아남고 싶어한다. 그러니 나도 살아남고 싶어할 거다." },
+          { me: "하지만 그렇게 생각하면 이상해. 동물도 살아남으려고는 하니까. 인간이니 악마니 할 이유가 없지." },
+          { me: "……\"사후세계에서 살아남는다\"라는 말부터가 이상했어." },
+          { me: "사실, 인간은 사후세계에서 \"도망치고 싶어한다\"였던 거지? 말뜻은. 그게 곧 \"살아남는다\"가 되니까." },
+          { me: "그걸 위해서 인간은 무슨 짓이라도 하는 \"악마\"가 된다." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "인과가 부족합니다." },
+          { me: "부족하지 않아. 아까 분명 말했잖아." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "\"추론으로써는 타당하다\"는 발언했습니다." },
+          { me: "아니, \"발언\"을 했지. 네가 숨겨야 할 말이 아니었다는 뜻이야." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { me: "그리고 분명 그랬어." },
+          { mono: "……기억상 이 안에, 결정적인 단서가 있는 것 같다." },
+          { recall: { snap: "s2", bg: "bg_lh_in", zoom: 1.32, origin: "0% 58%", chars: [{ id: "yui", at: "c" }] } },
+          { pick: { lines: [
+            { who: "yui", text: "섭식 활동을 필수적으로 시행하는 개체는 수신자뿐입니다." },
+            { who: "yui", text: "질문으로 낭비할 시간이 많지 않습니다." },
+            { who: "alpha", text: "어이, 수신인이랬지. 여기 좀 도와줘. 싸움이 말려지질 않아." },
+            { who: "yui", text: "수신자입니다.", ok: true },
+          ], ok: [
+            { recallEnd: true },
+            { me: "「수신자입니다.」 라고." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+            { me: "조금 이상했어. 어째서 \"발신자\"가 아니었던 걸까." },
+            { me: "내가 신호를 \"발신\"한 사람이 아니라 물건을 \"수신받은\" 사람이라면, 마치 물건을 발송한 사람이 있는 것 같잖아." },
+            { me: "그것도 네가 아닌." },
+            { me: "……그리고 난 너와 같은 제약을 받고 있고. 응. 진짜 이름을 말할 수 없다던가." },
+            { me: "사실 반대였던 거지? 우리가 \"소환\"됐던 거야. 제3자에게." },
+            { me: "지구에서 지옥으로." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          ] } },
+        ] }] },
+      ],
+      done: [
+        { nar: "말 없이 옷을 가다듬던 서브테러는, 이내 어깨를 툭툭 쳐주었다." },
+        { nar: "무슨 뜻이었을까 생각도 잠시, 이내 숨이 멎는다." },
+        { flash: "rgba(205,228,255,.4)" },
+        { nar: "숨이 차갑다. 들이마시면 속이 찢어질 것 같은 한기." },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "정답률 81%. 개체의 기댓값은 상회합니다." },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "예상 생존 개선률 0.21% 내외." },
+        { me: "개선된 거 맞아?" },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "효용성은 존재합니다. 다만 당장의 중요도는 낮습니다. 체온 유지 임계치 4시간." },
+        { me: "……윽." },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "우선순위에 따라, 탐색을 개시합니다." },
+        { me: "……젠장, 타임오버인 건가." },
+      ] } },
+    { black: true, slow: 1.4 },
     { cg: null, cut: true },
   ],
   // after chapter 1: the way past the lighthouse is shut for now, so the ground already taken is put to work (leads into the base guide)
@@ -29890,7 +30035,7 @@ window.BSL_DEV = true;
       if (!TR.flags["mask:" + id]) return wrap(`<span class="mask" style="width:${(n * 1.05).toFixed(2)}em"></span>`);
       if (bro) { let o = ""; for (let k = 0; k < Math.max(3, n); k++) o += GLY[(k * 7 + n * 3 + id.length) % GLY.length]; return `<span class="broken">${o}</span>`; }
       return wrap(`<span class="opened">${word}</span>`);
-    });
+    }).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '<ruby class="fr">$1<rt>$2</rt></ruby>');
     const visLines = () => testi.T.lines.filter((l) => !l.if || [].concat(l.if).every(flagOn));
     function testiShow() {
       const T = testi.T, vis = visLines();
@@ -29921,6 +30066,8 @@ window.BSL_DEV = true;
       const T = testi.T, cur = testi.cur, e = TR.ev.find((q) => q.id === evId);
       testi.el.hidden = true;
       log.push({ name: S.name || "지휘관", text: "제시 — " + (e ? fill(e.name) : evId), me: true });
+      const early = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId) && q.if && ![].concat(q.if).every(flagOn));
+      if (early) { stack.push({ list: [...(early.notYet || [{ mono: "(……아직은 아닌 것 같다.)" }]), { _testi: 1 }], i: 0 }); return next(); }
       const hit = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId));
       if (hit) {
         TR.solved[hitKey(T, cur, hit)] = 1;
@@ -30255,6 +30402,11 @@ window.BSL_DEV = true;
         evShow = h("div", "evget hold", `<div class="k en">NOTEBOOK · ${esc(e.id)}</div><div class="n">${esc(fill(e.name))}</div>${e.text ? `<div class="t">${esc(fill(e.text))}</div>` : ""}`); box.appendChild(evShow);
         requestAnimationFrame(() => evShow && evShow.classList.add("in")); return setTimeout(next, 350); }
       if (s._inqTalkAgain) return inqTalk(...s._inqTalkAgain);
+      if (s.recall) { const r = s.recall, snap = (r.snap && (TR.snap || {})[r.snap]) || { k: [r.bg || "", r.zoom || "", r.origin || ""].join("|"), chars: r.chars || [], weather: r.weather || null };
+        stack.push({ list: [{ _past: snap }], i: 0 }); return next(); }
+      if (s.recallEnd) { stack.push({ list: [{ _present: true }], i: 0 }); return next(); }
+      if (s.pick) {   // { pick: { lines: [{ who, text, ok }], ok: [steps], wrong: [steps] } }: the remembered lines as a list; the right one goes on, a wrong one is answered and the list comes back
+        const P = s.pick; return inqChoices(P.lines.map((L) => ({ label: `${L.who ? spk(L.who).main + "  " : ""}「${L.text}」`, go: () => { stack.push({ list: L.ok ? [...(P.ok || [])] : [...(P.wrong || [{ mono: "(……이건 아닌 것 같아.)" }]), s], i: 0 }); next(); } })), "talk"); }
       if (s._past || s._present) {   // into the remembered scene, or back out of it
         const tint = (on) => { for (const el of [bg, cv]) { el.style.transition = "filter .5s"; el.style.filter = on ? "sepia(.5) saturate(.55) brightness(.92) contrast(.94)" : ""; } box.classList.toggle("past", on); };
         const scene = (Q) => { for (const id in chars) delete chars[id]; for (const c of Q.chars) chars[c.id] = { at: c.at, face: c.face, expr: c.expr, out: false, a: 1, x: X[c.at] };
