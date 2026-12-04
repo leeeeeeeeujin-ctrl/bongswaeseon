@@ -23418,7 +23418,7 @@ window.BSL_STORIES = {
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "자생지 외. 생육 사례 추정 불가." },
           { mono: "……그러고보니, 저 녀석은 어디서 유자를 가져와서 쏘는 걸까? ……" },
           { mono: "사실은, 제일 걸리는 점은. 이 녀석들은 대체 뭘까. 테오히 아카이브? 가사인격? 뭐?" },
-          { me: "대답해줄 마음이 없는 거야?" },
+          { me: "뭐라도 대답해줄 마음이 없는 거야?" },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "본 개체에게 마음의 성립을——", cutoff: true },
           { me: "중요한 것만 말해줘." },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……중요하기 때문에, 언급할 수 없습니다." },
@@ -23433,7 +23433,7 @@ window.BSL_STORIES = {
               { me: "내가 \"악마\"라고도 했었지." },
               { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "분명히 그렇습니다." },
               { me: "그치만 난 악마하고는 한참 먼 걸. 나름 착하게 살아왔다고 생각하는데." },
-              { me: "애초에 테오히의 캐릭터들이 왜 여기에 있는 건지 모르겠어. 분명,{~} 알————", cutoff: true },
+              { me: "애초에 테오히의 캐릭터들이 왜 여기에 있는 건지 모르겠어. 분명, 하이어,{~} 아니, 알————", cutoff: true },
               { ache: 2 },
               { mono: "윽, 머리가 깨질 것 같아……", speed: 1.4 },
               { ache: 1 },
@@ -23465,7 +23465,7 @@ window.BSL_STORIES = {
               { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "[퓨어하트|순애기사]가 날아온 것으로 추정." },
               { me: "뭐라고……" },
               { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "[퓨어하트|순애기사]가 벽면을 향해 날아온 것으로 추정됩니다. 충격으로 외벽 파손." },
-              { show: "yui", at: "ll" }, { show: "alpha", at: "c" }, { show: "sunae", at: "rr", from: 420 }, { shake: 2 },
+              { show: "yui", at: "ll" }, { show: "alpha", at: "c" }, { dust: [70, 60] }, { wait: 0.5 }, { show: "sunae", at: "rr", from: 0 }, { wait: 0.6 },   // already in: he stands out of the dust by the hole
               { say: "sunae", ruby: "순애기사", text: "소년이여, 내가 왔다!" },
               { me: "뭐, 뭐야 저 괴인은." },
               { say: "alpha", text: "……아, 소개하지. 애정행각만 보면 못 참고 달려드는 무언가라더군." },
@@ -23502,7 +23502,7 @@ window.BSL_STORIES = {
               { sys: "얻은 증거물은 왼쪽 위 수첩에서 자세히 볼 수 있습니다.", hint: "nb" },
               { me: "……그게 뭔지는 알아? 먹을 거 냄새가 나긴 하는데." },
               { say: "lilith", text: "그러니까. 맛있는 거 먹고 싶단 말이야." },
-              { me: "전혀 맛있을 것 같지 않아." },
+              { me: "그 통조림 말하는 거면 전혀 맛있을 것 같지 않아." },
               { say: "alpha", text: "애들이란. 이런 건 아무거나 잘 먹는 이 녀석에게 주는 거야." },
               { me: "나한테는 먹여도 되는 것처럼 말하지 마……" },
             ] },
@@ -23513,7 +23513,7 @@ window.BSL_STORIES = {
               { say: "alpha", text: "정확히는 나지. 네가 맞았으면 우린 여기 있지도 않았어." },
               { me: "응?" },
               { say: "alpha", text: "살면서 본 것 중 가장 멍청한 표정이군." },
-              { say: "alpha", text: "간단한 추론이지. \"테오히\"라는 게 있고, 네가 우리를 \"소환\"한 거니까, 네가 없어지면……" },
+              { say: "alpha", text: "간단한 추론이지. 테오히니 뭐니, 어쨌든 그걸로 네가 우릴 소환했다지? 그럼 네가 없어지면 아마……" },
               { me: "그렇게 되나?" },
               { say: "alpha", text: "나도 잘 몰라. 눈 떴더니 여기에 떨어져 있었던 걸 빼면 아무 지식도 없어." },
               { mono: "아는 것처럼 이야기하더니." },
@@ -23521,7 +23521,7 @@ window.BSL_STORIES = {
               { me: "윽." },
               { wait: 0.5 },
               { rumble: 0.4 },
-              { impact: { cg: "cg_bl_crash", at: [0.5, 0.42], swap: "bg_lh_in_broken", sfx: false, keep: true } },
+              { impact: { at: [-0.04, 0.45], swap: "bg_lh_in_broken", sfx: false, keep: true, rocks: 16, flash: 0.45 } },   // the wall goes on the other side of the room: felt and heard, not seen
               { nar: "————콰아아아앙", speed: 0.7 },
               { cg: null },
               { weather: "snow" },
@@ -23529,6 +23529,7 @@ window.BSL_STORIES = {
               { say: "alpha", text: "화난다고 벽을 부수면 안 되지." },
               { me: "아니아니, 그랬을 리가 없잖아. 무슨 소리야 이게?" },
               { flag: "crash" },
+              { dust: [22, 58] },
               { inqGoto: "sub" },
             ] },
           ] },
@@ -23572,7 +23573,7 @@ window.BSL_STORIES = {
           show: { "*": [{ nar: "(대사 미정 — 시트러스의 반응)" }] } },
         front: { name: "등대 앞", bg: "cg_lighthouse", who: "yui", noShow: true,
           talk: [{ id: "y1", t: "너희는 대체 뭐야", steps: [
-            { me: "대답해줄 마음이 없는 거야?" },
+            { me: "뭐라도 대답해줄 마음이 없는 거야?" },
             { say: "yui", text: "본 개체에게 마음의 성립을——" },
             { me: "중요한 것만 말해줘." },
             { say: "yui", text: "……중요하기 때문에, 언급할 수 없습니다." },
@@ -25774,7 +25775,22 @@ window.BSL_DEV = true;
   .story .choices div.rd { color:#a7afba; } .story .choices div.rd::after { content:"들음"; float:right; margin:3px 0 0 18px; font-size:14px; color:#7fd39a; } .story .choices div.rd:hover { color:#111; } .story .choices div.rd:hover::after { color:#3a6a48; }
   .story .choices div.back { color:#c9ced6; border-style:dashed; } .story .choices div.back:hover { color:#111; }
   .story .choices.inq { left:50%; right:auto; top:auto; bottom:30px; transform:translateX(-50%); width:1180px; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:10px 12px; }   /* an inquiry's menu sits low, under the people it is about */
-  .story .choices.inq div { min-width:0; padding:13px 30px 13px 24px; font-size:19px; }
+  .story .choices.inq div { min-width:0; padding:13px 30px 13px 24px; font-size:19px; animation:inqUp .26s cubic-bezier(.2,.8,.3,1) backwards; animation-delay:calc(var(--i, 0) * 50ms); transition:transform .12s, background .12s, color .12s, box-shadow .12s; }
+  @keyframes inqUp { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+  .story .choices.inq div:hover { transform:translateY(-3px); box-shadow:inset 0 -3px 0 #ffd23c; background:rgba(12,13,15,.95); color:#ffd23c; }
+  .story .choices.inq div.rd:hover { color:#ffd23c; } .story .choices.inq div.rd:hover::after { color:#7fd39a; }
+  /* the topics: a column of wide bars sliding in from the right one after another, numbered; the picked one flashes gold */
+  .story .choices.inq.talk { flex-direction:column; flex-wrap:nowrap; align-items:stretch; width:640px; gap:9px; bottom:34px; }
+  .story .choices.inq.talk div { position:relative; text-align:left; padding:14px 34px 14px 70px; font-size:20px; animation-name:inqIn; clip-path:polygon(0 0,100% 0,97.5% 100%,0 100%); }
+  .story .choices.inq.talk div::before { content:attr(data-n); position:absolute; left:22px; top:50%; transform:translateY(-50%); font-family:"Oswald","Noto Sans KR",monospace; font-size:16px; letter-spacing:.06em; color:#8d97a8; }
+  .story .choices.inq.talk div.back { padding-left:34px; }
+  .story .choices.inq.talk::before { left:-220px; right:-220px; top:-70px; bottom:-34px; background:radial-gradient(ellipse 50% 60% at 50% 62%, rgba(0,0,0,.62), rgba(0,0,0,.3) 60%, transparent 100%); }   /* a soft dark pool under the column, no box edges */
+  @keyframes inqIn { from { opacity:0; transform:translateX(80px); } to { opacity:1; transform:none; } }
+  .story .choices.inq.talk div:hover { transform:translateX(-8px); box-shadow:inset 4px 0 0 #ffd23c; }
+  .story .choices.inq.talk div:hover::before { color:#ffd23c; }
+  .story .choices.inq div.pick { background:#ffd23c !important; color:#111 !important; transform:scale(1.03); box-shadow:none; }
+  .story .choices.inq div.pick::before, .story .choices.inq div.pick::after { color:#111 !important; }
+  .story .choices.inq.going div:not(.pick) { opacity:0; transform:translateX(30px); transition:opacity .15s, transform .15s; }
   .story .choices.ask { left:50%; right:auto; top:auto; bottom:170px; transform:translateX(-50%); flex-direction:row; gap:18px; }   /* a question kept on screen (a monologue in the middle), its answers side by side under it */
   .story .choices.ask div { min-width:220px; text-align:center; }
   .story .choices.inq::before { content:""; position:absolute; left:-60px; right:-60px; top:-40px; bottom:-30px; z-index:-1; background:linear-gradient(transparent, rgba(0,0,0,.55) 45%, rgba(0,0,0,.7)); pointer-events:none; }
@@ -29996,11 +30012,13 @@ window.BSL_DEV = true;
       steps.push({ _inqMenu: I });
       inqPush(steps);
     }
-    function inqChoices(items) {   // the story's own choice buttons; heard ones marked, a way back dashed
+    function inqChoices(items, kind) {   // the story's own choice buttons; heard ones marked, a way back dashed. kind "talk": the topics, stacked and numbered (as Ace Attorney lays them out)
       dropMono(); dlg.style.visibility = "hidden"; speakingId = null;
-      const cb = h("div", "choices inq");
-      items.forEach((it) => { const c = h("div", "btn" + (it.read ? " rd" : "") + (it.back ? " back" : ""), esc(fill(it.label)));
-        c.onclick = (ev) => { ev.stopPropagation(); cb.remove(); txt.textContent = ""; who.style.display = "none"; if (!it.back) log.push({ name: S.name || "지휘관", text: fill(it.label), me: true }); it.go(); };
+      const cb = h("div", "choices inq" + (kind ? " " + kind : "")); let n = 0, picked = false;
+      items.forEach((it, i) => { const c = h("div", "btn" + (it.read ? " rd" : "") + (it.back ? " back" : ""), esc(fill(it.label)));
+        c.style.setProperty("--i", i); if (kind === "talk" && !it.back) c.dataset.n = String(++n).padStart(2, "0");
+        c.onclick = (ev) => { ev.stopPropagation(); if (picked) return; picked = true; c.classList.add("pick"); cb.classList.add("going");   // the picked one flashes, the rest fall away, then the scene goes on
+          setTimeout(() => { cb.remove(); txt.textContent = ""; who.style.display = "none"; if (!it.back) log.push({ name: S.name || "지휘관", text: fill(it.label), me: true }); it.go(); }, 170); };
         cb.appendChild(c); });
       box.appendChild(cb);
     }
@@ -30026,7 +30044,7 @@ window.BSL_DEV = true;
       const { L } = inqHere(I), P = inqWho(L).find((q) => q.id === pid); if (!P) return inqMenu(I);
       const topics = inqTopics(P);
       inqChoices([...topics.map((t) => ({ label: t.t, read: !!TR.flags[inqKey(I, "t", t.id)], go: () => inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]) })),
-        { label: "그만 묻는다", back: true, go: () => inqMenu(I) }]);
+        { label: "그만 묻는다", back: true, go: () => inqMenu(I) }], "talk");
     }
     function openNb(present, pick) {   // pick: { label, q, onPick(id), onClose() } — showing something to the person in front during an inquiry
       const nb = h("div", "nb"); box.appendChild(nb);
@@ -30117,13 +30135,13 @@ window.BSL_DEV = true;
       dlg.style.visibility = "hidden"; dropMono();
       const c = h("div", "cg imp"); if (I.cg) { c.style.backgroundImage = `url(${artOf(I.cg)})`; c.style.backgroundPosition = I.pos || "50% 30%"; } else c.style.opacity = 0; c.style.transform = "scale(1.24)"; box.insertBefore(c, wcv);
       requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = "transform .5s cubic-bezier(.15,.9,.25,1)"; c.style.transform = "scale(1.03)"; }));
-      fl.style.background = "#fff"; fl.style.transition = "none"; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = "opacity .45s"; fl.style.opacity = 0; });
-      if (I.swap && I.cg) setTimeout(() => { const k = (bg.dataset.k || "").split("|"); k[0] = I.swap; bg.dataset.k = k.join("|"); bg.style.backgroundImage = `url(${artOf(I.swap)})`; }, 120);   // swap: the scene behind the still is changed while it is covered
+      fl.style.background = "#fff"; fl.style.transition = "none"; fl.style.opacity = I.flash !== undefined ? I.flash : 0.85; requestAnimationFrame(() => { fl.style.transition = "opacity .45s"; fl.style.opacity = 0; });
+      if (I.swap) setTimeout(() => { const k = (bg.dataset.k || "").split("|"); k[0] = I.swap; bg.dataset.k = k.join("|"); bg.style.backgroundImage = `url(${artOf(I.swap)})`; }, 120);   // swap: the scene behind the still is changed while it is covered
       box.classList.remove("shake", "quake"); void box.offsetWidth; box.classList.add("quake"); setTimeout(() => box.classList.remove("quake"), 900);
       // rubble and snow
       const pc = h("canvas", "impfx"); pc.width = VW; pc.height = VH; box.appendChild(pc); const pg = pc.getContext("2d");
       const [ax, ay] = I.at || [0.5, 0.5], ox = ax * VW, oy = ay * VH, P = [], R = Math.random;
-      for (let i = 0; i < 50; i++) { const a = R() * Math.PI * 2, sp = 300 + R() * 1300, q = R(), r = q < 0.7 ? 3 + R() * 6 : q < 0.95 ? 9 + R() * 9 : 19 + R() * 12;   // mostly grit, some chunks, a few blocks
+      for (let i = 0; i < (I.rocks !== undefined ? I.rocks : 50); i++) { const a = R() * Math.PI * 2, sp = 300 + R() * 1300, q = R(), r = q < 0.7 ? 3 + R() * 6 : q < 0.95 ? 9 + R() * 9 : 19 + R() * 12;   // mostly grit, some chunks, a few blocks
         const pts = []; const n = 6 + (R() * 4 | 0); for (let k = 0; k < n; k++) { const t = (k + R() * 0.5) / n * Math.PI * 2; pts.push([Math.cos(t) * (0.45 + R() * 0.55), Math.sin(t) * (0.45 + R() * 0.55)]); }
         P.push({ k: "rock", x: ox + (R() - 0.5) * 50, y: oy + (R() - 0.5) * 50, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 160, r, z: 1, vz: 0.3 + R() * (r > 15 ? 2.0 : 1.0), rot: R() * 6, vr: (R() - 0.5) * 16, pts, sh: R() }); }
       for (let i = 0; i < 140; i++) { const a = R() * Math.PI * 2, sp = 120 + R() * 900; P.push({ k: "snow", x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, r: 1.5 + R() * 3.5, z: 1, vz: R() * 1.5 }); }
@@ -30197,6 +30215,7 @@ window.BSL_DEV = true;
       if (s.inqGoto) {   // the scene moves the camera itself: the rest of this talk is dropped (its flags kept) and the inquiry goes on from there
         const top = stack[stack.length - 1]; for (const r of top.list.slice(top.i)) if (r.flag !== undefined) [].concat(r.flag).forEach((f) => { TR.flags[f] = 1; });
         top.i = top.list.length; return inqCur ? inqGo(inqCur, s.inqGoto) : next(); }
+      if (s.dust) { const du = h("div", "dust"); du.style.background = `radial-gradient(ellipse at ${s.dust[0]}% ${s.dust[1]}%, rgba(190,182,168,.65), rgba(120,112,100,.4) 40%, transparent 72%)`; box.appendChild(du); setTimeout(() => du.remove(), 2600); return next(); }   // a cloud of dust at that point, settling
       if (s.rumble) { box.classList.add("rumble"); return setTimeout(() => { box.classList.remove("rumble"); next(); }, s.rumble * 1000); }   // the floor trembles for that long
       if (s.bgSwap) { const k = (bg.dataset.k || "").split("|"); k[0] = s.bgSwap; bg.dataset.k = k.join("|"); bg.style.backgroundImage = `url(${artOf(s.bgSwap)})`; return next(); }   // the same view, the picture changed under it (a wall that is now a hole)
       if (s.impact) return impact(s.impact);
