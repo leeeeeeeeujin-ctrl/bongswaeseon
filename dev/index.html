@@ -23521,7 +23521,9 @@ window.BSL_STORIES = {
               { me: "윽." },
               { wait: 0.5 },
               { rumble: 0.4 },
-              { impact: { cg: "cg_bl_crash", at: [0.5, 0.42], swap: "bg_lh_in_broken", hold: 1.9, x: 90, y: 585 } },
+              { impact: { cg: "cg_bl_crash", at: [0.5, 0.42], swap: "bg_lh_in_broken", sfx: false, keep: true } },
+              { nar: "————콰아아아앙", speed: 0.7 },
+              { cg: null },
               { weather: "snow" },
               { me: "응?" },
               { say: "alpha", text: "화난다고 벽을 부수면 안 되지." },
@@ -25833,7 +25835,7 @@ window.BSL_DEV = true;
   .story .boom { position:absolute; left:0; right:0; top:200px; z-index:8; display:flex; justify-content:center; pointer-events:none; animation:boomIn 1.45s ease-out forwards; }
   .story .boom span { font-size:132px; font-weight:900; color:#fff; letter-spacing:-.02em; transform:skewX(-10deg) rotate(-4deg); text-shadow:0 0 2px #000, 6px 6px 0 #1a1410, 0 0 40px rgba(255,240,210,.6); }
   @keyframes boomIn { 0% { opacity:0; transform:scale(2.2); } 10% { opacity:1; transform:scale(.96); } 18% { transform:scale(1.04); } 26% { transform:scale(1); } 75% { opacity:1; } 100% { opacity:0; transform:scale(1.08); } }
-  .story .cg.imp { z-index:4; opacity:1; transition:none; }   /* an impact still: cut in hard, over the figures */
+  .story .cg.imp { opacity:1; transition:none; }   /* an impact still: cut in hard (over the figures; the line box still reads over it) */
   .story canvas.impfx { position:absolute; inset:0; z-index:7; pointer-events:none; }
   .story .sfx { position:absolute; inset:0; z-index:8; pointer-events:none; }
   .story .sfx i { position:absolute; display:block; background-repeat:no-repeat; transform-origin:50% 60%; }
@@ -30142,11 +30144,13 @@ window.BSL_DEV = true;
       // the sound, one syllable after another, thrown up a rising line
       const sheet = ART[I.sfx || "fx_sfx_kwa"], rects = I.rects || SFX_RECTS[I.sfx || "fx_sfx_kwa"];
       const sx = h("div", "sfx"); box.appendChild(sx);
-      if (sheet && rects) { const sc = I.scale || 0.66; let x = I.x || 150; const y0 = I.y || 330;
+      if (I.sfx !== false && sheet && rects) { const sc = I.scale || 0.66; let x = I.x || 150; const y0 = I.y || 330;
         rects.forEach(([rx, ry, rw, rh], i) => { const el = h("i"); Object.assign(el.style, { width: rw + "px", height: rh + "px", backgroundImage: `url(${sheet})`, backgroundPosition: `-${rx}px -${ry}px`, left: x + "px", top: (y0 - i * 26 - rh * sc / 2) + "px", opacity: 0 });
           const rot = (i % 2 ? 6 : -7) + (R() - 0.5) * 6; el.style.transform = `scale(${sc * 2.3}) rotate(${rot}deg)`; sx.appendChild(el); x += rw * sc * 0.86;
           setTimeout(() => { el.animate([{ opacity: 0, transform: `scale(${sc * 2.3}) rotate(${rot}deg)` }, { opacity: 1, transform: `scale(${sc * 0.92}) rotate(${rot}deg)`, offset: 0.65 }, { opacity: 1, transform: `scale(${sc}) rotate(${rot}deg)` }], { duration: 190, easing: "cubic-bezier(.2,.8,.3,1.2)", fill: "forwards" });
             el.animate([{ translate: "0 0" }, { translate: "3px -2px" }, { translate: "-2px 2px" }, { translate: "0 0" }], { duration: 120, iterations: 9, delay: 190 }); }, 40 + i * 70); }); }
+      if (I.keep) {   // keep: the still stays up under the next lines; a later { cg: null } lets it go
+        setTimeout(() => { c.style.transition = "opacity .6s, transform 9s ease-out"; sx.remove(); }, 520); return setTimeout(next, 560); }
       const hold = (I.hold || 1.7) * 1000;
       setTimeout(() => { sx.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06) translateY(-10px)" }], { duration: 380, fill: "forwards" }); c.style.transition = "opacity .6s, transform 1s ease-out"; c.style.opacity = 0; c.style.transform = "scale(1.0)"; }, hold);
       setTimeout(() => { sx.remove(); c.remove(); dlg.style.visibility = ""; next(); }, hold + 650);
@@ -30289,7 +30293,7 @@ window.BSL_DEV = true;
         speakingId = s.say; if (s.expr !== undefined && chars[s.say]) chars[s.say].expr = s.expr;
         const sp = spk(s.say); return type(sp.main, s.ruby ? "" : sp.sub, fill(s.text), "say", { ruby: s.ruby, tone: s.tone, cutoff: s.cutoff, speed: s.speed });
       }
-      if (s.nar) { speakingId = null; return type("", "", fill(s.nar), "nar"); }
+      if (s.nar) { speakingId = null; return type("", "", fill(s.nar), "nar", { speed: s.speed }); }
       if (s.me) { speakingId = null; return type(S.name || "지휘관", "", fill(s.me), "me", { cutoff: s.cutoff, speed: s.speed }); }
       if (s.sys) { speakingId = null; if (s.hint === "nb") nbi.classList.add("hint"); return type("", "", fill(s.sys), "sys"); }   // hint: the notebook icon glows while the line is up
       if (s.mono !== undefined) { speakingId = null; return type("", "", fill(s.mono), "mono", { cutoff: s.cutoff, speed: s.speed }); }
