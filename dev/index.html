@@ -24075,7 +24075,7 @@ window.BSL_STORIES = {
           { mono: "눈치를 주는 걸까. 아마도." },
         ],
       },
-      // durability gone: she ends it, and the scene goes back to the end of the inquiry (everything heard there kept, everything found in the trial taken back)
+      // durability gone: she ends it, and the scene goes back into the inquiry from before "방금 그 소리" (s3) was heard: the earlier talks can be heard again, and s3 itself, tapped, leads back in (12/6 06:21)
       fail: [
         { me: "그러니까 이거 말이야." },
         { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "끝났습니다." },
@@ -24087,7 +24087,7 @@ window.BSL_STORIES = {
         { mono: "윽, 이렇게 넘어가는 건가." },
         { mono: "그렇게, 결국 아무것도 물어보지 못했다." },
         { wait: 0.5 },
-        { rewind: "inq", label: "출발 준비 전으로" },
+        { rewind: "inq", from: "talk:s3", label: "조사로 돌아갑니다" },
       ],
       lines: [
         { t: "섭식 활동을 필수적으로 시행하는 개체는 수신자뿐입니다.", press: [
@@ -24229,7 +24229,7 @@ window.BSL_STORIES = {
             { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "시간이 되었습니다. 채비를 마쳤으니, 발을 옮기십시오." },
             { mono: "……이렇게 끝인가." },
             { wait: 0.5 },
-            { rewind: "inq", label: "출발 준비 전으로" },
+            { rewind: "inq", from: "talk:s3", label: "조사로 돌아갑니다" },
           ],
           ok: [
             { recallEnd: true },
@@ -30722,6 +30722,11 @@ window.BSL_DEV = true;
       setTimeout(() => pop.classList.add("out"), 1500); setTimeout(() => pop.remove(), 2000);
       if (by && chars[by] && !chars[by].out) pushIn(true, chars[by].x);
     }
+    function undoTalk(id) {   // no state kept from before the talk (an older save): it is marked unheard, and what it hands out is taken back
+      const walk = (L) => (L || []).forEach((q) => { if (!q) return; if (q.evidence) TR.ev = TR.ev.filter((e) => e.id !== q.evidence.id); if (q.flag !== undefined) [].concat(q.flag).forEach((f) => { delete TR.flags[f]; });
+        if (q.choice) q.choice.forEach((c) => walk(c[1])); walk(q.then); walk(q.else); });
+      for (const st of script) if (st && st.inq) for (const L of Object.values(st.inq.locs)) for (const P of inqPeople(L)) for (const t of P.talk || []) if (t.id === id) { walk(t.steps); delete TR.flags[inqKey(st.inq, "t", id)]; }
+    }
     function undoTesti(T) {   // no state kept from the trial's start (an older save): take back whatever this testimony can hand out
       const ev = new Set(), fl = new Set();
       const walk = (L) => (L || []).forEach((q) => { if (!q) return; if (q.evidence) ev.add(q.evidence.id); if (q.flag !== undefined) [].concat(q.flag).forEach((f) => fl.add(f));
@@ -30922,7 +30927,7 @@ window.BSL_DEV = true;
       const topics = inqTopics(P);
       inqChoices([...topics.map((t) => { const heard = !!TR.flags[inqKey(I, "t", t.id)], snap = (TR.snap || {})[t.id];
         return { label: t.t, read: heard, go: () => {
-          if (!heard) { (TR.snap = TR.snap || {})[t.id] = snapNow(I); return inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]); }
+          if (!heard) { (TR.snap = TR.snap || {})[t.id] = snapNow(I); (TR.at = TR.at || {})["talk:" + t.id] = JSON.parse(JSON.stringify({ ev: TR.ev, flags: TR.flags, solved: TR.solved })); return inqPush([...(t.steps || []), { flag: inqKey(I, "t", t.id) }, { _inqTalkAgain: [I, pid] }]); }
           if (snap && snapDiffers(I, snap)) return inqPush([{ _past: snap }, ...inqReplay(t.steps), { _present: true }, { _inqTalkAgain: [I, pid] }]);
           inqPush([...inqReplay(t.steps), { _inqTalkAgain: [I, pid] }]); } }; }),
         { label: "그만 묻는다", back: true, go: () => inqMenu(I) }], "talk");
@@ -31126,8 +31131,8 @@ window.BSL_DEV = true;
           stack.push({ list: [...(P.wrong || [{ mono: "(……이건 아닌 것 같아.)" }]), s], i: 0 }); next(); } })), "talk"); }
       if (s.grey !== undefined) { for (const el of [bg, cv, wcv]) { el.style.transition = "filter .9s, transform .5s cubic-bezier(.2,.8,.3,1)"; el.style.filter = s.grey ? "grayscale(1) brightness(.72) contrast(1.05)" : ""; } return setTimeout(next, s.grey ? 500 : 0); }   // the colour drains out of the scene
       if (s.rewind) {   // a failed trial: what was found since checkpoint `from` (default "trial") is taken back, the tape runs back, and the scene picks up at checkpoint `rewind`
-        const P = (TR.at || {})[s.from || "trial"];
-        if (P) Object.assign(TR, JSON.parse(JSON.stringify(P))); else if (testiLast) undoTesti(testiLast);
+        const from = s.from || "trial", P = (TR.at || {})[from];   // from: "trial" (the checkpoint) or "talk:<id>" (just before that talk was first heard)
+        if (P) Object.assign(TR, JSON.parse(JSON.stringify(P))); else { if (testiLast) undoTesti(testiLast); if (from.startsWith("talk:")) undoTalk(from.slice(5)); }
         TR.cp = s.rewind; trSave(); nbiCount();
         testiClose(); dlg.style.visibility = "hidden"; dropMono(); pastSave = null; box.classList.remove("past"); hpNow = null;
         const rw = h("div", "rwd", `<div class="lb"><b>◀◀</b><span>${esc(fill(s.label || "되감기"))}</span></div>`); box.appendChild(rw); box.classList.add("rewinding");
