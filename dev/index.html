@@ -26487,6 +26487,8 @@ window.BSL_DEV = true;
   .story .nar .txt { text-align:center; }
   .story .dlg.mono { top:0; height:auto; background:none; padding:0 200px; display:flex; flex-direction:column; justify-content:center; }
   .story .dlg.mono .txt { text-align:center; font-size:24px; color:#d8dbe0; letter-spacing:.02em; min-height:0; }
+  .story .dlg.think .txt { color:#8fd6ff; }   /* an inner thought in a story map: the player's own line, sky blue, in brackets (no dark) */
+  .story .dlg:not(.mono) ~ .choices.ask { bottom:250px; }   /* a question said in the box: its answers sit above the box, not over the text */
   .story .dlg.sys .txt { font-family:"Oswald","Noto Sans KR",monospace; color:#7fe6ff; text-align:center; letter-spacing:.08em; text-shadow:0 0 12px rgba(80,220,255,.6); }
   .story .dlg.sys { background:linear-gradient(transparent, rgba(0,20,30,.75) 30%, rgba(0,15,25,.9)); }
   .story .cg { position:absolute; inset:0; background:#000 center/cover no-repeat; opacity:0; transform:scale(1); transition:opacity .5s, transform 9s ease-out; }
@@ -30603,6 +30605,8 @@ window.BSL_DEV = true;
     const ctl = h("div", "ctl"); const bAuto = h("div", "btn en", "AUTO"), bLog = h("div", "btn en", "LOG"), bSkip = h("div", "btn en", "SKIP"); ctl.append(bAuto, bLog, bSkip); box.appendChild(ctl);
     const nbi = h("div", "nbi btn", `<svg viewBox="0 0 20 20" fill="none" stroke="#e8ecf2" stroke-width="1.6"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 2.5v15M9.5 7h4M9.5 10h4"/></svg><b>0</b>`);   // shown only in scenes that hand out evidence
     if (/"(evidence|testimony|give)"/.test(JSON.stringify(script))) { box.appendChild(nbi); box.classList.add("hasnb"); }
+    const thinkScene = /"(testimony|inq|investigate)"/.test(JSON.stringify(script));   // a story map: a monologue line is an inner thought said in the box, not a line on a dark screen
+    const thinkText = (t) => /^\([\s\S]*\)$/.test(t.trim()) ? t : `(${t})`;
     const chars = {};   // id -> { at, expr, face, a (alpha), x }
     const log = [];
     let auto = false, typing = null, waitClick = false, ended = false, stack = [{ list: script, i: 0 }], speakingId = null;
@@ -30640,7 +30644,7 @@ window.BSL_DEV = true;
       const T = testi.T, vis = visLines();
       if (!testi.cur || !vis.includes(testi.cur)) testi.cur = vis[0];
       const cur = testi.cur, i = vis.indexOf(cur), max = T.hp || 5;
-      dlg.style.visibility = "hidden"; speakingId = T.by || null;
+      dropMono(); dlg.style.visibility = "hidden"; speakingId = T.by || null;   // the dark of a monologue never stays over the panel
       if (!testi.el) { testi.el = h("div", "testi"); box.appendChild(testi.el); }
       const el = testi.el; el.hidden = false;
       const sim = cur.sim && (!cur.sim.if || [].concat(cur.sim.if).every(flagOn)) ? cur.sim : null;
@@ -30875,18 +30879,18 @@ window.BSL_DEV = true;
     const dropMono = () => { monoBg.style.opacity = 0; if (dlg.classList.contains("mono")) { dlg.style.visibility = "hidden"; txt.textContent = ""; } };
     function type(name, sub, text, kind, o = {}) {
       dlg.style.visibility = "";
-      dlg.className = "dlg" + (kind === "nar" ? " nar" : "") + (kind === "mono" ? " mono" : "") + (kind === "sys" ? " sys" : "") + (o.tone ? " " + o.tone : "");
+      dlg.className = "dlg" + (kind === "nar" ? " nar" : "") + (kind === "mono" ? " mono" : "") + (kind === "think" ? " think" : "") + (kind === "sys" ? " sys" : "") + (o.tone ? " " + o.tone : "");
       dlg.style.zIndex = kind === "mono" || black.style.opacity === "1" ? 5 : "";   // a monologue line, or any line said in the dark, shows over the blackout
       monoBg.style.opacity = kind === "mono" ? 0.82 : 0;
       const nm = o.ruby ? `<ruby>${esc(name)}<rt>${esc(o.ruby)}</rt></ruby>` : esc(name);
       who.className = "who" + (o.ruby ? " rb" : "");
       who.style.display = name ? "" : "none"; who.innerHTML = name ? `${nm}${sub ? `<small>${esc(sub)}</small>` : ""}` : "";
-      if (kind === "me") who.style.borderColor = "#7fc8ff"; else who.style.borderColor = "#ffd400";
+      if (kind === "me" || kind === "think") who.style.borderColor = "#7fc8ff"; else who.style.borderColor = "#ffd400";
       // "[인간|악마]" in a line: the word with its reading over it (furigana); it types in as one piece
       // "{!}" shakes the screen as the typing reaches it, "{~}" holds a beat there
       const toks = [], fx = {}; text.replace(/\{[!~]\}|\[([^\]|]+)\|([^\]]+)\]|([\s\S])/gu, (m, base, rb, ch) => { if (m === "{!}" || m === "{~}") { fx[toks.length] = (fx[toks.length] || "") + m[1]; return ""; } toks.push(ch !== undefined ? esc(ch) : `<ruby class="fr">${esc(base)}<rt>${esc(rb)}</rt></ruby>`); return ""; });
       const plain = text.replace(/\{[!~]\}/g, "").replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$1($2)");
-      log.push({ name: name || (kind === "sys" ? "LINK" : ""), text: plain, me: kind === "me" });
+      log.push({ name: name || (kind === "sys" ? "LINK" : ""), text: plain, me: kind === "me" || kind === "think" });
       txt.innerHTML = ""; arrow.style.display = "none";
       let n = 0;
       clearTimeout(typing);
@@ -31096,7 +31100,9 @@ window.BSL_DEV = true;
       if (s.nar) { speakingId = null; return type("", "", fill(s.nar), "nar", { speed: s.speed }); }
       if (s.me) { speakingId = null; return type(S.name || "지휘관", "", fill(s.me), "me", { cutoff: s.cutoff, speed: s.speed }); }
       if (s.sys) { speakingId = null; if (s.hint === "nb") nbi.classList.add("hint"); return type("", "", fill(s.sys), "sys"); }   // hint: the notebook icon glows while the line is up
-      if (s.mono !== undefined) { speakingId = null; return type("", "", fill(s.mono), "mono", { cutoff: s.cutoff, speed: s.speed }); }
+      if (s.mono !== undefined) { speakingId = null;
+        if (thinkScene && black.style.opacity !== "1") return type(S.name || "지휘관", "", thinkText(fill(s.mono)), "think", { cutoff: s.cutoff, speed: s.speed });   // over a lit scene in a story map: said in the box
+        return type("", "", fill(s.mono), "mono", { cutoff: s.cutoff, speed: s.speed }); }
       next();
     }
     function end(res = {}) {
