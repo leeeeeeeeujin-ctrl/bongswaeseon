@@ -24175,16 +24175,19 @@ window.BSL_STORIES = {
           { recall: { snap: "a2", bg: "bg_lh_in", zoom: 1.32, origin: "100% 58%", chars: [{ id: "hiro", at: "l" }, { id: "alpha", at: "c" }, { id: "lilith", at: "r" }] } },
           { say: "alpha", text: "간단한 추론이지. 테오히니 뭐니, 어쨌든 그걸로 네가 우릴 소환했다지? 그럼 네가 없어지면 아마……" },
           { recallEnd: true },
+          { card: "E2" },   // the final deduction rebuilt 12/6 (asked for): claim → her objection → proof, one piece at a time; Claude's lines marked
           { me: "내가 너희를 소환한 거라서, 내가 없어지면 너희도 없어질지도 모른다." },
           { me: "그래서 지켜야 한다————라고." },
+          { card: null },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "추론으로써는 타당합니다." },
           { me: "……응. 그 말로 확실해졌어. 처음에는 네가 한 말을 그렇게 생각했거든." },
           { me: "인간은 악마이며, 사후세계에서 살아남고 싶어한다. 그러니 나도 살아남고 싶어할 거다." },
-          { me: "하지만 그렇게 생각하면 이상해. 동물도 살아남으려고는 하니까. 인간이니 악마니 할 이유가 없지." },
+          { me: "하지만 그렇게 생각하면 이상해. 동물도, 너희도 살아남으려고는 하니까. 인간이니 악마니 할 이유가 없지." },   // "너희도": Claude (Haier's words are what show it)
           { me: "……\"사후세계에서 살아남는다\"라는 말부터가 이상했어." },
           { me: "사실, 인간은 사후세계에서 \"도망치고 싶어한다\"였던 거지? 말뜻은. 그게 곧 \"살아남는다\"가 되니까." },
           { me: "그걸 위해서 인간은 무슨 짓이라도 하는 \"악마\"가 된다." },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "인과가 부족합니다." },
+          { shake: 1 },
           { me: "부족하지 않아. 아까 분명 말했잖아. 내가 사라지면 너희도 사라진다는 그 말에." },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "\"추론으로써는 타당하다\"는 발언했습니다." },
           { me: "아니, \"발언\"을 했지." },
@@ -24194,9 +24197,10 @@ window.BSL_STORIES = {
           { recallEnd: true },
           { me: "……라고 했어." },
           { me: "단순한 오답이라면 대답하는 게 문제가 될 테니까 입을 다물었겠지." },
-          { me: "틀렸다고 하는 순간, 진짜 답이 따로 있다는 걸 알려주는 셈이니까." },   // Claude's half line (12/6, asked for): why answering a plain wrong guess would have been a problem
+          { me: "틀렸다고 하는 순간, \"가사인격들은 내가 사라져도 사라지지 않는다\"를 알려주게 될 테니까." },
           { me: "처음부터 전제가 틀려서 \"중요하지 않아졌으니까\" 대답해도 문제가 없었던 거야." },
           { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { me: "틀린 건 \"내가 너희를 소환했다\"는 부분이야." },   // Claude
           { me: "그리고 분명 그랬어." },
           { mono: "……기억상 이 안에, 결정적인 단서가 있는 것 같다." },
           { recall: { snap: "s2", bg: "bg_lh_in", zoom: 1.32, origin: "0% 58%", chars: [{ id: "yui", at: "c" }] } },
@@ -24239,9 +24243,15 @@ window.BSL_STORIES = {
             { me: "내가 신호를 \"발신\"한 사람이 아니라 물건을 \"수신받은\" 사람이라면, 마치 물건을 발송한 사람이 있는 것 같잖아." },
             { me: "그것도 네가 아닌." },
             { me: "……그리고 난 너와 같은 제약을 받고 있고. 응. 진짜 이름을 말할 수 없다던가." },
+            { me: "게다가 네가 그랬지. 여기 있는 [인간|악마]종은 나랑 너뿐이라고." },   // Claude: testimony line 5, brought back
+            { flash: "rgba(255,255,255,.5)" }, { shake: 2 },
             { me: "사실 반대였던 거지? 우리가 \"소환\"됐던 거야. 제3자에게." },
+            { card: "E4" },   // the living body that came in: from where the living are
             { me: "지구에서 지옥으로." },
+            { card: null },
+            { me: "그래서 인간은 여기서 도망치고 싶어하는 거야. 원래 있던 곳으로." },   // Claude: the claim she said lacked a cause, closed
             { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+            { me: "대답할 수 없는 거지. 중요한 거니까." },   // Claude: her own rule, paid off
           ] } },
         ] }] },
       ],
