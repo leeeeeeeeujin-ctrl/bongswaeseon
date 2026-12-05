@@ -23276,7 +23276,8 @@ window.BGM = (() => {
 // Trial steps (STORY_MAP_C1·C3; a story-only stage whose script has a testimony keeps its progress and counts only when seen through):
 //        { evidence: { id, name, text, pic } } into the notebook · { flag: "x" | [..] } · { if: "x" | "!x" | [..], then: [steps], else: [steps] } (a flag or an evidence id)
 //        { checkpoint: "c2" } (leaving and coming back starts here) · { callout: "잠깐만요" } (the red band) · { simulate: "SIM-1", give: {evidence} } (stand-in for the flashback stage)
-//        { testimony: { id, title, by, hp: 5, cost: 1, lines: [line], wrong: [steps], fail: [steps], done: [steps] } }
+//        { testimony: { id, title, by, hp: 5, cost: 1, lines: [line], wrong: [steps], wrongBy: { 4: [steps], 2: [..], 1: [..] } (by durability left), fail: [steps], done: [steps] } }
+//        { pick: { lines, ok, wrong, cost, fail } } (a wrong line can cost the testimony's durability) · { grey: true|false } · { rewind: "inq", from: "trial", label } (a failed trial: back to a checkpoint, what was found since `from` taken back)
 //          line: { t: "text, {{m1|word}} a word the witness cannot say, {{m9|word|x}} one that opens to broken letters", if: flag, hint: flag,
 //                  press: [steps], nohit: [steps] (anything laid here costs nothing), wrong: [steps],
 //                  hits: [{ ev: "E2" | [..], main: true, open: "m1", flag, ok: [steps] }], sim: { label, if, steps } }
@@ -24055,6 +24056,39 @@ window.BSL_STORIES = {
     { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "출정에 앞서, 옷가지를 정돈해드리겠습니다." },
     { testimony: { id: "T1", title: "과거 발언", by: "yui", hp: 5, cost: 1,
       wrong: [{ say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "의미불명." }],
+      // a wrong piece, by durability left (the user's script, 12/6 06:03): 4–3 left, 2 left, the last one; the fifth wrong piece is the fail
+      wrongBy: {
+        4: [
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "의미불명." },
+          { me: "으음, 그러니까 이건." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { me: "설명할 말이 없네." },
+        ],
+        2: [
+          { mono: "……손이 빨라졌다. 무안한 상황을 회피하려 하는 것일까." },
+        ],
+        1: [
+          { me: "이거 말인데. 그러니까." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+          { me: "무슨 말을 하려고 했었지. 잠깐." },
+          { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "생각나지 않으면 말하지 않아도 좋습니다." },
+          { mono: "눈치를 주는 걸까. 아마도." },
+        ],
+      },
+      // durability gone: she ends it, and the scene goes back to the end of the inquiry (everything heard there kept, everything found in the trial taken back)
+      fail: [
+        { me: "그러니까 이거 말이야." },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "끝났습니다." },
+        { me: "잠깐, 뭐가?" },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "채비입니다. 특이사항 있으십니까." },
+        { me: "아아니, 있을 것 같은데." },
+        { grey: true },
+        { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "떠오를 때 말해주십시오. 출발하겠습니다." },
+        { mono: "윽, 이렇게 넘어가는 건가." },
+        { mono: "그렇게, 결국 아무것도 물어보지 못했다." },
+        { wait: 0.5 },
+        { rewind: "inq", label: "출발 준비 전으로" },
+      ],
       lines: [
         { t: "섭식 활동을 필수적으로 시행하는 개체는 수신자뿐입니다.", press: [
           { me: "그러니까, 너희는 아무것도 안 먹는다고?" },
@@ -24171,7 +24205,33 @@ window.BSL_STORIES = {
             { who: "yui", text: "질문으로 낭비할 시간이 많지 않습니다." },
             { who: "alpha", text: "어이, 수신인이랬지. 여기 좀 도와줘. 싸움이 말려지질 않아." },
             { who: "yui", text: "수신자입니다.", ok: true },
-          ], ok: [
+          ], cost: 1,
+          // a wrong line (the user's script, 12/6 06:03): said in the present, then the remembering again
+          wrong: [
+            { recallEnd: true },
+            { me: "……" },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+            { me: "아무래도 아닌 것 같네." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "그런 것 같습니다." },
+            { mono: "윽, 시간이 얼마 없는데. 거의 다 와서 이렇게……" },
+            { recall: { snap: "s2", bg: "bg_lh_in", zoom: 1.32, origin: "0% 58%", chars: [{ id: "yui", at: "c" }] } },
+          ],
+          // durability gone at the last step
+          fail: [
+            { recallEnd: true },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "내용은 흥미로우나, 당장의 생명 징후를 유지하는 데 주력해야 합니다." },
+            { me: "어째서? 이런 건————", cutoff: true },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "중요합니다. 자신이 어디에서 왔는가, 어디로 가는가, 어떻게 살아야 하는가. 전근대 철학사는 이 질문에서 벗어나지 못했습니다." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "다만, 현재로써는 질문의 효용성이 입증되지 않았습니다." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "또한, 답해드릴 수 없습니다." },
+            { me: "젠장." },
+            { grey: true },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "시간이 되었습니다. 채비를 마쳤으니, 발을 옮기십시오." },
+            { mono: "……이렇게 끝인가." },
+            { wait: 0.5 },
+            { rewind: "inq", label: "출발 준비 전으로" },
+          ],
+          ok: [
             { recallEnd: true },
             { me: "「수신자입니다.」 라고." },
             { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
@@ -26625,6 +26685,25 @@ window.BSL_DEV = true;
   @keyframes imeb { 0%, 100% { margin-top:0; } 50% { margin-top:-4px; } }
 .story .hpflash { position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(ellipse at center, transparent 40%, rgba(200,20,10,.55)); animation:hpf .7s ease-out forwards; }
   @keyframes hpf { from { opacity:1; } to { opacity:0; } }
+  .story .hppop { position:absolute; left:50%; top:72px; transform:translateX(-50%); z-index:7; display:flex; gap:7px; padding:10px 16px; background:rgba(6,8,12,.72); pointer-events:none; transition:opacity .4s; }   /* durability lost: the row shows over the scene, the lost pip breaks */
+  .story .hppop.out { opacity:0; }
+  .story .hppop i { position:relative; width:26px; height:10px; background:#ffd400; transform:skewX(-24deg); box-shadow:0 0 8px rgba(255,212,0,.5); }
+  .story .hppop i.off, .story .hppop i.brk { background:rgba(255,255,255,.14); box-shadow:none; }
+  .story .hppop i.brk::before { content:""; position:absolute; inset:0; background:#fff; animation:pipbrk .75s ease-out forwards; }
+  @keyframes pipbrk { 0% { background:#fff; transform:none; opacity:1; } 25% { background:#ff4a2a; transform:scale(1.5,1.9); } 100% { background:#ff4a2a; transform:scale(2.2,.3) translateY(-14px); opacity:0; } }
+  .story .danger { position:absolute; inset:0; z-index:2; pointer-events:none; opacity:0; transition:opacity .4s; background:radial-gradient(ellipse at center, transparent 52%, rgba(170,12,10,.5)); }   /* one pip left */
+  .story .danger.on { animation:dgr 1.15s ease-in-out infinite; }
+  @keyframes dgr { 0%, 100% { opacity:.45; } 50% { opacity:1; } }
+  .story .rwd { position:absolute; inset:0; z-index:7; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 7px), linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)); animation:rwl .18s linear infinite; }   /* the tape running back */
+  .story .rwd::before, .story .rwd::after { content:""; position:absolute; left:0; right:0; height:26px; background:linear-gradient(transparent, rgba(255,255,255,.22), transparent); animation:rwb .55s linear infinite; }
+  .story .rwd::after { height:60px; animation-duration:.9s; animation-delay:-.4s; opacity:.6; }
+  .story .rwd .lb { position:absolute; left:60px; top:52px; display:flex; align-items:baseline; gap:14px; color:#fff; text-shadow:0 0 10px rgba(255,255,255,.5); font-weight:900; }
+  .story .rwd .lb b { font-size:44px; letter-spacing:-.06em; animation:rwk .5s steps(2) infinite; } .story .rwd .lb span { font-size:20px; letter-spacing:.12em; }
+  @keyframes rwl { from { background-position:0 0, 0 0; } to { background-position:0 -14px, 0 0; } }
+  @keyframes rwb { from { top:105%; } to { top:-10%; } }
+  @keyframes rwk { 50% { opacity:.35; } }
+  .story.rewinding .bg, .story.rewinding > canvas { animation:rwj .14s steps(2) infinite; }
+  @keyframes rwj { 0% { transform:translate(0, 0) skewX(0); } 50% { transform:translate(-14px, 3px) skewX(-2deg); } 100% { transform:translate(10px, -2px) skewX(1.5deg); } }
   .story .black { position:absolute; inset:0; background:#000; pointer-events:none; opacity:0; transition:opacity .7s; z-index:4; }
   /* documents handed over in a scene: a note, a leaflet, a newspaper, a wanted poster */
   .story .sdoc { position:absolute; left:50%; top:47%; width:400px; height:540px; box-sizing:border-box; padding:150px 54px 60px; color:#2b2118; font-family:"Noto Serif KR",serif; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; opacity:0; transform:translate(-50%,-44%) rotate(2deg) scale(.94); transition:opacity .45s, transform .45s; filter:drop-shadow(0 16px 26px rgba(0,0,0,.7)); z-index:7; text-align:center; }
@@ -30631,6 +30710,26 @@ window.BSL_DEV = true;
     if (opt.trial && TR.reset) { Object.assign(TR, blankTR()); delete TR.reset; trSave(); }   // { fresh: true } and seen through last time: this entry starts from the beginning (done and rewards stay)   // { ver: "…" }: a rewritten scene drops what was kept from its older version
     let ff = opt.trial && TR.cp && JSON.stringify(script).includes(`"checkpoint":"${TR.cp}"`) ? TR.cp : null;   // picking a trial up again: run quietly to the last checkpoint
     let testi = null;   // the testimony on screen: { T, hp, cur, el }
+    let hpNow = null, hpMax = 5, testiLast = null;   // its durability, kept after the panel closes (a pick in the last deduction can still cost it)
+    const danger = h("div", "danger"); box.appendChild(danger);
+    const setDanger = (on) => danger.classList.toggle("on", !!on);
+    const pushIn = (on, x) => { for (const el of [bg, cv, wcv]) { el.style.transition = "transform .5s cubic-bezier(.2,.8,.3,1), filter .9s, opacity .8s"; el.style.transformOrigin = `${(((x || VW / 2) / VW) * 100).toFixed(1)}% 45%`; el.style.transform = on ? "scale(1.06)" : ""; } };
+    function hpHit(hp, by) {   // a wrong piece: red at the edges, a jolt, the durability row with the lost pip breaking, the camera leaning in on the witness
+      const fx = h("div", "hpflash"); box.appendChild(fx); setTimeout(() => fx.remove(), 800);
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      box.querySelectorAll(".hppop").forEach((q) => q.remove());
+      const pop = h("div", "hppop", Array.from({ length: hpMax }, (_, k) => `<i class="${k < hp ? "" : k === hp ? "brk" : "off"}"></i>`).join("")); box.appendChild(pop);
+      setTimeout(() => pop.classList.add("out"), 1500); setTimeout(() => pop.remove(), 2000);
+      if (by && chars[by] && !chars[by].out) pushIn(true, chars[by].x);
+    }
+    function undoTesti(T) {   // no state kept from the trial's start (an older save): take back whatever this testimony can hand out
+      const ev = new Set(), fl = new Set();
+      const walk = (L) => (L || []).forEach((q) => { if (!q) return; if (q.evidence) ev.add(q.evidence.id); if (q.flag !== undefined) [].concat(q.flag).forEach((f) => fl.add(f));
+        if (q.choice) q.choice.forEach((c) => walk(c[1])); walk(q.then); walk(q.else); if (q.pick) { walk(q.pick.ok); walk(q.pick.wrong); } });
+      for (const l of T.lines) { walk(l.press); walk(l.nohit); walk(l.wrong); for (const q of l.hits || []) { walk(q.ok); [].concat(q.flag || []).forEach((f) => fl.add(f)); if (q.open) fl.add("mask:" + q.open); } }
+      TR.ev = TR.ev.filter((e) => !ev.has(e.id)); fl.forEach((f) => { delete TR.flags[f]; });
+      for (const k in TR.solved) if (k.startsWith((T.id || "t") + ":")) delete TR.solved[k];
+    }
     const hasEv = (id) => TR.ev.some((e) => e.id === id);
     const giveEv = (e) => { if (hasEv(e.id)) return false; TR.ev.push({ id: e.id, name: e.name, text: e.text || "", pic: e.pic || "" }); trSave(); return true; };
     const nbiCount = () => { nbi.querySelector("b").textContent = TR.ev.length; }; nbiCount();
@@ -30653,6 +30752,7 @@ window.BSL_DEV = true;
       if (!testi.cur || !vis.includes(testi.cur)) testi.cur = vis[0];
       const cur = testi.cur, i = vis.indexOf(cur), max = T.hp || 5;
       dropMono(); dlg.style.visibility = "hidden"; speakingId = T.by || null;   // the dark of a monologue never stays over the panel
+      pushIn(false); setDanger(testi.hp === 1);
       if (!testi.el) { testi.el = h("div", "testi"); box.appendChild(testi.el); }
       const el = testi.el; el.hidden = false;
       const sim = cur.sim && (!cur.sim.if || [].concat(cur.sim.if).every(flagOn)) ? cur.sim : null;
@@ -30667,15 +30767,15 @@ window.BSL_DEV = true;
         if (a === "nextl") { testi.cur = vis[(i + 1) % vis.length]; return testiShow(); }   // past the last line it comes round to the first, as a witness repeats himself
         if (a === "nb") return openNb(false);
         if (a === "pres") return openNb(true);
-        el.hidden = true;
+        el.hidden = true; setDanger(false);
         if (a === "press") { log.push({ name: S.name || "지휘관", text: "추궁 — " + lineHTML(cur.t).replace(/<[^>]+>/g, "□").replace(/&[a-z]+;/g, ""), me: true }); stack.push({ list: [...(cur.press || [{ say: T.by, text: "…말씀드린 그대로입니다." }]), { _testi: 1 }], i: 0 }); return next(); }
         if (a === "sim") { stack.push({ list: [...(sim.steps || []), { _testi: 1 }], i: 0 }); return next(); }
       });
     }
-    function testiClose() { if (testi && testi.el) testi.el.remove(); testi = null; dlg.style.visibility = ""; }
+    function testiClose() { if (testi && testi.el) testi.el.remove(); testi = null; dlg.style.visibility = ""; pushIn(false); setDanger(false); }
     function testiPresent(evId) {
       const T = testi.T, cur = testi.cur, e = TR.ev.find((q) => q.id === evId);
-      testi.el.hidden = true;
+      testi.el.hidden = true; setDanger(false);
       log.push({ name: S.name || "지휘관", text: "제시 — " + (e ? fill(e.name) : evId), me: true });
       const early = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId) && q.if && ![].concat(q.if).every(flagOn));
       if (early) { stack.push({ list: [...(early.notYet || [{ mono: "(……아직은 아닌 것 같다.)" }]), { _testi: 1 }], i: 0 }); return next(); }
@@ -30691,11 +30791,12 @@ window.BSL_DEV = true;
         stack.push({ list: steps, i: 0 }); return next();
       }
       if (cur.nohit) { stack.push({ list: [...cur.nohit, { _testi: 1 }], i: 0 }); return next(); }   // a line nothing can be laid against: it costs nothing, it just gets nowhere
-      testi.hp = Math.max(0, testi.hp - (T.cost || 1));
-      const fx = h("div", "hpflash"); box.appendChild(fx); setTimeout(() => fx.remove(), 800);
-      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
-      const steps = [...(cur.wrong || T.wrong || [{ say: T.by, text: "…그게 지금 무슨 상관입니까." }])];
-      if (testi.hp <= 0) steps.push(...(T.fail || [{ sys: "내구 한계. 증언을 처음부터 다시 듣습니다." }]), { _testi: 1, reset: 1 });
+      testi.hp = Math.max(0, testi.hp - (T.cost || 1)); hpNow = testi.hp;
+      hpHit(testi.hp, T.by);
+      // wrongBy: { 4: [steps], 2: [steps], 1: [steps] } — the witness's patience by durability left (a tier covers its number and down to the next one); fail: the last wrong piece, its own scene
+      const ks = Object.keys(T.wrongBy || {}).map(Number).filter((k) => k >= testi.hp).sort((a, b) => a - b), tier = ks.length ? T.wrongBy[ks[0]] : null;
+      const steps = testi.hp <= 0 && T.fail ? [...T.fail] : [...(cur.wrong || tier || T.wrong || [{ say: T.by, text: "…그게 지금 무슨 상관입니까." }])];
+      if (testi.hp <= 0) { if (!T.fail) steps.push({ sys: "내구 한계. 증언을 처음부터 다시 듣습니다." }); steps.push({ _testi: 1, reset: 1 }); }
       else steps.push({ _testi: 1 });
       stack.push({ list: steps, i: 0 }); next();
     }
@@ -30968,7 +31069,7 @@ window.BSL_DEV = true;
         else if (s.black !== undefined) { black.style.transition = "none"; black.style.opacity = s.black ? 1 : 0; return next(); }
         else return next();
       }
-      if (s.checkpoint !== undefined) { if (ff) { if (ff === s.checkpoint) ff = null; } else { TR.cp = s.checkpoint; trSave(); } return next(); }
+      if (s.checkpoint !== undefined) { if (ff) { if (ff === s.checkpoint) ff = null; } else { TR.cp = s.checkpoint; (TR.at = TR.at || {})[s.checkpoint] = JSON.parse(JSON.stringify({ ev: TR.ev, flags: TR.flags, solved: TR.solved })); trSave(); } return next(); }   // a checkpoint keeps what had been found when it was reached: a failed trial goes back to it
       if (s.flag !== undefined) { [].concat(s.flag).forEach((f) => { TR.flags[f] = 1; }); trSave(); return next(); }
       if (s.call) { Object.assign(callAs, s.call); return next(); }
       if (s.if !== undefined) { const br = [].concat(s.if).every(flagOn) ? s.then : s.else; if (br && br.length) stack.push({ list: br.slice(), i: 0 }); return next(); }
@@ -30980,7 +31081,7 @@ window.BSL_DEV = true;
         speakingId = null; return type("", "", s.line ? fill(s.line) : `수첩에 적었다 — ${fill(e.name)}`, "sys");
       }
       if (s.testimony) {   // a witness's statement: a title across the screen, then the panel (line by line, press, present, the notebook)
-        testi = { T: s.testimony, hp: s.testimony.hp || 5, cur: null, el: null }; dlg.style.visibility = "hidden";
+        testi = { T: s.testimony, hp: s.testimony.hp || 5, cur: null, el: null }; dlg.style.visibility = "hidden"; hpNow = hpMax = testi.hp; testiLast = s.testimony;
         const T = s.testimony, tb = h("div", "tban", `<div class="a en">TESTIMONY</div><div class="b">${esc(fill(T.title || "증언"))}</div>${T.by ? `<div class="c">${esc(spk(T.by).main)}</div>` : ""}`); box.appendChild(tb);
         requestAnimationFrame(() => { tb.style.opacity = 1; }); setTimeout(() => { tb.style.opacity = 0; setTimeout(() => { tb.remove(); if (testi) testiShow(); }, 420); }, 1500);
         return;
@@ -30988,7 +31089,7 @@ window.BSL_DEV = true;
       if (s.investigate) { const si = TD.STAGES.findIndex((q) => q.code === s.investigate.board); if (si < 0 || !TD.STAGES[si].scene || !ART[TD.STAGES[si].scene.paint]) return next();
         inv = { I: s.investigate, si, seen: new Set(Object.keys(TR.flags).filter((k) => k.startsWith("inv:")).map((k) => k.slice(4))), el: null }; return invShow(); }
       if (s._inv) { if (!inv) return next(); return invShow(); }
-      if (s._testi) { if (!testi) return next(); if (s.reset) { testi.hp = testi.T.hp || 5; testi.cur = null; } return testiShow(); }
+      if (s._testi) { if (!testi) return next(); if (s.reset) { testi.hp = testi.T.hp || 5; testi.cur = null; hpNow = testi.hp; } return testiShow(); }
       if (s.inq) { const I = s.inq; inqCur = I; inqBase = stack.length; return inqGo(I, TR.flags["q:" + I.id + ":at"] || I.start, true); }
       if (s._inqMenu) return inqMenu(s._inqMenu);
       if (s.inqEnd) { if (inqCur) { stack.splice(inqBase); inqCur = null; } return next(); }   // out of the inquiry from inside a talk (a choice that sets off)
@@ -31017,7 +31118,24 @@ window.BSL_DEV = true;
         stack.push({ list: [{ _past: snap }], i: 0 }); return next(); }
       if (s.recallEnd) { stack.push({ list: [{ _present: true }], i: 0 }); return next(); }
       if (s.pick) {   // { pick: { lines: [{ who, text, ok }], ok: [steps], wrong: [steps] } }: the remembered lines as a list; the right one goes on, a wrong one is answered and the list comes back
-        const P = s.pick; return inqChoices(P.lines.map((L) => ({ label: `${L.who ? spk(L.who).main + "  " : ""}「${L.text}」`, go: () => { stack.push({ list: L.ok ? [...(P.ok || [])] : [...(P.wrong || [{ mono: "(……이건 아닌 것 같아.)" }]), s], i: 0 }); next(); } })), "talk"); }
+        // cost: a wrong line costs the testimony's durability as well; when none is left, fail: [steps] (ending in a rewind) instead
+        const P = s.pick; setDanger(!!(P.cost && hpNow === 1));
+        return inqChoices(P.lines.map((L) => ({ label: `${L.who ? spk(L.who).main + "  " : ""}「${L.text}」`, go: () => { setDanger(false);
+          if (L.ok) { stack.push({ list: [...(P.ok || [])], i: 0 }); return next(); }
+          if (P.cost && hpNow !== null) { hpNow = Math.max(0, hpNow - P.cost); hpHit(hpNow); if (hpNow <= 0 && P.fail) { stack.push({ list: [...P.fail], i: 0 }); return next(); } }
+          stack.push({ list: [...(P.wrong || [{ mono: "(……이건 아닌 것 같아.)" }]), s], i: 0 }); next(); } })), "talk"); }
+      if (s.grey !== undefined) { for (const el of [bg, cv, wcv]) { el.style.transition = "filter .9s, transform .5s cubic-bezier(.2,.8,.3,1)"; el.style.filter = s.grey ? "grayscale(1) brightness(.72) contrast(1.05)" : ""; } return setTimeout(next, s.grey ? 500 : 0); }   // the colour drains out of the scene
+      if (s.rewind) {   // a failed trial: what was found since checkpoint `from` (default "trial") is taken back, the tape runs back, and the scene picks up at checkpoint `rewind`
+        const P = (TR.at || {})[s.from || "trial"];
+        if (P) Object.assign(TR, JSON.parse(JSON.stringify(P))); else if (testiLast) undoTesti(testiLast);
+        TR.cp = s.rewind; trSave(); nbiCount();
+        testiClose(); dlg.style.visibility = "hidden"; dropMono(); pastSave = null; box.classList.remove("past"); hpNow = null;
+        const rw = h("div", "rwd", `<div class="lb"><b>◀◀</b><span>${esc(fill(s.label || "되감기"))}</span></div>`); box.appendChild(rw); box.classList.add("rewinding");
+        setTimeout(() => { black.style.transition = "opacity .35s"; black.style.opacity = 1; }, 950);
+        setTimeout(() => { rw.remove(); box.classList.remove("rewinding"); for (const el of [bg, cv, wcv]) el.style.filter = ""; pushIn(false);
+          for (const id of Object.keys(chars)) delete chars[id]; inqCur = null; ff = s.rewind; stack.length = 0; stack.push({ list: script, i: 0 }); next();
+          black.style.transition = "none"; black.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { black.style.transition = "opacity .9s"; black.style.opacity = 0; })); }, 1400);
+        return; }
       if (s._past || s._present) {   // into the remembered scene, or back out of it
         const tint = (on) => { for (const el of [bg, cv]) { el.style.transition = "filter .5s"; el.style.filter = on ? "sepia(.5) saturate(.55) brightness(.92) contrast(.94)" : ""; } box.classList.toggle("past", on); };
         const scene = (Q) => { for (const id in chars) delete chars[id]; for (const c of Q.chars) chars[c.id] = { at: c.at, face: c.face, expr: c.expr, out: false, a: 1, x: X[c.at] };
