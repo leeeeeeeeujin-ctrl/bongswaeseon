@@ -33879,5 +33879,22 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
+// (12/7) installed as an app (홈 화면/앱으로 설치): keep it full screen. Android honours the manifest's "fullscreen" by itself; a desktop app window and a browser
+// that drops full screen when the app comes back from the background do not, so the first touch (and the next touch after it falls out) asks again.
+// Browsers only allow this from a touch or click. iPhone Safari has no full screen for pages at all (it stays as a standalone app with the bar hidden in landscape)
+(() => {
+  const mq = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+  const installed = mq("(display-mode: standalone)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)") || navigator.standalone === true;
+  if (!installed || mq("(display-mode: fullscreen)")) return;
+  const el = document.documentElement;
+  const go = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    try {
+      const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+      if (p && p.then) p.then(() => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => {});
+    } catch (e) { /* not available here */ }
+  };
+  addEventListener("pointerup", go, true);
+})();
 </script>
 </body></html>
