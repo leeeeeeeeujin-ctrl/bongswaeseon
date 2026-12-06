@@ -27761,6 +27761,11 @@ window.BSL_DEV = true;
   .node .dm { position:absolute; right:-34px; top:-5px; width:50px; height:50px; border-radius:50%; background:radial-gradient(#3a3d43,#1b1c1f 70%); border:2px solid #9a9da3; box-shadow:0 0 0 2px rgba(0,0,0,.55),0 3px 6px rgba(0,0,0,.5); display:grid; place-items:center; overflow:hidden; }
   .node .dm svg { width:38px; height:38px; } .node .dm.t2 { border-color:#5fb3ff; } .node .dm.t3 { border-color:#d9a8ff; } .node.sel .dm { filter:brightness(.8); }
   @keyframes hxPulse { 50% { filter:brightness(1.35); } }
+  /* (12/6 밤) a lesson not yet taken carries a 추천 tag; the first time it opens, it pulses and a note under it says what it teaches (the newcomer test walked past TR-01) */
+  .node .rec { position:absolute; right:-8px; top:-9px; background:#ffcc33; color:#151515; font-size:11px; font-weight:800; padding:1px 6px; line-height:15px; z-index:2; }
+  .node.lnew .box { animation:hxPulse 1.1s infinite; }
+  .lcall { position:absolute; z-index:6; background:rgba(12,12,14,.93); border:1px solid #ffcc33; color:#fff; font-size:14px; padding:8px 12px; width:290px; line-height:1.45; animation:chatIn .4s; }
+  .lcall b { color:#ffcc33; } .lcall .x { color:#aaa; font-size:12px; margin-top:4px; }
   .detail { position:absolute; right:0; top:0; bottom:0; width:540px; background:linear-gradient(90deg,rgba(10,11,13,0),rgba(10,11,13,.9) 18%,rgba(10,11,13,.95)); padding:96px 36px 30px 90px; }
   .detail .hd { display:flex; align-items:flex-end; gap:12px; background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.55) 20%); margin:0 -36px 0 -40px; padding:10px 36px 10px 40px; }
   .detail .hd .op { font-size:14px; color:#c8ccd4; letter-spacing:.06em; } .detail .hd .c { font-size:40px; font-weight:800; line-height:1; } .detail .hd .n { font-size:30px; font-weight:900; margin-top:4px; }
@@ -29656,16 +29661,25 @@ window.BSL_DEV = true;
       const branchIdx = TD.STAGES.map((q, i) => i).filter((i) => STAGE_META[i].branch !== undefined && inEp(i) && STAGE_META[i].unlock(S));
       track.innerHTML = `<svg width="${farX + X0 + 760}" height="420"><path d="${mainIdx.map((i, k) => (k ? "L" : "M") + cx(i) + " " + cy(i)).join(" ")}" stroke="rgba(255,255,255,.85)" stroke-width="2.5" fill="none"/>`
         + branchIdx.map((i) => { const f = STAGE_META[i].branch; return `<path d="M${cx(f)} ${cy(f)} L${cx(f)} ${cy(i)} L${cx(i)} ${cy(i)}" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="6 5" fill="none"/>`; }).join("") + `</svg>`;
+      const newLessons = [];
       const nodes = [], dm = (c) => { const k = (EC.DROPS[c] || {}).main; return k && ITEM[k] ? `<div class="dm t${ITEM[k].tier || 0}">${icn(ITEM[k].ic)}</div>` : ""; };   // the main drop, in a disc at the tag's end
       TD.STAGES.forEach((st, i) => {
         if (!STAGE_META[i].unlock(S) || STAGE_META[i].supply || STAGE_META[i].lab || !inEp(i)) return;
         const story = !!STAGE_META[i].story;   // a story-only entry: tagged STORY, nothing hangs off it
         const hard = !story && !!st.hard;   /* a hard stage (stage.hard): a near-boss mark, the hexagon in dark red with a double chevron, and the tag reads 고난도 */
-        const nd = h("div", "btn node" + (cleared(i) ? " clear" : " next") + (isMain(i) ? "" : " tr") + (story ? " st" : "") + (hard ? " hard" : ""), `<div class="lab${hard ? "" : " en"}">${story ? "STORY" : hard ? "고난도" : STAGE_META[i].inv ? "INVESTIGATION" : isMain(i) || STAGE_META[i].side ? "OPERATION" : "TUTORIAL"}</div><div class="box"><div class="hx">${hard ? '<svg viewBox="0 0 20 20"><path d="M4 5l6 5 6-5M4 10l6 5 6-5" fill="none" stroke="#ffd9d9" stroke-width="2.6"/></svg>' : "<i></i>"}</div><div class="c en">${st.code}</div></div>${story ? "" : dm(st.code)}`);
+        const lesson = !story && !hard && !STAGE_META[i].inv && !isMain(i) && !STAGE_META[i].side, lnew = lesson && !cleared(i) && !(S.seen || {})["lesson:" + st.code];
+        if (lnew) newLessons.push(i);
+        const nd = h("div", "btn node" + (cleared(i) ? " clear" : " next") + (isMain(i) ? "" : " tr") + (story ? " st" : "") + (hard ? " hard" : "") + (lnew ? " lnew" : ""), `${lesson && !cleared(i) ? '<div class="rec">추천</div>' : ""}<div class="lab${hard ? "" : " en"}">${story ? "STORY" : hard ? "고난도" : STAGE_META[i].inv ? "INVESTIGATION" : isMain(i) || STAGE_META[i].side ? "OPERATION" : "TUTORIAL"}</div><div class="box"><div class="hx">${hard ? '<svg viewBox="0 0 20 20"><path d="M4 5l6 5 6-5M4 10l6 5 6-5" fill="none" stroke="#ffd9d9" stroke-width="2.6"/></svg>' : "<i></i>"}</div><div class="c en">${st.code}</div></div>${story ? "" : dm(st.code)}`);
         Object.assign(nd.style, { left: nx(i) + "px", top: ny(i) + "px" });
         nd.onclick = (ev) => { ev.stopPropagation(); pick(i, true); };
         nodes[i] = nd; track.appendChild(nd);
       });
+      if (newLessons.length) {   // the first time a lesson opens: a note by it, saying what it teaches; tapping the note picks it. Seen once, then only the 추천 tag stays
+        const i = newLessons[0], what = String(TD.STAGES[i].desc || "").split(". ")[0].replace(/\.$/, ""), y = ny(i) > 290 ? ny(i) - 74 : ny(i) + 60;
+        const call = h("div", "btn lcall", `<b>학습 작전이 열렸습니다</b> — ${esc(TD.STAGES[i].name)}<br>${esc(what)}.<div class="x">선택 · 눌러서 보기</div>`);
+        Object.assign(call.style, { left: nx(i) + "px", top: y + "px" }); call.onclick = (ev) => { ev.stopPropagation(); call.remove(); pick(i, true); };
+        track.appendChild(call); for (const k of newLessons) (S.seen = S.seen || {})["lesson:" + TD.STAGES[k].code] = 1; save();
+      }
       strip.appendChild(track); el.appendChild(strip);
       const nextEp = EPISODES[EP + 1], nextOpen = nextEp && TD.STAGES.some((q, i) => STAGE_META[i].ep === EP + 1 && STAGE_META[i].unlock(S));
       const epb = h("div", "ep", `${EP > 1 ? `<div class="btn pv"><div class="s">◀</div><div class="k en">EPISODE</div><div class="t en">${EPISODES[EP - 1].no}</div></div>` : ""}<div><div class="s">현재 진행도</div><div class="k en">EPISODE</div><div class="t en">${EPISODES[EP].no}</div></div><div class="btn nx"><div class="s">▶</div><div class="k en">EPISODE</div><div class="t en">${nextEp ? nextEp.no : String(EP + 1).padStart(2, "0")}</div></div>`);
