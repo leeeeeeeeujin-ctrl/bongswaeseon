@@ -28380,6 +28380,7 @@ window.BSL_DEV = true;
   .vol { display:flex; align-items:center; gap:14px; margin:6px 0 4px; font-size:17px; } .vol input { flex:1; accent-color:#2aa7ec; height:28px; } .vol b { width:40px; text-align:right; }
   .toast { position:absolute; left:50%; top:90px; transform:translateX(-50%); background:rgba(0,0,0,.85); border:1px solid rgba(255,255,255,.2); padding:10px 22px; font-size:17px; z-index:95; animation:fl 2.4s forwards; pointer-events:none; }
   .modal { position:absolute; inset:0; background:rgba(0,0,0,.7); display:grid; place-items:center; z-index:70; }
+  .modal .box.lvg p { word-break:keep-all; } .modal .box.lvg .cmp { color:#fff; margin:0 0 6px; } .modal .box.lvg .cmp b { color:#ffcc33; } .modal .box.lvg p b { color:#fff; }
   .modal .box { width:520px; background:#16171a; border:1px solid rgba(255,255,255,.2); padding:24px 28px; } .modal .box h3 { margin:0 0 10px; font-size:22px; } .modal .box p { color:#c8ccd4; line-height:1.7; }
   .modal .row { display:flex; gap:10px; margin-top:16px; } .modal .row div { flex:1; height:44px; display:grid; place-items:center; background:#e8eaee; color:#111; font-weight:900; } .modal .row div.n { background:#3a3b40; color:#ddd; } .modal .row div.dis { background:#2a2b2f; color:#777; border:1px solid #444; }
 
@@ -29441,6 +29442,18 @@ window.BSL_DEV = true;
     b.append(list, row); m.appendChild(b); sheet.appendChild(m);
   }
   function toast(msg) { if (window.SFX && /부족|없습니다|열립니다|닫혀/.test(msg)) SFX.play("ui_err", 0.5); const t = h("div", "toast", esc(msg)); sheet.appendChild(t); setTimeout(() => t.remove(), 2400); }
+  /* (12/6 밤) the first time ever a stage is started with a squad under its recommended level: what strengthens them and where its material comes from.
+     From the newcomer playtest: nothing said that operation records come from missions and stages, or when to raise a squad. Shown once (S.seen["guide:lv"]). */
+  function underRec(m, ids) { const r = /정예화 (\d+) · Lv\.(\d+)/.exec(m.rec || ""); if (!r || !ids.length) return null; const want = +r[1] * 100 + +r[2];
+    const ops = ids.map((id) => S.ops[id]).filter(Boolean), e = ops.reduce((a, o) => a + o.elite, 0) / ops.length, l = ops.reduce((a, o) => a + o.lvl, 0) / ops.length;
+    return e * 100 + l < want ? `정예화 ${Math.round(e)} · Lv.${Math.round(l)}` : null; }
+  function lvGuide(m, have, onGo) {
+    const md = h("div", "modal"), b = h("div", "box lvg", `<h3>권장 육성도 미달</h3><p class="cmp">편성 평균 <b>${esc(have)}</b> · 권장 <b>${esc(m.rec)}</b></p>
+      <p>편성의 육성도가 권장 수준에 미치지 못합니다.<br>가사인격은 <b>작전기록</b>과 주화로 강화할 수 있습니다. 작전기록은 <b>임무 보상</b>과 작전 보상으로 획득합니다.<br>임무에서 보상을 수령한 뒤, 가사인격 상세의 <b>LV +</b>에서 레벨을 올리십시오.</p>`), row = h("div", "row");
+    const a = h("div", "btn n", "임무"), c = h("div", "btn n", "가사인격"), y = h("div", "btn", "그대로 출격");
+    a.onclick = () => { md.remove(); go("missions"); }; c.onclick = () => { md.remove(); go("roster"); }; y.onclick = () => { md.remove(); onGo(); };
+    row.append(a, c, y); b.appendChild(row); md.appendChild(b); sheet.appendChild(md);
+  }
   function confirmBox(title, body, yes, onYes) {
     const m = h("div", "modal"), b = h("div", "box", `<h3>${esc(title)}</h3><p>${body}</p>`), row = h("div", "row");
     const n = h("div", "btn n", "취소"), y = h("div", "btn", esc(yes));
@@ -29979,6 +29992,7 @@ window.BSL_DEV = true;
       g.onclick = () => {
         if (!m.fixed && !squadIds().length) return toast("편성에 가사인격이 없습니다");
         if (practice) return launch(sel, true);
+        if (!m.fixed && !(S.seen || {})["guide:lv"]) { const have = underRec(m, m.squad ? squadIds().slice(0, m.squad) : squadIds()); if (have) { (S.seen = S.seen || {})["guide:lv"] = 1; save(); return lvGuide(m, have, () => g.onclick()); } }
         if (S.res.stam < m.cost) return toast("기력이 부족합니다");
         S.res.stam -= m.cost; save();
         const key = s.code + ":before";
