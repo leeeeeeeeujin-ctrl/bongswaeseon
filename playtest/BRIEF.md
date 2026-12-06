@@ -21,12 +21,12 @@ nohup node server.js > server.out 2>&1 &
 cd ../..
 ```
 - 세이브는 `playtest/save_dev.json`에서 들어간다(컨테이너가 새로 뜰 때마다 여기서 이어짐).
-- 몇 초 뒤 `python3 playtest/harness/play shot`이 png 경로를 돌려주면 준비 끝. 브라우저가 닫혀도 다음 명령 때 조작 틀이 알아서 다시 띄운다.
+- 몇 초 뒤 `python3 playtest/harness/play shot`이 이미지(jpg) 경로를 돌려주면 준비 끝. 브라우저가 닫혀도 다음 명령 때 조작 틀이 알아서 다시 띄운다.
 - `play`가 아예 대답하지 않으면: `kill $(cat playtest/harness/server.pid)` 후 다시 띄운다. 오류는 `playtest/harness/actions.log`에 남는다.
 
 ## 1. 게임을 만지는 유일한 방법
 - `python3 playtest/harness/play <명령>` — 인자 없이 실행하면 명령 목록.
-  - `shot` → png 경로. 그 그림을 열어서 화면을 본다(1280×720).
+  - `shot` → 이미지(jpg) 경로. 그 그림을 열어서 화면을 본다(1280×720).
   - `click X Y`, `dclick X Y`, `hold X Y [ms]`, `drag X1 Y1 X2 Y2`, `key NAME`, `type TEXT`, `scroll X Y DY`, `wait MS`.
   - `advance S` — 전투에서만. **전투 시간은 멈춰 있다**, `advance`를 하는 동안(0.2~10초)만 흐른다. 멈춰 있을 때 보고, 생각하고, 배치한 뒤 조금씩 흘려라. 전투 밖(이야기·메뉴)은 평소대로 흐른다: 거기선 `wait`.
 - 행동하기 전과 중요한 행동 뒤에 화면을 본다. 좌표는 1280×720 스크린샷 기준.

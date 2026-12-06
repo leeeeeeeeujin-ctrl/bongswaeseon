@@ -16,8 +16,9 @@ async function boot() {
   ctx = await chromium.launchPersistentContext(PROFILE, { serviceWorkers: 'block', viewport: { width: 1280, height: 720 },   // 서비스워커 막음: 늘 지금 배포된 빌드
     args: process.env.GPU ? ['--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });   // cloud: CPU renderer (GPU=1 on a PC with a graphics card)
   page = ctx.pages()[0] || await ctx.newPage();
-  await page.addInitScript((save) => {
+  await page.addInitScript(({ save, lowgfx }) => {
     window.__tdScale = 0;          // 전투 시간 정지
+    if (lowgfx) { try { localStorage.setItem('bsl_qmode', '0'); localStorage.setItem('bsl_fps', '30'); } catch (e) {} }   // 클라우드: 가장 낮은 화질·30fps (CPU만으로 그리므로)
     // (12/7) 그리기는 명령을 처리하는 동안에만: 생각하는 동안(대부분의 시간) 화면을 다시 그리지 않아 PC가 거의 놀게 된다.
     // 게임의 프레임은 한 번에 최대 0.05초만 진행하므로(멈췄다 다시 그려도 시간이 튀지 않음) 안전하다
     (() => { const raf = window.requestAnimationFrame.bind(window); let q = []; window.__rafOn = true;
@@ -25,7 +26,7 @@ async function boot() {
       window.__rafSet = (on) => { window.__rafOn = on; if (on) { const c = q; q = []; c.forEach((f) => raf(f)); } }; })();
     window.__bslStrict = true;     // 새 유저와 같은 해금 순서(dev 빌드는 원래 전부 열려 있음)
     try { if (save && !localStorage.getItem('bsl_save_dev')) localStorage.setItem('bsl_save_dev', save); } catch (e) {}
-  }, SAVE);
+  }, { save: SAVE, lowgfx: process.env.LOWGFX !== '0' });
   page.on('pageerror', (e) => log('PAGEERROR ' + e.message));
   await page.goto(GAME + '?t=' + Date.now()); await page.waitForTimeout(4000); await draw(false); log('booted ' + GAME);   // 매번 새 index(캐시된 옛 빌드 방지)
 }
@@ -34,7 +35,7 @@ async function alive() { let ok = false; try { ok = !!page && !page.isClosed() &
 const draw = (on) => page.evaluate((v) => { if (window.__rafSet) window.__rafSet(v); }, on).catch(() => {});
 const gameT = () => page.evaluate(() => { const g = window.__tdGame && window.__tdGame(); return g && !g.over ? g.t : null; });
 const H = {
-  async shot() { const f = path.join(SHOTS, String(++n).padStart(5, '0') + '.png'); await page.screenshot({ path: f }); return { file: f }; },
+  async shot() { const f = path.join(SHOTS, String(++n).padStart(5, '0') + '.jpg'); await page.screenshot({ path: f, type: 'jpeg', quality: 80, animations: 'disabled', caret: 'initial', timeout: 25000 }); return { file: f }; },
   async click(q) { await page.mouse.click(+q.x, +q.y); await page.waitForTimeout(+(q.ms || 350)); return { ok: 1 }; },
   async dclick(q) { await page.mouse.dblclick(+q.x, +q.y); await page.waitForTimeout(350); return { ok: 1 }; },
   async drag(q) { await page.mouse.move(+q.x1, +q.y1); await page.mouse.down(); const N = 14; for (let i = 1; i <= N; i++) { await page.mouse.move(+q.x1 + (q.x2 - q.x1) * i / N, +q.y1 + (q.y2 - q.y1) * i / N); await page.waitForTimeout(25); }
@@ -52,6 +53,6 @@ const H = {
 };
 http.createServer(async (req, res) => { const u = new URL(req.url, 'http://x'), q = Object.fromEntries(u.searchParams), name = u.pathname.slice(1), fn = H[name];
   if (!fn) { res.end(JSON.stringify({ error: 'unknown command' })); return; }
-  busy = busy.then(async () => { let out; try { await alive(); await draw(true); if (name === 'shot') await page.waitForTimeout(250); out = await fn(q); if (name !== 'shot') await page.waitForTimeout(200); await draw(false); } catch (e) { out = { error: String(e.message).slice(0, 200) }; } log(name + ' ' + JSON.stringify(q) + ' -> ' + JSON.stringify(out)); res.end(JSON.stringify(out)); });
+  busy = busy.then(async () => { let out; const T0 = Date.now(), tm = []; try { await alive(); tm.push(Date.now() - T0); await draw(true); tm.push(Date.now() - T0); if (name === 'shot') await page.waitForTimeout(250); out = await fn(q); tm.push(Date.now() - T0); if (name !== 'shot') await page.waitForTimeout(200); await draw(false); tm.push(Date.now() - T0); } catch (e) { out = { error: String(e.message).slice(0, 200) }; } log(name + ' ' + JSON.stringify(q) + ' -> ' + JSON.stringify(out) + ' [ms alive/draw/done/end ' + tm.join('/') + ']'); res.end(JSON.stringify(out)); });   // (12/7) step times: a cloud box took 6-28 s for a shot
 }).on('error', (e) => { log('LISTEN FAIL ' + e.message + ' (이미 다른 server.js가 이 포트를 쓰고 있음: 그 프로세스를 끄고 다시)'); process.exit(1); })
   .listen(PORT, '127.0.0.1', () => { fs.writeFileSync(path.join(DIR, 'server.pid'), String(process.pid)); boot().catch((e) => { log('BOOT FAIL ' + e.message); process.exit(1); }); });
