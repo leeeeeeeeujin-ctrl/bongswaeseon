@@ -27621,7 +27621,7 @@ window.BSL_DEV = true;
     : m.after ? (s) => ((s.stages[m.after] || {}).stars || 0) > 0
     : i === 0 ? () => true : (s) => ((s.stages[TD.STAGES[i - 1].code] || {}).stars || 0) > 0 }))
   // a stage already cleared on this save stays open whatever sits before it now (a story entry added later must not shut a stage behind it)
-  .map((m, i) => { const base = m.unlock; m.unlock = (s) => true || base(s) || ((s.stages[TD.STAGES[i].code] || {}).stars || 0) > 0; return m; });
+  .map((m, i) => { const base = m.unlock; m.unlock = (s) => !window.__bslStrict || base(s) || ((s.stages[TD.STAGES[i].code] || {}).stars || 0) > 0; return m; });   // (12/6 밤) everything open, as before, unless window.__bslStrict is set before load (the newcomer test's harness): then the real order, cleared stages kept open
   // the main story's episodes: their names and their backdrops
   const EPISODES = { 1: { no: "01", t: "망자의 행진", en: "THE MARCH OF THE DEAD", art: "st_war" }, 2: { no: "02", t: "지옥 기계", en: "THE INFERNAL MACHINE", art: "st_lane" }, 3: { no: "03", t: "쏘지 않은 탄환", en: "THE UNFIRED BULLET", art: "st_parade" }, 4: { no: "04", t: "젖은 화약", en: "WET POWDER", art: "bg_c4_storm" } };   // chapter 3: a working title and a borrowed backdrop until its own is drawn
   const epArt = (n) => ART[(EPISODES[n] || EPISODES[1]).art] || ART.st_war || ART.bg;
