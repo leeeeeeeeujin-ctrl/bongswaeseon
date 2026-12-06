@@ -29655,7 +29655,7 @@ window.BSL_DEV = true;
         <div class="tx"><div>&lt;${E.t}&gt; 작전 진행 중 · 현재 <b class="en">${cs.code}</b></div><div class="tr"><i style="width:${(done / n * 100).toFixed(1)}%"></i><em style="left:${(done / n * 100).toFixed(1)}%"></em></div></div><div class="gt"></div>`);
       bar.onclick = () => go("terminal", ci); el.appendChild(bar);
       const li = S.last !== undefined && TD.STAGES[S.last] && !STAGE_META[S.last].supply ? S.last : ci, ls = TD.STAGES[li];
-      const last = h("div", "btn oh-last2", `<div class="hd">지난 작전 바로가기</div><div class="bd"><span class="pl">메인</span><div class="cd"><b class="en">${ls.code}</b><small>${esc(ls.name)}</small></div></div>`);
+      const last = h("div", "btn oh-last2", `<div class="hd">지난 작전 바로가기</div><div class="bd"><span class="pl">${(() => { const m = STAGE_META[li]; return m.story ? "스토리" : m.inv ? "조사" : m.branch === undefined ? "메인" : m.side ? "사이드" : "학습"; })()}</span><div class="cd"><b class="en">${ls.code}</b><small>${esc(ls.name)}</small></div></div>`);
       last.onclick = () => go("terminal", li); el.appendChild(last);
       opsNav(el, "ops");
     },
@@ -30311,7 +30311,8 @@ window.BSL_DEV = true;
         const need = expTo(o, to), pl = recPlan(need), cost = coinFor(need);
         if (!pl) return toast("작전기록이 부족합니다"); if (cost > S.res.coin) return toast("주화가 부족합니다");
         takeItems(Object.entries(pl.use)); S.res.coin -= cost;
-        o.xp = to >= mL ? 0 : pl.exp - need; o.lvl = to;   // what the last record ran over carries into the next level bump("lvup");
+        o.xp = to >= mL ? 0 : pl.exp - need; o.lvl = to;   // what the last record ran over carries into the next level
+        bump("lvup");   // (12/7) it sat inside the comment above, so the daily 가사인격 육성 mission never counted (both newcomer testers saw it stay 0/1)
         save(); toast(`LV ${to} 달성`); go("opdetail", id);
       };
       draw();
