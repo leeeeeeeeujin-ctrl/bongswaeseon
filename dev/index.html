@@ -6977,6 +6977,8 @@ window.BGM = (() => {
     // courtroom door at the top (6,0); gates W (0,3), E (12,3), and the front gate (6,6). The arcade pillars (3,2) (9,2) (3,4) (9,4) and the statue (6,3) cut sight.
     // New: the Guard's sergeant (sergent), alone at 46 s from the front gate: he points out whoever has hurt him most (no sight needed), so the one doing the work becomes the mark.
     // The informer is posted in the east arcade (10,2) from 28 s. Gates after setMap: 0 (0,3), 1 (12,3), 2 (6,6). Pieces 7, two 15 s gaps (52-67, 96-111), types 6.
+    { code: "C3-ST1", name: "약식 재판", ep: 3, map: ["#######", "#.....#", "B.....S", "#.....#", "#######"], bg: null, scene: { paint: "mb_c302_v1" }, hz: 0.5, story: true, startCost: 10, mul: { hp: 1, atk: 1, def: 1 }, waves: [], boss: ["", ""], desc: "", lose: "" },   // (12/6) a trial, story-only (stories_c3.js)
+    { code: "C3-ST2", name: "살인 재판", ep: 3, map: ["#######", "#.....#", "B.....S", "#.....#", "#######"], bg: null, scene: { paint: "mb_c302_v1" }, hz: 0.5, story: true, startCost: 10, mul: { hp: 1, atk: 1, def: 1 }, waves: [], boss: ["", ""], desc: "", lose: "" },   // (12/6) a trial, story-only (stories_c3.js)
     { code: "C3-03", name: "재판정 소동", ep: 3, bg: null, scene: { paint: "mb_c303_v1" }, hz: 0.5, startCost: 16, mul: { hp: 0.675, atk: 0.66, def: 0.85 }, rmul: { hp: 0.75, atk: 0.675 },
       map: ["###hh#B#hh###",
             "#h,,..,..,,h#",
@@ -7033,6 +7035,7 @@ window.BGM = (() => {
     // furniture, fires. The point is the barricade gap at the left (0,3) they are holding for the rebels; the Guard comes from the palace side (right) in red. New: the red guard
     // (garderouge): while anyone of ours is pointed out he strikes half again as hard; so every informer on the board raises the whole line. Two informers, one each side.
     // Gates after setMap: 0 (12,1), 1 (12,3), 2 (12,5). Pieces 8, gaps 62-77, 112-127, types 6.
+    { code: "C3-ST3", name: "본재판", ep: 3, map: ["#######", "#.....#", "B.....S", "#.....#", "#######"], bg: null, scene: { paint: "mb_c305_v2" }, hz: 0.5, story: true, startCost: 10, mul: { hp: 1, atk: 1, def: 1 }, waves: [], boss: ["", ""], desc: "", lose: "" },   // (12/6) a trial, story-only (stories_c3.js)
     { code: "C3-06", name: "거리 반란", ep: 3, bg: null, scene: { paint: "mb_c306_v1" }, hz: 0.5, startCost: 22, mul: { hp: 0.588, atk: 0.653, def: 0.85 }, rmul: { hp: 0.816, atk: 0.775 },
       map: ["#hh#hhh#hh###",
             "#,,.,,.,,,,,S",
@@ -7414,6 +7417,13 @@ window.BGM = (() => {
     ...FARM_STAGES,
     ...LAB_STAGES,   // the lab: always last, so no stage before it moves
   ];
+  // (12/6) the palace trial's three battles (C3-ST3): "the memory as he tells it", played from inside the story (simulate). Cloned from the chapter's boards, drawn grey,
+  // a little harder; R3 adds the emperor himself at the end. lab + sim keeps them off the chapter map and out of the lab list.
+  for (const [nu, from, name, k, extra] of [["SIM-R1", "C3-04", "기억 속의 아크레", 1.1, null], ["SIM-R2", "C3-05", "기억 속의 광장", 1.12, null], ["SIM-R3", "C3-06", "이긴 기억, 진 기억", 1.15, [[150, "emperor", 0, 1]]]]) {
+    const o = STAGES.find((q) => q.code === from); if (!o) continue;
+    const mul = Object.assign({}, o.mul, { hp: (o.mul.hp || 1) * k, atk: (o.mul.atk || 1) * k }), waves = extra ? [...o.waves, ...W1(extra)] : o.waves;
+    STAGES.push(Object.assign({}, o, { code: nu, name, ep: 3, lab: true, sim: true, recall: true, mul, waves, boss: o.boss, desc: "재판 중의 회상 판입니다." }));
+  }
   // level-0 training: no timed waves (the tutorial script spawns and paces everything), no passive cost
   const TUTORIAL = { code: "TR-00", name: "링크 학습", map: MAP_TUT, waves: [], holo: true, tutorial: true, costRate: 0, mul: { hp: 0.45, atk: 0.8, def: 0.3 },
     boss: ["", ""], desc: "", lose: "" };
@@ -21435,8 +21445,9 @@ window.BGM = (() => {
     if (BOSSON()) bossTick();   /* 2-10's staging: phase changes, the reveal, the cutscene's start */
     if (game && (game.boardVer || 0) !== terrainVer && canvas.width && !(BOSSON() && game.t - BOSS.phT < BOSS_HOLD)) { terrainVer = game.boardVer || 0; terrain = drawTerrain(); }   /* lab: a square changed (a bridge went or came back); a gate gave way since the board was last drawn. 2-10: held until the surge covers it */
     if (MP_WAIT && game && game.march && canvas.width && ready(IMG[MP_WAIT])) { MP_WAIT = null; terrain = drawTerrain(); }   /* the march painting has come in: show it */
-    ctx.drawImage(terrain, 0, 0, VW, VH);
-    if (window.MBLIVE && game && MBLIVE.has(game.stage.code)) MBLIVE.draw(ctx, clock, P, game.stage.code, VW, VH);
+    if (game && game.stage.recall) { ctx.filter = "grayscale(1) contrast(1.12) brightness(0.92) sepia(0.12)"; ctx.drawImage(terrain, 0, 0, VW, VH); ctx.filter = "none"; }   /* (12/6) a trial's recall battle: the place as remembered, the colour gone */
+    else ctx.drawImage(terrain, 0, 0, VW, VH);
+    if (window.MBLIVE && game && MBLIVE.has(game.stage.code) && !game.stage.recall) MBLIVE.draw(ctx, clock, P, game.stage.code, VW, VH);
     if (window.MBLIVE && game && game.march && MP && MP.g === game && !(pan && pan.t < 1)) { const lk = "BL-07@" + game.march.id + (pan && pan.wide ? "w" : ""); if (MP.k === marchKey() && MBLIVE.has(lk)) MBLIVE.draw(ctx, clock, P, lk, VW, VH); }   /* the march: the live layer of the part's painting, at rest   /* a baked board (mblive.js): smoke, glows and the screen weather over the still picture */
     if (BOSSON()) bossVeil();
 
@@ -25586,6 +25597,860 @@ window.BSL_STORIES = {
   ],
 };
 
+// Chapter 3 scripts (12/6, Claude — 사용자 08:28 "3장 스크립트는 내 문체 카피해서 해봐"; 교정 전 초안이 dev 에 그대로 들어간다).
+// Every line in this file is Claude's (QUALITY_BAR.md 1·2절로 점검). The structure is STORY_MAP_C3.md, fixed in NIGHT_1206.md.
+// Subterra lost her voice in the alley (C3-02:before): from there on her box opens with "……" only, and what she means goes into the narration.
+// Speakers without a sprite (판사, 루셀, 바랭, 마르트, 신부, 노인, 황제 …) show only their name.
+Object.assign(window.BSL_STORIES, {
+
+  // ---------------- C3-01 「굶주린 수도」: the market street inside the gate, the morning after they got in ----------------
+  "C3-01:before": [
+    { bg: "st2_inside" },
+    { nar: "아침이 됐는데도 성문 안쪽 시장 거리에는 문을 연 가게가 하나도 없었다." },
+    { nar: "노점은 반쯤 엎어져 있었고, 길바닥엔 빵 부스러기 대신 종이가 깔려 있었다. 전부 같은 글씨였다." },
+    { doc: { kind: "note", title: "포고", lines: ["어젯밤의 소요는 진압되었다.", "황제 폐하께서는 무사하시다.", "거짓 소식을 퍼뜨리는 자를 아는 시민은 가까운 초소에 알릴 것."] } },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "무사하시다는 말을 이만한 글씨로 붙여 놓는 동네치고 무사한 데를 못 봤어." },
+    { me: "그건 됐고, 빵집은? 어젯밤에 분명 냄새 났잖아." },
+    { show: "yui", at: "l" },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "냄새의 출처, 동쪽 골목으로 추정. 경로상에 인원 하나." },
+    { nar: "포고문 벽 앞에 회색 모자를 눌러쓴 남자가 서 있었다." },
+    { nar: "남자는 우리를 보더니, 손가락을 하나씩 접었다." },
+    { mono: "……세는 건가? 우리를?" },
+    { me: "저기요, 혹시 이 근처에 빵집——" , cutoff: true },
+    { nar: "남자는 대답 대신 호루라기를 물었다." },
+    { mono: "아. 이건 길을 물어볼 분위기가 아니구나." },
+  ],
+  "C3-01:after": [
+    { bg: "st2_inside" },
+    { nar: "회색 모자는 사라지고 없었다. 그 자리에 포고문이 한 장 새로 붙어 있었다. 풀이 아직 덜 말라 있었다." },
+    { doc: { kind: "note", title: "수배", lines: ["외지인 넷과 짐승 하나.", "보는 대로 알릴 것."] } },
+    { me: "……넷?" },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "우리 말고 누가 더 있나 보지. 아니면 셈을 못 하든가." },
+    { me: "으응, 셈은 잘하는 것 같던데. 손가락까지 접어 가면서." },
+    { me: "아, 그보다 시트러스는? 아까까지 여기 있었는데." },
+    { show: "yui", at: "l" },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "위치 불명. 마지막 관측 지점, 동쪽 골목 입구." },
+    { mono: "동쪽 골목. 빵 냄새가 나던 쪽이다." },
+    { mono: "……설마." },
+  ],
+
+  // ---------------- C3-02 「빵집 골목」: the bakery by the frozen fountain; Subterra's last words ----------------
+  "C3-02:before": [
+    { bg: "st2_inside" },
+    { nar: "동쪽 골목 끝에 빵집이 있었다. 앞의 분수는 꽁꽁 얼어 있었고, 빵집 문은 반쯤 열려 있었다." },
+    { nar: "그 문 앞에, 시트러스가 앉아 있었다. 입에 빵을 문 채로." },
+    { me: "시트러스! 너 그거 어디서——", cutoff: true },
+    { nar: "빵은 겉이 새카맣게 타 있었다. 한쪽에 붉은 게 묻어 있었다." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "……야. 그거 내려놔. 천천히." },
+    { nar: "골목 양쪽에서 호루라기가 울렸다." },
+    { nar: "고개를 들자 맞은편 발코니 위에 아침의 그 회색 모자가 서 있었다." },
+    { say: "회색 모자", text: "저기요! 저 짐승이오! 앙투안이 안에 쓰러져 있소!" },
+    { me: "아니, 잠깐만, 우린 지금 막——" },
+    { show: "yui", at: "l" },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "수신자. 지금 즉시 이 자리에서 이탈을——", cutoff: true },
+    { nar: "서브테러가 말을 멈췄다." },
+    { nar: "입은 열려 있는데, 소리가 나오지 않았다." },
+    { me: "……서브테러?" },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+    { mono: "뭐지. 일부러 그러는 얼굴은 아닌데." },
+    { say: "alpha", text: "멍하니 있지 마. 온다!" },
+  ],
+  "C3-02:after": [
+    { bg: "st2_inside" },
+    { nar: "다섯 번째 골목에서 길이 막혔다. 앞을 막은 총검을 세다가, 넷에서 그만뒀다." },
+    { say: "경찰", text: "빵집 살인 용의자. 외지인 넷과 짐승 하나. 같이 가 주셔야겠소." },
+    { me: "넷이 아니라…… 아니, 지금 그게 중요한 게 아니고. 우린 안 죽였어요!" },
+    { say: "경찰", text: "그건 판사님이 정하오." },
+    { nar: "끌려가는 내내 서브테러는 아무 말도 하지 않았다." },
+    { nar: "이름을 부를 때마다 고개를 돌렸다가, 입술만 달싹이고 말았다." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "(작게) 저거, 일부러 저러는 거 아니다." },
+    { me: "알아." },
+    { mono: "알긴 뭘 알아. 아무것도 모르면서." },
+  ],
+
+  // ---------------- C3-ST1 「약식 재판」: the district court; the illegal entry, one contradiction, and a bluff ----------------
+  "C3-ST1:story": [
+    { ver: "1206" }, { fresh: true },
+    { black: true },
+    { bg: "st2_inside", cut: true },
+    { place: "구청 즉결 법정 · 오전 열 시" },
+    { black: false, slow: 1.2 },
+    { nar: "구청 법정은 생각보다 좁았다. 피고석이라고 해 봐야, 난간이 달린 긴 의자 하나였다." },
+    { nar: "판사는 서류 더미 너머에서 하품을 했다. 오늘 사건이 열한 건이라고, 끌려 들어오는 길에 누가 투덜거렸다." },
+    { say: "판사", text: "다음. ……외지인이라. 밀입국인가?" },
+    { say: "루셀", text: "예. 경찰청 서기 루셀입니다. 서류를 읽겠습니다." },
+    { mono: "서류를 읽는 사람. 자기 말은 한 마디도 안 보탤 것 같은 얼굴이다." },
+    { me: "저기, 저희는 그러니까, 빵을——", cutoff: true },
+    { say: "판사", text: "피고는 묻는 말에만 대답하게." },
+    { me: "……네." },
+    { show: "yui", at: "l" },
+    { nar: "옆자리의 서브테러를 봤다. 정면만 보고 있었다." },
+    { nar: "골목에서 말이 끊긴 뒤로, 아직 한 마디도 하지 않았다." },
+    { mono: "괜찮냐고 물어봐야 대답은 안 하겠지. 못 하는 건지, 안 하는 건지도 모르겠고." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "건질 게 있으면 지금 건져. 저 판사, 점심 먹으러 가고 싶은 얼굴이야." },
+    { evidence: { id: "C1", name: "피 묻은 빵", text: "시트러스가 빵집 문 앞에서 물고 있던 빵. 겉이 새카맣게 탔고, 밑바닥엔 재가 붙었다. 한쪽에 피가 묻어 있다." }, line: "증거물 탁자 위의 빵이 수첩에 기록되었다." },
+    { evidence: { id: "K2", name: "성심 봉기군 격문", text: "「황제는 러시아의 눈 속에서 죽었다. 튈르리에 앉아 있는 것은 황제가 아니다.」 성 밖 반란군 진지에서 본 종이." } },
+    { evidence: { id: "K4", name: "회색 외투 노인의 말", text: "「저 황제는 내가 아니다. 내 이름을 쓰는 저것은, 내가 아니야.」 성 밖 진지의 모닥불 옆, 격문을 깔고 앉아 손가락을 접던 노인." } },
+    { checkpoint: "t1" },
+    { sys: "걸리는 말은 추궁해서 더 들을 수 있습니다. 모순이 보이면 수첩에서 증거를 골라 제시합니다." },
+    { testimony: { id: "T1", title: "입성 기록", by: "루셀", hp: 5, cost: 1,
+      wrong: [{ say: "판사", text: "그래서?" }],
+      wrongBy: {
+        4: [{ say: "판사", text: "그래서?" }, { mono: "……그냥 넘어가 주지는 않는구나." }],
+        2: [{ say: "루셀", text: "그 증거물은 이 증언과 관계가 없습니다." }, { say: "판사", text: "서기 말이 맞네." }, { mono: "윽, 맞는 말이라 더 억울하다." }],
+        1: [{ say: "판사", text: "한 번만 더 엉뚱한 걸 내밀면 바로 판결하겠네." }, { mono: "진짜다. 망치가 반쯤 올라가 있어." }],
+      },
+      fail: [
+        { say: "판사", text: "됐네. 밀입국, 사형. 다음." },
+        { grey: true },
+        { nar: "망치 소리는 생각보다 가벼웠다." },
+        { mono: "……이렇게 끝인가." },
+        { wait: 0.5 },
+        { rewind: "t1", from: "t1", label: "증언 처음으로" },
+      ],
+      lines: [
+        { t: "피고 일행은 어젯밤, 눈폭풍 속에서 성문을 넘었습니다.", press: [
+          { me: "넘었다고 하기엔, 문은 이미 부서져 있었는데요." },
+          { say: "루셀", text: "부서진 문으로 들어와도, 들어온 것입니다." },
+          { mono: "……맞는 말이라서 할 말이 없다." },
+        ] },
+        { t: "통행 기록에 이름이 없습니다. 통행세도 내지 않았습니다.", press: [
+          { me: "문지기도 없었잖아요. 세금을 누구한테 내요?" },
+          { say: "루셀", text: "기록에 없는 것은, 기록에 없는 것입니다." },
+          { say: "판사", text: "맞는 말이군." },
+          { mono: "저 사람한테 말로 이기는 건 무리다. 서류 쪽을 찔러야 해." },
+        ] },
+        { t: "그 밤 성문을 넘은 자는 열둘. 반란군 일곱, 피고 일행 넷, 그리고 노인 하나가 따로입니다.", press: [
+          { me: "노인이요?" },
+          { say: "루셀", text: "회색 외투를 입은 노인입니다. 따로 붙잡혔다가, 오늘 새벽 초소에서 놓쳤습니다." },
+          { say: "루셀", text: "기록에는 '미친 늙은이'라고만 되어 있습니다." },
+          { mono: "회색 외투. 성 밖 진지에서, 격문을 깔고 앉아 있던……" },
+          { mono: "그 할아버지도 들어왔구나." },
+          { flag: "old" },
+        ], hits: [{ ev: "K4", main: true, ok: [
+          { callout: "잠깐만요" },
+          { me: "그 노인이요. 누군지는 아세요?" },
+          { say: "판사", text: "미친 늙은이라고 적혀 있다지 않나." },
+          { card: "K4" },
+          { me: "그 사람이 그랬거든요. 「저 황제는 내가 아니다. 내 이름을 쓰는 저것은, 내가 아니다」." },
+          { card: null },
+          { say: "판사", text: "그러니까 미친 거지." },
+          { mono: "여기서 물러나면 끝이다. 망치가 아직 공중에 있어." },
+          { me: "아니요. 그분이 황제예요." },
+          { nar: "법정이 한 박자 조용해졌다." },
+          { nar: "그리고 방청석 맨 뒤에서부터 웃음이 터졌다." },
+          { say: "판사", text: "폐하께서는 지금 튈르리에 계시네." },
+          { me: "그러니까요. 저희는 그분 호위고요." },
+          { me: "황제를 사칭하는 사람을 지키던 중이었으면, 밀입국보다 그게 먼저 아닌가요?" },
+          { say: "alpha", text: "(작게) ……너 지금 뭐라고 했는지는 알지?" },
+          { me: "(작게) 몰라. 일단 살고 보자고." },
+          { say: "루셀", text: "……사칭 황제의 호위는 반역입니다. 반역은 군사 법정의 일입니다." },
+          { say: "루셀", text: "이 법정에서는 판결할 수 없습니다." },
+          { nar: "판사가 망치를 내려놓았다. 진심으로 아쉬운 얼굴이었다." },
+        ] }] },
+        { t: "전시 법령에 따라, 밀입국은 사형입니다.", press: [
+          { me: "사, 사형이요? 빵 하나 먹으러 온 건데?" },
+          { say: "판사", text: "빵은 성 안에도 모자라네." },
+          { mono: "농담이 아니다. 농담을 할 줄 모르는 얼굴이다." },
+        ], wrong: [
+          { say: "판사", text: "법령을 증거물로 반박하겠다는 건가? 재밌군. 다음." },
+          { mono: "……이 줄은 아니다. 법은 법이고, 찔러야 할 건 따로 있어." },
+        ] },
+      ],
+      done: [
+        { say: "판사", text: "그 늙은이를 데려와. 데려올 때까지 이 건은 미루지." },
+        { say: "루셀", text: "다음 사건은 빵집 살인입니다. 피고는…… 같은 사람들입니다." },
+        { say: "판사", text: "같은 사람들?" },
+        { nar: "판사가 서류를 넘겼다. 넘기다가 멈췄다. 한 장짜리였다." },
+        { say: "판사", text: "신고 한 장에 빵 한 덩이. 조사는?" },
+        { say: "루셀", text: "아직입니다." },
+        { say: "판사", text: "내일 아침에 하지. 그때까지 서기가 피고들을 데리고 다니면서 확인하게. 사슬은 채우고." },
+        { say: "판사", text: "늙은이도 그때까지 찾아오고. 다음." },
+        { nar: "서브테러가 내 소매를 한 번 잡아당겼다." },
+        { nar: "고개를 돌렸을 때는 이미 손을 놓고 있었다." },
+        { mono: "……방금 뭘 말하고 싶었던 걸까." },
+        { say: "루셀", text: "가시지요. 빵집부터입니까, 분수부터입니까." },
+        { me: "고를 수 있는 거예요?" },
+        { say: "루셀", text: "어디부터든 서류는 똑같이 씁니다." },
+      ] } },
+  ],
+
+  // ---------------- the investigations' one-liners (C3-ST1 opens A~D; C3-04 opens E·F) ----------------
+  "IV-A:before": [{ bg: "st2_inside" }, { mono: "빵집부터. 그 빵이 어디서 나왔는지 알아야 해." }, { say: "루셀", text: "만지지는 마십시오. 보는 것까지는 적어 드리겠습니다." }],
+  "IV-B:before": [{ bg: "st2_inside" }, { mono: "그 사람은 분수에서 봤다고 했지. 분수에 서면 뭐가 보이는지부터." }],
+  "IV-C:before": [{ bg: "st2_inside" }, { show: "alpha", at: "r" }, { say: "alpha", text: "신고 기록이라는 건 원래 신고한 놈 말만 적혀 있어. 그래도 보긴 봐야지." }],
+  "IV-D:before": [{ bg: "st2_inside" }, { mono: "같이 성문을 넘은 할아버지. 이름도 모른다. 손가락을 접으며 뭔가 세던 것만 기억난다." }, { say: "루셀", text: "새벽에 놓친 건 경찰입니다. 찾으시면 적어 두지요." }],
+  "IV-E:before": [{ bg: "st2_inside" }, { mono: "황제가 진 싸움. 이긴 것만 기억하는 사람한테, 진 걸 들이밀면……" }],
+  "IV-F:before": [{ bg: "st2_inside" }, { say: "노인", text: "짐의 지도를 가져오너라. 별이 그려진 것." }, { me: "할아버지, 저희 지금 사슬 차고 있거든요……" }],
+
+  // ---------------- C3-ST2 「살인 재판」: the next morning, the same court. Three testimonies by the informer 바랭, the fountain replayed, and a recess when the footprints are missing ----------------
+  // Evidence filed by the investigations sits in S.trial["C3-ST2"] (IV-A C2 C3 C4 · IV-B C5 C8 · IV-C C6 C7 · IV-D C9); C5 can also be won here by replaying the fountain (IV-B).
+  // Without C2 the first point is weak (durability −1, he slips away); without C4 the last point cannot be made: the bench adjourns, the player goes back to investigate and comes in again at m3.
+  "C3-ST2:story": [
+    { ver: "1206" }, { fresh: true },
+    { black: true },
+    { bg: "st2_inside", cut: true },
+    { place: "구청 즉결 법정 · 이튿날 아침 여덟 시" },
+    { black: false, slow: 1.2 },
+    { nar: "이튿날 아침, 같은 법정. 방청석이 어제보다 꽉 찼다." },
+    { nar: "살인 사건은 즉결 법정에서도 구경거리인 모양이었다." },
+    { show: "yui", at: "l" }, { show: "alpha", at: "r" },
+    { say: "alpha", text: "사슬 차고 하루 종일 끌려다닌 보람이 있어야 할 텐데." },
+    { mono: "수첩을 펼쳤다. 어제 루셀이 적어 준 것들이 들어 있다. 빠진 게 없는지는…… 솔직히 모르겠다." },
+    { evidence: { id: "C1", name: "피 묻은 빵", text: "시트러스가 빵집 문 앞에서 물고 있던 빵. 겉이 새카맣게 탔고, 밑바닥엔 재가 붙었다. 한쪽에 피가 묻어 있다." } },
+    { evidence: { id: "C0", name: "앙투안의 검안서", text: "빵집 주인 앙투안. 뒤통수를 둔기에 맞았다. 앞치마 끈이 끊겨 있었다. 발견은 아침 여섯 시 반쯤, 뒷방." } },
+    { say: "판사", text: "빵집 살인. 피고는 외지인 일행. 신고자를 부르지." },
+    { nar: "증인석에 올라온 건 회색 모자였다." },
+    { say: "바랭", text: "피에르 바랭이오. 물장수요." },
+    { mono: "포고문 벽 앞에서 손가락을 접던 사람. 발코니에서 소리 지르던 것도 이 사람이다." },
+    { say: "바랭", text: "본 대로만 말하겠소. 시간도 정확히." },
+    { checkpoint: "m1" },
+    { testimony: { id: "T1", title: "내가 본 것", by: "바랭", hp: 5, cost: 1,
+      wrong: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }],
+      wrongBy: {
+        4: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }, { say: "판사", text: "피고, 그건 지금 증언이랑 상관이 없네." }],
+        2: [{ say: "바랭", text: "외지인은 셈을 못 하나 보군." }, { mono: "윽. 저 사람한테 셈 얘기를 듣고 싶지는 않았는데." }],
+        1: [{ say: "판사", text: "피고. 한 번만 더 헛짚으면 증언은 그대로 믿겠네." }, { mono: "……진짜로 끝이다. 다음은 없어." }],
+      },
+      fail: [
+        { say: "판사", text: "됐네. 증언에 흠이 없군." },
+        { say: "판사", text: "짐승은 목매달고, 주인인 피고 일행은 공범으로——" , cutoff: true },
+        { grey: true },
+        { mono: "시트러스가 어디 있는지 모르겠다. 아까부터 안 보여." },
+        { mono: "……이렇게 끝인가." },
+        { wait: 0.5 },
+        { rewind: "m1", from: "m1", label: "증언 처음으로" },
+      ],
+      lines: [
+        { t: "여섯 시 십 분이었소. 나는 맞은편 분수에서 물을 긷고 있었지.", press: [
+          { me: "그렇게 이른 시간에요?" },
+          { say: "바랭", text: "물장수는 해 뜨기 전에 일하오. 그게 장사요." },
+          { say: "바랭", text: "성당 종이 여섯 번 치고 한참 뒤였소. 여섯 시 십 분." },
+          { mono: "시간을 분 단위로 말하는 사람이다. 셈이 빠르다." },
+        ], hits: [{ ev: "C8", flag: "ice", ok: [
+          { me: "분수는 밤새 얼어 있었어요. 아침 일곱 시에 세탁부들이 깨기 전까지는 아무도 물을 못 길었다던데요." },
+          { say: "바랭", text: "얼음을 깼소. 물장수는 다 그렇게 하오." },
+          { say: "판사", text: "얼음을, 깼다. 흠." },
+          { nar: "판사가 펜을 들어 뭔가 적었다." },
+          { mono: "넘어가는구나. 그래도 적긴 적었다." },
+        ] }] },
+        { t: "창 너머로, 털북숭이 짐승이 진열대에서 빵을 하나 물고 나가는 걸 봤소.", hint: "hint:B", press: [
+          { me: "창이요? 분수에서 진열대가 보여요?" },
+          { say: "바랭", text: "창은 작아도 진열대가 창 바로 뒤에 붙어 있소. 분수에서 훤히 보이지." },
+          { mono: "분수에서 훤히, 라. 직접 서 보면 알 텐데." },
+        ], sim: { label: "이 말대로라면?", if: "!C5", steps: [
+          { mono: "분수에 서면 뭐가 보이는지. 그날 아침을 그대로 다시 세워 보자." },
+          { simulate: "SIM-1", stage: "IV-B", squad: [["tao", 1, 33], ["yui", 1, 33], ["hiro", 1, 33], ["lilith", 1, 33], ["alpha", 1, 33], ["ayaki", 1, 33]],
+            give: { id: "C5", name: "분수에서 보이는 것", text: "분수 자리에서는 창 너머 진열대까지 보인다. 뒷방은 벽에 가려 안 보인다." },
+            win: [{ mono: "진열대까지는 보인다. 그 안쪽, 뒷방은…… 끝까지 안 보였다." }],
+            lose: [{ mono: "……다시. 이번엔 끝까지 봐야 해." }] },
+        ] }, hits: [
+          { ev: "C1", main: true, ok: [
+            { if: "C2", then: [
+              { callout: "그건 이상해요" },
+              { me: "이 빵 좀 보세요. 겉이 다 탔어요. 밑바닥엔 재가 붙었고요." },
+              { card: "C2" },
+              { me: "진열대에 남은 빵은 전부 노릇했어요. 어제 루셀 씨랑 같이 봤어요." },
+              { card: null },
+              { say: "루셀", text: "봤습니다. 적었습니다." },
+              { me: "그러니까 이건 진열대 빵이 아니에요. 화덕 바닥에 너무 오래 있던 빵이에요." },
+              { say: "바랭", text: "……내가 빵 굽는 사람이오? 탔는지 안 탔는지를 분수에서 어떻게 아오." },
+              { say: "판사", text: "그럼 짐승이 화덕에서 꺼냈다는 건가?" },
+              { say: "alpha", text: "짐승이 화덕까지 들어갔으면, 들어가는 길은 누가 열어 놨을까." },
+              { say: "바랭", text: "……" },
+              { mono: "처음으로 대답이 늦었다." },
+            ], else: [
+              { me: "이 빵 좀 보세요. 겉이 다 탔어요. 밑바닥엔 재도 붙었고요." },
+              { say: "바랭", text: "그래서? 진열대 빵도 탔겠지. 앙투안은 솜씨가 별로였소." },
+              { say: "판사", text: "진열대 빵은 확인했나?" },
+              { say: "루셀", text: "……확인하지 않았습니다." },
+              { mono: "윽. 빵집 진열대를 제대로 봐 뒀어야 했는데." },
+              { hurt: 1 },
+              { say: "판사", text: "탄 빵이라는 것만 받아 두지. 짐승이 화덕까지 갔을지도 모른다, 정도로." },
+              { flag: "weak1" },
+              { mono: "반만 들어갔다. 반은 빠져나갔고." },
+            ] },
+          ] },
+          { ev: "C7", ok: [
+            { card: "C7" },
+            { me: "시트러스 앞발이요. 털이 그을렸고 재가 묻어 있었어요." },
+            { say: "바랭", text: "짐승 발에 재가 묻는 게 뭐 대수요. 이 도시는 반이 탔소." },
+            { mono: "……틀린 말은 아니다. 발보다는, 물고 있던 쪽을 보여 주는 게 낫겠어." },
+            { card: null },
+          ] },
+        ] },
+        { t: "저 외지인들이 끌고 다니는 그 짐승이오. 이 동네에 그런 건 없소.", press: [
+          { me: "시트러스는 그냥 배가 고팠던 것뿐이에요." },
+          { say: "alpha", text: "그거, 변호가 아니라 자백 같은데." },
+          { me: "……그런가." },
+        ] },
+        { t: "진열대에 빵 한 자리가 비어 있었소. 가 보면 아직도 비어 있을 거요.", press: [
+          { say: "루셀", text: "확인했습니다. 진열대 한 칸이 비어 있습니다." },
+          { mono: "비어 있는 건 맞구나. 그럼 그 자리의 빵은 어디로 갔지?" },
+        ] },
+        { t: "이상해서 들어가 봤더니, 앙투안이 뒷방에 쓰러져 있었소.", press: [
+          { me: "이상해서요? 짐승이 빵 하나 물고 간 게 그렇게 이상했어요?" },
+          { say: "바랭", text: "앙투안은 문을 열어 두는 사람이 아니오. 그래서 이상했지." },
+          { mono: "문을 열어 두는 사람이 아니다. ……기억해 두자." },
+          { flag: "door" },
+        ] },
+      ],
+      done: [
+        { say: "판사", text: "증인. 다시 말해 보게." },
+        { say: "바랭", text: "……좋소. 내가 잘못 봤나 보오." },
+      ] } },
+    { checkpoint: "m2" },
+    { testimony: { id: "T2", title: "다시 생각해 보니", by: "바랭", hp: 5, cost: 1,
+      wrong: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }],
+      wrongBy: {
+        4: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }],
+        2: [{ say: "판사", text: "피고, 아까는 잘하더니 왜 그러나." }, { mono: "그러게. 왜 그러지." }],
+        1: [{ say: "판사", text: "한 번만 더 헛짚으면 여기서 끝내겠네." }, { mono: "숨을 고르자. 저 사람이 정말로 볼 수 있었던 게 뭐였는지." }],
+      },
+      fail: [
+        { say: "판사", text: "피고 측 반박은 여기까지인 걸로 하지." },
+        { grey: true },
+        { say: "바랭", text: "셈은 끝났소." },
+        { mono: "……이렇게 끝인가." },
+        { wait: 0.5 },
+        { rewind: "m2", from: "m2", label: "두 번째 증언 처음으로" },
+      ],
+      lines: [
+        { t: "짐승은 가게 안쪽에서 튀어나왔소. 창이 작아서 처음엔 잘못 봤지.", hint: "hint:C", press: [
+          { me: "아까는 분수에서 훤히 보인다면서요." },
+          { say: "바랭", text: "훤히 보이는 데도 있고, 안 보이는 데도 있는 법이오." },
+          { mono: "……말 바꾸는 속도가 시간 말하는 속도랑 똑같네." },
+        ], hits: [{ ev: "C6", flag: "report", ok: [
+          { card: "C6" },
+          { me: "그런데 신고 기록엔 이렇게 적혀 있어요. \"외지인 짐승이 진열대 빵을 물고 나가는 것을 봄.\"" },
+          { card: null },
+          { say: "판사", text: "증인, 신고랑 말이 다르군." },
+          { say: "바랭", text: "경황이 없어서 그렇게 말했나 보오." },
+          { say: "판사", text: "경황이 없는 사람치고 시간은 잘도 기억하는군." },
+          { mono: "판사가 처음으로 이쪽 말을 들어 줬다. ……아마도." },
+        ] }] },
+        { t: "문이 열려 있었소. 앙투안은 새벽에 문을 열어 두고 반죽을 하니까.", press: [
+          { if: "door", then: [{ me: "잠깐만요. 아까는 앙투안 씨가 문을 열어 두는 사람이 아니라면서요." }], else: [{ me: "열어 두고요? 겨울 새벽에요?" }] },
+          { if: "!face", then: [
+            { say: "마르트", text: "저기요! 그 집 문은 닫혀 있었어요!" },
+            { say: "판사", text: "방청석은 조용히. ……누군가?" },
+            { say: "마르트", text: "옆집 세탁부 마르트예요. 다섯 시 반부터 빨래를 널었는데요, 그 집 문은 그때까지 닫혀 있었어요." },
+            { say: "바랭", text: "그럼 짐승이 열었겠지." },
+            { say: "alpha", text: "문고리 돌리는 짐승이면 서커스에 팔아. 빵값보다 훨씬 남을걸." },
+            { say: "판사", text: "세탁부, 할 말이 더 있나?" },
+            { say: "마르트", text: "……있어요. 하나 더." },
+            { say: "마르트", text: "다섯 시쯤이었어요. 빵집 뒷문에서 누가 나왔어요." },
+            { say: "마르트", text: "얼굴을 봤어요. 저기, 피고석 가운데 앉은 젊은 사람이요." },
+            { shake: 1 },
+            { me: "……네? 저요?" },
+            { say: "마르트", text: "똑같았어요. 근데 걸음걸이가 달랐어요. 늙은 사람처럼 걸었어요." },
+            { mono: "다섯 시면 우린 아직 성문 밖 눈 속에 있었다. 그걸 말하면…… 밀입국을 자백하는 거고." },
+            { mono: "반박할 수가 없다." },
+            { nar: "그때 서브테러가 피고석에서 일어났다." },
+            { nar: "입을 열었다. 소리는 나오지 않았다." },
+            { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+            { me: "서브테러?" },
+            { nar: "그녀는 다시 앉아 무릎 위에 손을 얹었다. 재판이 끝날 때까지 그 손은 움직이지 않았다." },
+            { say: "판사", text: "증언은 적어 두지. 사람 얼굴이야 닮을 수도 있는 거고." },
+            { flag: "face" },
+          ], else: [
+            { say: "마르트", text: "닫혀 있었다니까요……" },
+            { mono: "다섯 시 반까지 닫혀 있던 문이, 여섯 시 십 분엔 열려 있었다. 누가 열었을까." },
+          ] },
+        ] },
+        { t: "짐승이 화덕에서 빵을 꺼내 물고 문으로 뛰어나가는 걸, 분명히 봤소.", press: [
+          { me: "분명히요?" },
+          { say: "바랭", text: "분명히. 여섯 시 십 분." },
+          { mono: "분수에서 화덕이 보이나? 화덕은 뒷방에 있다고 했는데." },
+        ], sim: { label: "이 말대로라면?", if: "!C5", steps: [
+          { mono: "분수에 서면 정말 화덕까지 보이는지. 다시 세워 보자." },
+          { simulate: "SIM-1", stage: "IV-B", squad: [["tao", 1, 33], ["yui", 1, 33], ["hiro", 1, 33], ["lilith", 1, 33], ["alpha", 1, 33], ["ayaki", 1, 33]],
+            give: { id: "C5", name: "분수에서 보이는 것", text: "분수 자리에서는 창 너머 진열대까지 보인다. 뒷방은 벽에 가려 안 보인다." },
+            win: [{ mono: "진열대까지는 보인다. 뒷방은 끝까지 안 보였다." }],
+            lose: [{ mono: "……다시. 이번엔 끝까지 봐야 해." }] },
+        ] }, hits: [{ ev: "C5", main: true, ok: [
+          { callout: "그건 이상해요" },
+          { me: "분수에서 화덕이 보여요?" },
+          { say: "바랭", text: "문이 열려 있었다고 했소." },
+          { card: "C5" },
+          { me: "문이 열려 있어도 화덕은 뒷방에 있어요. 가게랑 뒷방 사이엔 벽이 있고요." },
+          { me: "분수 자리에서는 진열대까지만 보여요. 직접 서 봤어요." },
+          { card: null },
+          { nar: "판 위에서 봤던 시선이 머릿속에 다시 그려졌다. 뒷방 칸만 끝까지 어두웠다." },
+          { me: "짐승이 화덕에서 빵을 꺼내는 걸 본 사람은, 분수에 있지 않았어요." },
+          { me: "뒷방 안에 있었어요." },
+          { nar: "바랭이 주머니에서 손을 뺐다. 손등에 검댕이 묻어 있었다." },
+          { say: "판사", text: "증인. 손." },
+        ] }] },
+        { t: "그다음에 들어가 보니, 앙투안이 화덕 옆에 쓰러져 있었고.", press: [
+          { me: "아까는 뒷방에 쓰러져 있었다면서요." },
+          { say: "바랭", text: "화덕이 뒷방에 있으니 같은 말이오." },
+          { mono: "그건 그렇다. 근데 왜 굳이 '화덕 옆'이라고 고쳐 말했지?" },
+        ], hits: [{ ev: ["C3", "C0"], flag: "oven", ok: [
+          { card: "C3" },
+          { me: "화덕 입구에 앞치마 끈 조각이 걸려 있었어요." },
+          { me: "앙투안 씨 앞치마 끈은 끊겨 있었고요." },
+          { card: null },
+          { me: "누가 앙투안 씨를 화덕 쪽으로 끌고 간 거예요. 화덕 안에 넣으려고." },
+          { nar: "방청석이 술렁였다." },
+          { say: "바랭", text: "짐승이 끌었겠지." },
+          { say: "alpha", text: "그 짐승, 아까는 문을 열고 이번엔 사람을 끌고. 대단하네." },
+          { mono: "대답이 또 늦었다. 시간 말할 때는 그렇게 빠르던 사람이." },
+        ] }] },
+      ],
+      done: [
+        { say: "판사", text: "증인은 분수에 있지 않았다. 그럼 어디 있었나?" },
+        { say: "바랭", text: "……좋소. 다 말하지." },
+      ] } },
+    { checkpoint: "m3" },
+    { testimony: { id: "T3", title: "나는 안에 들어간 적 없소", by: "바랭", hp: 5, cost: 1,
+      wrong: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }],
+      wrongBy: {
+        4: [{ say: "바랭", text: "그게 뭐 어쨌다는 거요." }],
+        2: [{ say: "바랭", text: "시간이 아깝소." }, { mono: "그 말은 내가 하고 싶은데." }],
+        1: [{ say: "판사", text: "마지막일세." }, { mono: "빈자리. 진열대의 빈자리를 누가 만들었는지만 보면 돼." }],
+      },
+      fail: [
+        { say: "판사", text: "됐네. 증인 말대로 짐승이 한 짓으로 하지." },
+        { grey: true },
+        { say: "바랭", text: "셈이 느리군." },
+        { mono: "……이렇게 끝인가." },
+        { wait: 0.5 },
+        { rewind: "m3", from: "m3", label: "세 번째 증언 처음으로" },
+      ],
+      lines: [
+        { t: "나는 뒷방에 들어간 적이 없소. 들어가 본 건 앙투안이 쓰러진 걸 보고 나서요.", hint: "hint:D", press: [
+          { me: "그럼 그 전엔 어디 있었는데요?" },
+          { say: "바랭", text: "분수 근처. 근처라고 했지, 분수라고는 안 했소." },
+          { mono: "……그 시간에 빵집 앞을 지나간 사람이 또 있었을까?" },
+          { if: "!priest", then: [
+            { choice: [["물어본다", [
+              { me: "그 시간에 빵집 앞을 지나간 사람, 또 없었어요?" },
+              { say: "판사", text: "방청석에 그런 사람이 있나?" },
+              { nar: "법정 맨 뒷자리에서 검은 사제복이 일어섰다." },
+              { say: "신부", text: "제가 지났습니다. 다섯 시 사십 분에. 사형수 고해를 들으러 가는 길이었지요." },
+              { say: "신부", text: "문은 닫혀 있었습니다. 안은 보지 못했습니다." },
+              { say: "신부", text: "저는 거짓말을 하지 않습니다." },
+              { nar: "그를 봤다. 일어선 건 그인데, 그림자가 한 박자 늦게 따라 일어섰다." },
+              { mono: "……뭐지. 저 사람." },
+              { choice: [["신부를 지목한다", [
+                { nar: "손을 들려는데 서브테러가 내 팔목을 잡았다. 세게." },
+                { nar: "그녀는 나를 보지 않았다. 신부를 보고 있었다." },
+                { say: "신부", text: "무엇을 물으시려던 거지요?" },
+                { me: "……아니에요. 아무것도." },
+                { say: "신부", text: "그렇군요." },
+                { nar: "신부가 앉았다. 그림자도 앉았다. 이번에도 한 박자 늦게." },
+              ]], ["그만둔다", [
+                { mono: "……지금 저 사람한테는 아무것도 묻지 않는 게 좋겠다. 왠지." },
+              ]]] },
+              { flag: "priest" },
+            ]], ["그만둔다", []]], ask: true },
+          ] },
+        ] },
+        { t: "손의 검댕은 물장수 일이오. 새벽엔 화로 옆에서 몸을 녹이니까.", press: [
+          { me: "물장수가 화로 옆에서요?" },
+          { say: "바랭", text: "얼음 깨는 일은 손이 언다오." },
+          { if: "ice", then: [{ mono: "얼음을 깼다는 말은 판사가 적어 뒀다. 이건 따로 찌를 데가 아니야." }], else: [{ mono: "그럴듯하네. 그럴듯해서 문제지만." }] },
+        ] },
+        { t: "짐승 발자국을 보시오. 뒷방에 들어간 건 저 짐승뿐이오.", press: [
+          { say: "루셀", text: "뒷방 밀가루 위에 작은 짐승 발자국이 있었습니다. 적어 두었습니다." },
+          { if: "C4", then: [{ mono: "그 발자국이 어디서 어디로 갔는지까지, 봤다." }], else: [{ mono: "발자국이 어디로 갔는지는…… 제대로 못 봤다. 빵집 안을 더 봐 뒀어야 했나." }] },
+        ] },
+        { t: "진열대 빵을 치운 사람은 없소. 짐승이 물고 갔으니 비어 있는 거요.", hint: "hint:A", hits: [{ ev: ["C4", "C1", "C2"], main: true, need: "C4",
+          short: [
+            { me: "짐승은 진열대에 간 적이 없어요." },
+            { say: "판사", text: "증거는?" },
+            { me: "그건, 그러니까…… 발자국이……" },
+            { say: "판사", text: "발자국이 어디로 갔는지 본 사람이 있나?" },
+            { say: "루셀", text: "발자국이 있다는 것까지만 적었습니다." },
+            { mono: "윽. 거기까지 봤어야 했는데." },
+            { say: "판사", text: "증거도 없이 증인을 범인으로 몰 생각인가?" },
+            { say: "바랭", text: "외지인은 셈만 못 하는 게 아니군." },
+            { say: "판사", text: "휴정. 한 시간 주지. 그 안에 증거를 가져오든지, 아니면 그 짐승을 목매달든지." },
+            { nar: "망치가 한 번 울렸다." },
+            { say: "alpha", text: "한 시간. 빵집까지 뛰면 남는 시간이야." },
+            { mono: "빵집 안. 발자국이 어디서 어디로 갔는지. 그거면 된다." },
+            { adjourn: true },
+          ],
+          ok: [
+            { callout: "그건 이상해요" },
+            { me: "짐승이 물고 간 빵은 화덕 빵이에요. 그건 아까 다 같이 봤죠." },
+            { card: "C4" },
+            { me: "그리고 발자국. 밀가루 위 발자국은 화덕까지 갔다가 바로 문으로 나가요." },
+            { me: "진열대 쪽으로는 한 발짝도 안 갔어요." },
+            { card: null },
+            { me: "그럼 진열대 빈자리는 누가 만들었을까요." },
+            { me: "누가 빵을 하나 치운 거예요. 신고한 내용이랑 맞추려고." },
+            { say: "판사", text: "그게 누군데?" },
+            { pick: { cost: 1, lines: [{ text: "피에르 바랭", ok: true }, { text: "빵집 주인 앙투안" }, { text: "세탁부 마르트" }, { text: "신부" }],
+              wrong: [{ say: "판사", text: "그 사람이 빵을 치워서 뭘 얻나?" }, { mono: "……아니야. 신고한 내용이랑 맞춰야 했던 사람은 하나뿐이다." }],
+              fail: [{ say: "판사", text: "됐네. 피고 측은 아무나 가리키는군." }, { grey: true }, { mono: "……이렇게 끝인가." }, { wait: 0.5 }, { rewind: "m3", from: "m3", label: "세 번째 증언 처음으로" }],
+              ok: [
+                { me: "신고한 사람이요. 피에르 바랭 씨." },
+                { nar: "바랭이 웃었다. 처음으로, 시간을 말하지 않았다." },
+                { say: "바랭", text: "셈이 빠르군." },
+              ] } },
+          ] }] },
+      ],
+      done: [
+        { say: "판사", text: "증인 피에르 바랭을 구금하고……" },
+        { nar: "루셀이 고개를 들었을 때, 증인석은 비어 있었다." },
+        { nar: "문은 닫혀 있었고, 문지기는 아무도 나가지 않았다고 했다." },
+        { say: "루셀", text: "……증인이 없습니다." },
+        { say: "판사", text: "뭐?" },
+        { say: "alpha", text: "셈 빠른 사람이 셈 끝내고 나갔네." },
+        { nar: "판사는 한참 서류를 넘기다가, 망치를 들었다." },
+        { say: "판사", text: "살인 혐의는 기각. 피고 일행은 빵값만 물고…… 아니, 빵값은 누가 물지?" },
+        { me: "저희가 낼게요. 그 빵, 반은 시트러스가 먹었으니까." },
+        { mono: "……나머지 반에 뭐가 묻어 있었는지는 생각하지 말자." },
+        { nar: "그때 법정 문이 열렸다. 노인이 들어왔다." },
+        { nar: "경찰 둘이 양팔을 붙잡고 있었는데, 노인이 그 둘을 끌고 걷는 것처럼 보였다." },
+        { say: "노인", text: "다섯." },
+        { me: "네?" },
+        { say: "노인", text: "그 밤 성문을 넘은 사람. 다섯이다. 너희 넷하고, 하나 더." },
+        { say: "노인", text: "맨 뒤에서 걷던 놈. 늙은이처럼 걷더군." },
+        { if: "face", then: [{ mono: "늙은 사람처럼 걸었다. 마르트도 그렇게 말했다." }] },
+        { evidence: { id: "K8", name: "노인의 셈", text: "그 밤 성문을 넘은 사람은 다섯. 일행 넷, 그리고 맨 뒤에서 늙은이처럼 걷던 하나." } },
+        { nar: "노인은 그대로 판사석까지 걸어가더니, 거기 앉았다." },
+        { nar: "판사가 비켜 준 것도 아닌데, 원래 자기 자리였던 것처럼." },
+      ] } },
+  ],
+
+  // ---------------- C3-03 「재판정 소동」: the old man takes the bench; the Guard comes in ----------------
+  "C3-03:before": [
+    { bg: "st2_inside" },
+    { nar: "노인은 판사석에 앉자마자 망치를 집어 들었다. 들어 보더니, 가볍다는 듯이 내려놓았다." },
+    { say: "노인", text: "짐이 늦었군. 계속하라." },
+    { say: "판사", text: "누, 누가 저 늙은이를——" , cutoff: true },
+    { say: "루셀", text: "사칭입니다. 방금 그 자리가 사칭입니다." },
+    { me: "할아버지, 거기는 좀……" },
+    { nar: "법정 뒤쪽에서 신부가 일어섰다. 아무에게도 아무 말도 하지 않고, 노인만 오래 보았다." },
+    { nar: "노인이 처음으로 그쪽을 봤다. 그리고 손가락을 접기 시작했다. 하나, 둘." },
+    { mono: "또 센다. 뭘 세는 거지." },
+    { shake: 1 },
+    { nar: "문짝이 부서지는 소리와 함께 근위대가 밀고 들어왔다." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "재판 끝났다고 했지? 그럼 이건 뭐야." },
+    { me: "몰라! 일단 할아버지부터!" },
+  ],
+  "C3-03:after": [
+    { bg: "st2_inside" },
+    { nar: "근위대가 물러났을 때, 노인은 여전히 판사석에 앉아 있었다. 판사는 책상 밑에 있었다." },
+    { me: "할아버지, 이제 좀 내려오세요……" },
+    { say: "노인", text: "붉은 자가 있었다." },
+    { me: "네?" },
+    { say: "노인", text: "저 뒤에. 붉은 자가 있었어. 짐은 저자를 안다. 언제였는지를 모르겠군." },
+    { mono: "신부가 앉아 있던 자리는 비어 있었다." },
+    { show: "yui", at: "l" },
+    { nar: "서브테러가 내 소매를 잡았다. 무언가 말하려는 것 같았지만, 잠시 뒤 손을 놓았다." },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+    { mono: "……이번에도 못 하는구나." },
+  ],
+
+  // ---------------- C3-04 「성당 계단」: led to the military court in the palace; the priest walks beside them ----------------
+  "C3-04:before": [
+    { bg: "st2_inside" },
+    { nar: "사칭 황제와 그 호위는 군사 법정으로 간다고 했다. 군사 법정은 궁 안에 있다고 했다." },
+    { nar: "궁으로 가는 길은 성당 앞을 지났다. 호송병 뒤로, 검은 사제복이 하나 따라붙었다." },
+    { say: "신부", text: "사형수 고해를 맡고 있습니다. 혹시 몰라서요." },
+    { me: "아직 사형 아닌데요." },
+    { say: "신부", text: "그래서 '혹시'라고 했지요." },
+    { mono: "웃는 얼굴인데. 눈은 하나도 안 웃는다." },
+    { nar: "다리 건너편에서 바퀴 소리가 났다. 포가 한 문, 강둑 쪽으로 끌려가고 있었다." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "저게 우리 쪽을 보고 있는 건 기분 탓이지?" },
+    { nar: "성당 계단 층계참에, 회색 모자가 서 있었다." },
+    { me: "……저 사람, 법정에서 사라졌다고 하지 않았어?" },
+  ],
+  "C3-04:after": [
+    { bg: "st2_inside" },
+    { nar: "포성이 그친 뒤, 계단 돌 틈마다 재가 끼어 있었다. 회색 모자는 또 없었다." },
+    { say: "신부", text: "잘 버티셨군요. 이걸로 내일 법정에 설 수 있게 되었습니다." },
+    { me: "신부님은 어느 편이세요?" },
+    { say: "신부", text: "저는 거짓말을 하지 않는 편입니다." },
+    { mono: "……대답이 아니다." },
+    { show: "yui", at: "l" },
+    { nar: "서브테러가 신부와 나 사이에 섰다. 신부는 웃으며 한 걸음 물러났다." },
+    { say: "신부", text: "내일 재판에 쓸 것이 있다면 오늘 밤 안에 찾아 두시지요. 기록 보관소는 늦게까지 엽니다." },
+    { mono: "친절하다. 친절해서 기분이 나쁘다." },
+  ],
+
+  // ---------------- C3-05 「튈르리 앞」: the night before, a ball in the palace ----------------
+  "C3-05:before": [
+    { bg: "st2_inside" },
+    { nar: "궁 앞 광장의 등은 전부 켜져 있었다. 창문마다 불이 들어오고, 음악 소리가 흘러나왔다." },
+    { nar: "우리를 가둔 곳은 그 광장 끝, 초소 옆 쇠문 안이었다." },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "내일은 재판이고 오늘은 무도회라. 순서가 마음에 안 드네." },
+    { say: "노인", text: "짐도 저 방에서 춤을 춘 적이 있다. 이겼을 때였지." },
+    { me: "지면요?" },
+    { say: "노인", text: "지면 춤을 추지 않는다." },
+    { nar: "창문 하나에서 누군가 광장을 내려다보고 있었다. 지팡이 끝에서 빛이 일었다." },
+    { mono: "저거, 이쪽을 노리는 거 맞지?" },
+  ],
+  "C3-05:after": [
+    { bg: "st2_inside" },
+    { nar: "광장의 등이 반쯤 꺼졌다. 음악은 끝까지 그치지 않았다." },
+    { me: "내일 저 안에서, 저쪽 황제가 증인석에 앉는 거죠?" },
+    { say: "노인", text: "짐이 앉는다." },
+    { me: "……할아버지가요? 아니면 저쪽이요?" },
+    { say: "노인", text: "그러니까, 짐이." },
+    { mono: "대화가 되는 건지 안 되는 건지 모르겠다." },
+    { show: "yui", at: "l" },
+    { nar: "서브테러는 밤새 쇠문 앞에 서 있었다. 한 번도 나를 돌아보지 않았다." },
+  ],
+
+  // ---------------- C3-ST3 「본재판」: the military court in the palace. Three rounds against the emperor's own testimony, each answered by a battle in "the memory as he tells it" ----------------
+  // Evidence: K1~K4 and K8 are carried in at the start; IV-E files K5 K6, IV-F files K7 K9 (S.trial["C3-ST3"]).
+  // Round 1 needs K5 or K7 (else recess), round 2 is weak without K6, round 3 needs K9 (else recess).
+  "C3-ST3:story": [
+    { ver: "1206" }, { fresh: true },
+    { black: true },
+    { bg: "st2_inside", cut: true },
+    { place: "튈르리 궁 · 군사 법정 · 아침" },
+    { black: false, slow: 1.4 },
+    { nar: "궁 안의 법정은 천장이 높았다. 말소리가 위로 올라가서 한참 뒤에 내려왔다." },
+    { nar: "재판석에는 원로원 의원 셋이 앉아 있었다. 얼굴이 기억나지 않는 얼굴들이었다. 보고 있는데도." },
+    { nar: "그리고 재판석보다 높은 곳에, 옥좌가 있었다." },
+    { nar: "관을 쓴 사람이 거기 앉아 있었다. 노인과 같은 코, 같은 턱. 서른 살쯤 어려 보였다." },
+    { say: "신부", text: "폐하를 대리합니다. 저는 거짓말을 하지 않습니다. 그것만은 약속드리지요." },
+    { mono: "또 저 말이다." },
+    { show: "yui", at: "l" }, { show: "alpha", at: "r" },
+    { say: "alpha", text: "증인이 저 높은 데서 내려오지도 않는 재판이라. 결과는 정해져 있다는 거지." },
+    { me: "정해져 있으면, 뒤집으면 되지." },
+    { mono: "……말은 그렇게 했는데." },
+    { evidence: { id: "K1", name: "낙오병의 훈장", text: "녹슨 훈장. 다섯 갈래의 흰 별, 가운데 월계관을 쓴 옆얼굴. 관 위에 바늘로 긁어 넣은 작은 별 하나가 있다. 원래 도안에는 없는 자리." } },
+    { evidence: { id: "K2", name: "성심 봉기군 격문", text: "「황제는 러시아의 눈 속에서 죽었다. 튈르리에 앉아 있는 것은 황제가 아니다.」" } },
+    { evidence: { id: "K3", name: "원로원 결의 · 제1조", text: "「황제 나폴레옹은 10월 7일, 모스크바 성벽 아래에서 서거하였다.」 헌병 품에서 나온 종이. 서명은 말레 사단장." } },
+    { evidence: { id: "K4", name: "회색 외투 노인의 말", text: "「저 황제는 내가 아니다. 내 이름을 쓰는 저것은, 내가 아니야.」" } },
+    { evidence: { id: "K8", name: "노인의 셈", text: "그 밤 성문을 넘은 사람은 다섯. 일행 넷, 그리고 맨 뒤에서 늙은이처럼 걷던 하나." } },
+    { say: "황제", text: "짐에게 묻겠다는 자가 저것들인가." },
+    { say: "황제", text: "좋다. 짐이 직접 말해 주지." },
+    { checkpoint: "r1" },
+    { testimony: { id: "R1", title: "짐은 진 적이 없다", by: "황제", hp: 5, cost: 1,
+      wrong: [{ say: "황제", text: "그래서." }],
+      wrongBy: {
+        4: [{ say: "황제", text: "그래서." }, { mono: "한 마디로 끝이다. 상대가 안 된다는 얼굴." }],
+        2: [{ say: "신부", text: "폐하의 시간은 비쌉니다." }, { mono: "그 시간, 남의 것 빌려 쓰는 주제에." }],
+        1: [{ say: "황제", text: "다음 헛소리에 짐은 일어선다." }, { mono: "일어서면 끝이다. 근위대가 문 밖에 서 있어." }],
+      },
+      fail: [
+        { say: "황제", text: "들을 가치가 없군. 근위대." },
+        { grey: true },
+        { mono: "……이렇게 끝인가." },
+        { wait: 0.5 },
+        { rewind: "r1", from: "r1", label: "첫 증언 처음으로" },
+      ],
+      lines: [
+        { t: "짐은 서른 해를 싸웠고, 단 한 번도 지지 않았다.", hint: "hint:E", press: [
+          { me: "한 번도요?" },
+          { say: "황제", text: "한 번도." },
+          { nar: "노인이 고개를 숙였다. 무릎 위에서 손가락 하나가 접혔다." },
+          { mono: "……할아버지는 지금 뭘 세는 거지." },
+        ], hits: [{ ev: ["K5", "K7", "K4", "K8"], main: true, need: "K5|K7",
+          short: [
+            { me: "진 적이 있어요. 분명히." },
+            { say: "신부", text: "어디서, 언제. 말씀해 주시지요." },
+            { me: "그건…… 그러니까……" },
+            { say: "신부", text: "증거도 없이 폐하의 승리를 깎아내리시는군요." },
+            { nar: "원로원 의원 셋이 한꺼번에 고개를 저었다. 똑같은 각도로." },
+            { say: "신부", text: "잠시 쉬었다 하지요. 기록 보관소는 아직 열려 있을 겁니다. 거짓말은 하지 않습니다." },
+            { mono: "……저 사람한테 길을 안내받는 게 제일 싫다." },
+            { adjourn: true },
+          ],
+          ok: [
+            { callout: "그건 이상해요" },
+            { if: "K5", then: [
+              { card: "K5" },
+              { me: "기록 보관소의 전사 서가에 이렇게 적혀 있어요. 아크레 포위, 1799년. 성은 함락되지 않았다." },
+            ], else: [
+              { card: "K7" },
+              { me: "할아버지 짐 속에 있던 지도예요. 아크레 성벽. 연필로 그은 선이 일곱 개." },
+              { me: "일곱 번 올랐다는 뜻이에요. 한 번에 이긴 싸움이면 선이 일곱 개나 있을 리가 없죠." },
+            ] },
+            { card: null },
+            { say: "황제", text: "아크레는 싸움이 아니었다. 행군이었다." },
+            { mono: "……행군? 그걸 저렇게 바로 바꿔 말한다고?" },
+            { pick: { cost: 2, lines: [{ text: "그 행군에서 몇 명이 돌아왔는지 묻는다", ok: true }, { text: "행군도 싸움이라고 우긴다" }, { text: "아크레가 어디냐고 묻는다" }],
+              wrong: [{ say: "황제", text: "말장난이군." }, { mono: "……이게 아니다. 저 사람이 대답 못 하는 걸 물어야 해." }],
+              fail: [{ say: "황제", text: "들을 가치가 없군. 근위대." }, { grey: true }, { mono: "……이렇게 끝인가." }, { wait: 0.5 }, { rewind: "r1", from: "r1", label: "첫 증언 처음으로" }],
+              ok: [
+                { me: "그럼 그 행군에서 몇 명이 돌아왔어요?" },
+                { say: "황제", text: "……" },
+                { nar: "황제가 대답하기 전에, 노인이 손가락을 접기 시작했다." },
+                { nar: "하나, 둘, 셋. 다섯. 열. 두 손이 다 접혔는데도, 노인은 손을 펴지 않았다." },
+                { say: "노인", text: "다 접어도 모자란다." },
+                { say: "황제", text: "그건 짐의 기억이 아니다. 짐의 기억 속 아크레를 보여 주지." },
+              ] } },
+            { simulate: "SIM-R1", stage: "SIM-R1", win: [
+              { nar: "황제의 말대로라면 무너졌어야 할 성벽은, 끝까지 서 있었다." },
+              { say: "신부", text: "……성벽이 서 있군요. 기록대로." },
+            ], lose: [{ mono: "……다시. 저 성벽이 서 있는 걸 끝까지 봐야 해." }] },
+          ] }] },
+        { t: "아우스터리츠, 예나, 바그람. 짐의 이름은 승리의 이름이다.", press: [
+          { me: "그건, 다 이긴 싸움들이죠." },
+          { say: "황제", text: "그렇다. 그러니 짐의 것이다." },
+          { mono: "이긴 것만 줄줄 나온다. 이름을 고른 것처럼." },
+        ] },
+        { t: "저 노인은 패배를 짐의 것이라 우긴다. 미친 자의 말이다.", press: [
+          { me: "할아버지, 정말 그렇게 말했어요?" },
+          { say: "노인", text: "짐은 진 것을 짐의 것이라 한 적이 없다. 진 것은 그냥 진 것이다." },
+          { mono: "……그게 더 무서운 말 같은데." },
+        ] },
+      ],
+      done: [
+        { say: "황제", text: "아크레 하나로 짐을 흔들 셈인가." },
+      ] } },
+    { checkpoint: "r2" },
+    { testimony: { id: "R2", title: "기억은 짐의 것이다", by: "황제", hp: 5, cost: 1,
+      wrong: [{ say: "황제", text: "그래서." }],
+      wrongBy: { 2: [{ say: "신부", text: "피고, 폐하께서 지루해하십니다." }], 1: [{ say: "황제", text: "다음은 없다." }, { mono: "기억. 저 사람이 기억 못 하는 것만 찾으면 돼." }] },
+      fail: [{ say: "황제", text: "짐의 기억에 흠은 없다. 근위대." }, { grey: true }, { mono: "……이렇게 끝인가." }, { wait: 0.5 }, { rewind: "r2", from: "r2", label: "두 번째 증언 처음으로" }],
+      lines: [
+        { t: "짐은 모든 것을 기억한다. 코르시카에서 태어난 날부터.", press: [
+          { me: "모든 거요? 정말로?" },
+          { say: "황제", text: "어머니의 목소리도, 첫 대포의 냄새도." },
+          { mono: "어릴 때 일까지 다. 그럼…… 듣기 싫었던 말도 기억하고 있을까." },
+        ], hits: [{ ev: ["K6", "K4", "K8"], main: true, ok: [
+          { if: "K6", then: [
+            { callout: "그건 이상해요" },
+            { card: "K6" },
+            { me: "1785년, 포병 소위 임관 기록이에요. 여백에 메모가 있어요. 사투리 때문에 놀림받았다고." },
+            { card: null },
+            { me: "모든 걸 기억하신다면, 그때 사람들이 뭐라고 놀렸는지 말해 보세요." },
+            { say: "황제", text: "……" },
+            { nar: "옥좌가 조용했다. 원로원 의원 셋이 동시에 고개를 들었다." },
+            { nar: "대답은 피고석에서 나왔다." },
+            { say: "노인", text: "\"나폴레오네.\" 이름을 그렇게 길게 늘여서 불렀지. 섬 촌놈이라고." },
+            { say: "노인", text: "짐은 나중에 이름에서 '에'를 뺐다. 놀림받던 이름을, 불리는 이름으로 바꿨지." },
+          ], else: [
+            { me: "모든 걸 기억하신다면…… 할아버지가 기억하는 걸 다 같이 기억하셔야죠." },
+            { say: "황제", text: "저 노인이 무엇을 기억하든, 짐은 상관없다." },
+            { say: "신부", text: "증거라고 하기엔 조금 약하군요." },
+            { hurt: 1 },
+            { mono: "윽. 기록 보관소에서 뭘 더 찾았어야 했는데." },
+            { me: "그럼, 이 일에 대해 아시는 분 계세요? 폐하가 어렸을 때 놀림받던 거라든가." },
+            { nar: "법정이 웃었다. 웃음이 끝나기 전에 피고석에서 목소리가 났다." },
+            { say: "노인", text: "\"나폴레오네.\" 이름을 그렇게 길게 늘여서 불렀지. 섬 촌놈이라고." },
+            { flag: "weak2" },
+          ] },
+          { say: "황제", text: "그런 것은 기억할 가치가 없다." },
+          { pick: { cost: 2, lines: [{ text: "그럼 처음부터 가진 적이 없는 거라고 말한다", ok: true }, { text: "가치 없는 기억도 기억이라고 우긴다" }, { text: "노인 쪽이 기억력이 좋다고 칭찬한다" }],
+            wrong: [{ say: "황제", text: "그래서." }, { mono: "……아니야. 버렸다는 말을 그대로 돌려줘야 해." }],
+            fail: [{ say: "황제", text: "짐의 기억에 흠은 없다. 근위대." }, { grey: true }, { mono: "……이렇게 끝인가." }, { wait: 0.5 }, { rewind: "r2", from: "r2", label: "두 번째 증언 처음으로" }],
+            ok: [
+              { me: "가치가 없어서 버린 게 아니라, 처음부터 없었던 거잖아요. 가진 적이 없으니까 기억이 안 나는 거고." },
+              { say: "황제", text: "……말을 조심하라." },
+              { say: "황제", text: "짐의 기억이 어떤지, 직접 겪어 보게 해 주지." },
+            ] } },
+          { simulate: "SIM-R2", stage: "SIM-R2", win: [
+            { nar: "포성이 멎었다. 황제가 기억한다는 싸움터는, 어디선가 본 광장과 똑같이 생겨 있었다." },
+            { mono: "……저 사람 기억, 남의 걸 꿰매서 만든 거다." },
+          ], lose: [{ mono: "……다시." }] },
+        ] }] },
+        { t: "저 노인이 아는 것은 짐이 길에 버리고 온 것들이다. 그걸 주워 들었을 뿐이지.", press: [
+          { me: "버리고 온 거요?" },
+          { say: "황제", text: "모스크바의 눈 속에. 베레지나 강가에. 짐은 짐이 들고 갈 것만 들고 왔다." },
+          { nar: "노인이 웃었다. 소리 없이." },
+        ] },
+        { t: "짐이 버린 것은, 이제 짐의 것이 아니다.", press: [
+          { me: "그럼 그걸 주운 할아버지 거네요?" },
+          { say: "황제", text: "주운 자가 임자라면, 저 노인은 쓰레기의 왕이다." },
+          { mono: "……화났다. 처음으로." },
+        ] },
+      ],
+      done: [] } },
+    { checkpoint: "r3" },
+    { testimony: { id: "R3", title: "짐이 나폴레옹이다", by: "황제", hp: 5, cost: 1,
+      wrong: [{ say: "황제", text: "그래서." }],
+      wrongBy: { 2: [{ say: "황제", text: "짐의 얼굴을 보고 말하라." }], 1: [{ say: "황제", text: "다음은 없다." }, { mono: "얼굴. 동전. 훈장. 별……" }] },
+      fail: [{ say: "황제", text: "끝났다. 근위대." }, { grey: true }, { mono: "……이렇게 끝인가." }, { wait: 0.5 }, { rewind: "r3", from: "r3", label: "세 번째 증언 처음으로" }],
+      lines: [
+        { t: "이 관을 쓴 자가 황제다. 관이 그것을 안다.", press: [
+          { me: "관이 안다고요?" },
+          { say: "황제", text: "관은 머리를 고르지 않는다. 씌워진 머리가 황제다." },
+          { mono: "……그럼 관만 있으면 아무나 황제라는 말이잖아." },
+        ] },
+        { t: "이 얼굴이 동전에, 훈장에 새겨진 얼굴이다.", press: [
+          { me: "훈장에도요?" },
+          { say: "황제", text: "짐이 준 훈장에는 짐의 얼굴이 있다. 짐의 병사들이 그것을 가슴에 달았다." },
+          { mono: "훈장. 성 밖에서 하이어가 주운 거. 관 위에 별이 하나 더 긁혀 있던……" },
+        ] },
+        { t: "저 노인은 짐의 얼굴을 하지 않았다.", hint: "hint:F", hits: [{ ev: ["K1", "K9"], main: true, need: "K9",
+          short: [
+            { me: "훈장에 긁어 넣은 별. 그게 할아버지가 한 거라면……" },
+            { say: "신부", text: "'라면', 이군요." },
+            { say: "신부", text: "그 노인이 별을 긁었다는 걸 보여 줄 것이 있습니까?" },
+            { mono: "……없다. 할아버지 방을 제대로 뒤져 봤어야 했는데." },
+            { say: "신부", text: "휴정하지요. 노인의 방은 궁에서 멀지 않습니다." },
+            { adjourn: true },
+          ],
+          ok: [
+            { callout: "그건 이상해요" },
+            { card: "K1" },
+            { me: "성 밖에서 쓰러진 병사한테서 나온 훈장이에요. 관 위에 별이 하나, 바늘로 긁혀 있어요. 원래 도안에는 없는 자리에." },
+            { card: "K9" },
+            { me: "그리고 이건 할아버지 궤짝 밑바닥에 싸 둔 별이에요. 할아버지는 이걸 '이백 번째'라고 불렀어요." },
+            { card: null },
+            { me: "할아버지가 접던 손가락. 그건 죽은 병사들 훈장에 별을 하나씩 새겨 준 걸 세던 거예요." },
+            { me: "자기가 버리고 온 병사들한테요." },
+            { say: "황제", text: "짐은 그런 것을 새긴 적이 없다." },
+            { me: "네. 그러니까 폐하가 아니라 할아버지가 한 거예요." },
+            { me: "같은 얼굴로. 진 쪽을 다 들고서." },
+            { nar: "노인이 손을 폈다. 처음으로, 접었던 손가락을 전부." },
+            { say: "노인", text: "이백. 그 뒤로는 세지 않았다." },
+            { say: "황제", text: "……그 기억을 짐에게서 떼어 놓은 것은 짐이다. 다시 붙일 생각은 없다." },
+            { say: "황제", text: "보아라. 이긴 쪽과 진 쪽, 어느 쪽이 서 있는지." },
+            { simulate: "SIM-R3", stage: "SIM-R3", win: [
+              { nar: "판이 가운데에서 갈라져 있었다. 한쪽은 해가 비치고, 한쪽은 눈이 내렸다." },
+              { nar: "눈이 내리는 쪽에, 노인이 서 있었다. 끝까지." },
+            ], lose: [{ mono: "……다시. 할아버지가 서 있는 쪽을 무너뜨리면 안 돼." }] },
+          ] }] },
+      ],
+      done: [
+        { nar: "원로원 의원 셋이 고개를 끄덕이려다, 멈췄다." },
+        { nar: "신부가 웃었다. 법정에 들어온 뒤로 처음이었다." },
+        { say: "신부", text: "두 분 말씀이 다 맞습니다. 판결할 것이 없군요." },
+        { say: "황제", text: "재판이 끝났으면 판결도 없다." },
+        { nar: "황제는 관을 벗지 않았다. 손을 들었을 뿐이었다." },
+        { say: "황제", text: "근위대." },
+        { mono: "……결국 이렇게 되는구나." },
+      ] } },
+  ],
+
+  // ---------------- C3-06 「거리 반란」: the street rises and puts them in front; the end of chapter 3 ----------------
+  "C3-06:before": [
+    { bg: "st2_inside" },
+    { nar: "판결은 나오지 않았다. 옥좌의 황제가 손을 들었고, 그다음엔 군대가 들어왔다." },
+    { nar: "궁 밖으로 밀려 나왔을 때, 거리는 이미 일어나 있었다. 수레가 넘어가고, 포석이 뜯겨 쌓였다." },
+    { say: "반란군 사내", text: "사칭 황제의 호위가 저 사람들이오! 황제 앞에서 황제를 사칭이라 한 사람들!" },
+    { me: "아니, 그렇게 말한 적은——", cutoff: true },
+    { say: "반란군 사내", text: "앞에 서 주시오! 당신들이 앞에 서면 다들 따라올 거요!" },
+    { show: "alpha", at: "r" },
+    { say: "alpha", text: "수당은 얼마냐고 물어봐." },
+    { me: "지금 그게 중요해?" },
+    { nar: "궁 쪽에서 붉은 외투들이 걸어 나왔다. 발이 하나도 어긋나지 않았다." },
+  ],
+  "C3-06:after": [
+    { bg: "st2_inside" },
+    { nar: "바리케이드는 버텼다. 붉은 외투들은 궁으로 물러났다." },
+    { nar: "반란군이 우리 이름을 외치기 시작했다. 우리가 한 번도 말한 적 없는 이름이었다." },
+    { say: "마르트", text: "저 사람이에요! 그날 아침 빵집 뒷문에서 나온 사람이랑, 똑같은 얼굴!" },
+    { me: "……저요?" },
+    { nar: "마르트가 가리킨 건 나였다. 군중 사이로 웃음이 번졌다. 나도 따라 웃었다. 웃는 것 말고는 할 게 없었다." },
+    { show: "yui", at: "l" },
+    { nar: "서브테러가 입을 열었다. 소리는 나오지 않았다." },
+    { nar: "입 모양은 읽을 수 있었다. 무슨 말인지는, 끝내 알 수 없었다." },
+    { say: "yui", ruby: "가사인격체 — 범용", tone: "cold", text: "……" },
+    { nar: "성문 위에 붉은 옷이 서 있었다. 그림자가 그보다 한 박자 늦게 움직였다." },
+    { title: ["CHAPTER 3", "END"] },
+  ],
+});
 // operator files, from the file editor (opedit)
 window.BSL_OPTEXT = {"alpha": {"illustrator": "", "basic": [["코드네임", "하이어"], ["성별", "남성"], ["출신", "델지온"], ["생일", "불명 (본인은 '계약서에 안 적는 항목'이라고 진술)"], ["종족", "인간 (기계 융합 없음)"], ["신장", "149cm"], ["링크 기록", "링크 직후 첫 발언이 '보수는 어떻게 되죠?'였음. 동일 인물의 다른 일면 '패리'가 별도 개체로 등록되어 있음."]], "profile": ["하이어는 잿빛 철가면을 쓴 소년 용병 가사인격이다. 가면에는 어린아이가 그린 듯한 삐뚤빼뚤한 눈과 입이 칠해져 있는데, 본인은 이것을 진심으로 멋있다고 여긴다. 몸에 기계 장치를 달지 않는 '클래식'을 고집하며, 먼 적은 낡은 리볼버로, 가까이 다가온 적은 마체테로 상대한다.", "그의 가장 독특한 전술은 '고용'이다. 쓰러뜨리는 대신 조건을 제시해 적을 잠시 아군으로 끌어들이는 것으로, 망령 병사조차 예외가 아니었다. 계약 기간이 끝나면 고용된 적은 다시 적으로 돌아가지만, 하이어는 '그동안은 동료였으니까요'라며 그들에게 직접 마지막 일격을 넣는 것만은 피하려 한다."], "records": ["하이어가 망령 보병 하나를 고용했을 때, 아카이브 직원이 보수로 무엇을 주었느냐고 물었다. 그는 '집에 가는 길을 알려 주겠다고 했어요'라고 답했다. 계약이 끝난 병사는 다시 총검을 들었지만, 재가 되어 흩어지기 직전 고개를 한 번 숙였다는 목격담이 있다.", "그는 기술을 쓸 때 매우 긴 이름을 외치는 습관이 있다. 아카이브가 이를 정식으로 기록하려 하자 그는 한 글자씩 불러 주었는데, 받아 적은 직원이 세 번 틀렸다. 하이어는 가면 너머로 웃으며 '네 번째에 맞히면 고용해 드릴게요'라고 했다."]}, "alpha2": {"illustrator": "", "basic": [["코드네임", "패리"], ["성별", "남성"], ["출신", "델지온"], ["생일", "불명"], ["종족", "인간 (기계 융합 없음)"], ["신장", "149cm"], ["링크 기록", "동일 인물의 다른 일면 '하이어'와 별도 개체로 등록됨. 두 개체는 서로를 '그쪽'이라고 부름."]], "profile": ["패리는 하이어와 같은 잿빛 철가면을 쓴 소년이지만, 총 대신 마체테와 단검을 양손에 쥔 근접 가사인격이다. 협상보다 받아치기를 먼저 익힌 일면으로, 적의 공격을 맨손과 칼날로 흘려 넘기고 그 틈에 반격을 꽂아 넣는다. 배치되자마자 적진에 뛰어들었다가, 누구도 붙잡기 전에 빠져나온다.", "그는 사슬과 주먹으로 적을 벽에 몰아붙이는 비살상 제압을 선호한다. 싸움을 즐기는 것처럼 보이지만, 실제로는 '빨리 끝내야 덜 다친다'는 계산에 가깝다. 하이어와 같은 사람의 다른 얼굴이라는 사실에 대해 그는 '그쪽이 말로 안 될 때 내가 나오는 거야'라고만 말한다."], "records": ["훈련 중 아카이브 직원이 연습용 봉을 휘두르자, 패리는 봉이 닿기도 전에 그것을 손등으로 쳐 내고 직원의 손에 도로 쥐여 주었다. '너무 정직하게 휘두르잖아. 다시.' 훈련은 직원이 지쳐 주저앉을 때까지 이어졌고, 패리는 숨 하나 흐트러지지 않았다.", "하이어와 패리가 같은 작전에 편성된 적이 있다. 둘은 한마디도 나누지 않았지만, 패리가 흘려 넘긴 적은 정확히 하이어의 사선으로 굴러갔고, 하이어가 쏜 탄은 패리가 비켜선 자리를 정확히 지나갔다. 작전 후 둘은 동시에 '그쪽 덕분 아님'이라고 말했다."]}, "angelina": {"illustrator": "", "basic": [["코드네임", "세라프"], ["성별", "여성"], ["출신", "하르반"], ["생일", "불명"], ["종족", "인간 (정령사)"], ["신장", "165cm"], ["링크 기록", "링크 당시 작은 정령 여럿이 함께 넘어온 흔적이 있음. 정령들은 아카이브 등록을 거부함."]], "profile": ["세라프는 은백색 머리카락과 맑은 청색 눈동자를 지닌 정령사 가사인격이다. 자연과 신성의 정령들과 교감해 여러 동료를 동시에 치유하며, 치료하고 남은 힘은 동료를 감싸는 보호막으로 바꾼다. 수호 마법에 특화된 '방호학파'의 기술을 쓰며, 위급할 때는 덩굴로 적을 묶어 동료에게 다가오지 못하게 막는다.", "그녀는 말수가 적고 표정 변화도 거의 없어 처음에는 차갑게 보이기 쉽다. 그러나 동료가 다치는 순간 가장 먼저 움직이는 것은 언제나 그녀다. 몰락한 마법사 가문의 둘째 딸이라는 사실 외에, 자신의 과거는 잘 이야기하지 않는다. 법과 질서를 존중하지만, 그것이 누군가를 해칠 때는 망설이지 않고 자신의 길을 택한다."], "records": ["세라프가 치료를 마치고 하는 말은 대개 '끝났어요' 한마디뿐이다. 그런데 치료받은 동료들은 다음 날 아침 머리맡에서 작은 들꽃 한 송이를 발견하곤 한다. 그녀에게 물으면 '정령들이 한 거예요'라고 답하지만, 정령은 꽃을 꺾지 않는다는 것이 그녀 자신의 설명이었다.", "아카이브 규정상 작전 외 시간에는 기술 사용이 제한된다. 그러나 대기실에서 한 가사인격이 쓰러졌을 때, 세라프는 규정을 확인하지 않고 곧바로 치유를 시작했다. 사후 경위서에 그녀가 적은 사유는 한 줄이었다. '규정보다 사람이 먼저입니다.'"]}, "atat": {"illustrator": "", "basic": [["코드네임", "페이퍼 차일드"], ["성별", "여성 (그려진 모습 기준)"], ["출신", "불명 (어느 아이의 도화지로 추정)"], ["생일", "그려진 날 (본인 진술)"], ["종족", "낙서"], ["신장", "약 118cm (펼쳤을 때)"], ["링크 기록", "진명 기록란에 판독 불가능한 붉은 크레용 자국만 남아 있음."]], "profile": ["페이퍼 차일드는 어린아이가 크레용으로 그린 듯한 모습의 가사인격이다. 몸은 실제로 종이처럼 얇고 가벼워서, 접히거나 찢어질 수 있다. 목에 감은 붉은 머플러만은 천의 질감을 지니고 있는데, 이 머플러는 그녀의 뜻에 따라 손처럼 뻗어 나가 적을 붙잡는다. 전투 시에는 크레용으로 '낙서'를 그려 내 싸움을 맡긴다.", "그녀는 자신을 그린 '누군가'를 기억한다고 말하지만, 그 얼굴은 떠올리지 못한다. 불타는 도시에서 그녀가 유독 몸을 사리는 이유는 단순하다. 종이는 잘 타기 때문이다. 아카이브의 진명 기록란에는 글자인지 그림인지 알 수 없는 붉은 자국만 남아 있으며, 판독 시도는 모두 실패했다."], "records": ["링크 직후, 페이퍼 차일드는 단말 화면 앞에 한참을 서 있었다. 무엇을 하느냐는 물음에 '여기도 종이처럼 평평해서'라고 답했다. 그날 이후 단말 구석에는 작은 크레용 낙서가 하나씩 늘고 있으며, 닦아 내도 다음 날이면 다시 그려져 있다.", "그녀는 늘 춥다고 말한다. 아카이브 직원이 담요를 건네자 그녀는 그것을 덮는 대신 자기 낙서들에게 나눠 덮어 주었다. '얘네는 내가 그렸으니까, 내가 챙겨야 해.' 그녀 자신은 여전히 머플러 하나로 버티고 있다."]}, "ayaki": {"illustrator": "", "basic": [["코드네임", "해피엔딩"], ["성별", "여성"], ["출신", "기온키르 대륙, 철강군사대학"], ["생일", "불명"], ["종족", "인간"], ["신장", "157cm"], ["링크 기록", "특이 사항 없음. 재검사 결과도 특이 사항 없음."]], "profile": ["해피엔딩은 백금발을 긴 포니테일로 묶고 세라복 스타일의 교복을 입은 의료 가사인격이다. 언제나 입가만 살짝 웃는 수줍은 미소를 띠고 있으며, 무슨 일이 있어도 긍정적인 말을 먼저 꺼낸다. 아카이브의 정밀 검사 결과, 그녀의 모든 능력치는 평범한 수준으로 확인되었다. 재검사 결과도 같았다.", "그럼에도 그녀가 함께한 작전은 이상하게도 좋은 결말로 끝나는 경우가 많다. 위태롭던 동료가 아슬아슬하게 버티고, 어긋나던 계획이 마지막에 맞물린다. 본인은 그것을 '다들 열심히 해서 그래요'라고 설명한다. 아카이브는 이 설명이 틀렸다는 근거를 아직 찾지 못했다."], "records": ["대기실에서 두 가사인격이 말다툼을 벌이던 날, 해피엔딩이 차를 끓여 와서 '일단 마시고 해요'라고 권했다. 둘은 차를 마시다가 무엇 때문에 싸웠는지 잊어버렸다. 그녀는 이 일을 전혀 특별하게 여기지 않았으며, 다음 날에도 같은 차를 끓여 왔다.", "해피엔딩은 의료 가사인격이지만 치료 기술 자체는 평범하다. 그런데 그녀에게 치료받은 동료들은 공통적으로 '그 미소를 보니 이 정도는 버틸 수 있을 것 같았다'고 진술한다. 아카이브는 이를 정식 의료 효과로 분류할지 논의 중이다."]}, "belina": {"illustrator": "", "basic": [["코드네임", "랠리"], ["성별", "여성"], ["출신", "불명 (대규모 반전 시위 현장으로 추정)"], ["생일", "불명"], ["종족", "인간"], ["신장", "171cm"], ["링크 기록", "링크 직후 단말 주변의 소음 수치가 일시적으로 급등. 원인은 '함성'으로 기록됨."]], "profile": ["랠리는 대형 해머와 골판지 피켓을 함께 들고 다니는 가사인격이다. 그녀는 자신을 '전쟁에 반대하는 사람들의 대표'라고 소개하며, 실제로 그녀의 구호가 울리는 곳에서는 아군의 사기와 보급이 눈에 띄게 회복된다. 아카이브의 음성 분석에 따르면, 그녀의 목소리에는 그녀 한 사람의 것이 아닌 수많은 사람의 함성이 겹쳐 있다.", "전쟁에 반대한다는 그녀가 전쟁터 한복판에서 가장 먼저 앞으로 나선다는 모순에 대해, 랠리는 이렇게 답했다. '그러니까 내가 맨 앞에 서는 거야. 끝내러 왔으니까.' 그녀의 피켓 문구는 날마다 바뀌는데, 최근의 문구는 '이백 년 지난 전쟁, 이제 그만 집에 가라'였다."], "records": ["제1장 작전 중, 랠리는 행진해 오는 망령 병사들을 향해 확성기도 없이 구호를 외쳤다. 병사들은 물론 멈추지 않았다. 작전이 끝난 뒤 그녀는 쉰 목소리로 말했다. '그래도 북소리보다는 크게 질렀어.' 다음 날 그녀의 피켓은 두 장이 되어 있었다.", "아카이브 직원이 해머와 피켓 중 하나만 고르라고 하자, 랠리는 진지하게 고민한 끝에 둘 다 들겠다고 답했다. '피켓만 들면 아무도 안 듣고, 해머만 들면 나도 저쪽이랑 똑같아지거든.' 이 대답은 그대로 그녀의 인사 기록에 첨부되었다."]}, "bongeun": {"illustrator": "", "basic": [["코드네임", "리클레임"], ["성별", "남성"], ["출신", "인첼라 (시간관리국 수거팀)"], ["생일", "기록 회수됨"], ["종족", "인간"], ["신장", "166cm"], ["링크 기록", "링크 직후 아카이브의 시각 기록과 자신의 회중시계를 대조하여 '0.3초의 오차'를 지적함."]], "profile": ["리클레임은 흑발을 단정하게 넘기고 검은 선글라스와 검은 정장을 갖춘 소년 가사인격이다. 오른쪽 뺨에는 정교한 톱니바퀴 문양이 새겨져 있다. 그는 인첼라의 비밀 조직에서 '불필요한 시간', 즉 신성한 질서에서 어긋난 오류 시간을 회수하는 팀을 이끌었다고 진술한다. 언제나 존댓말을 쓰며, 감정을 드러내는 일이 거의 없다.", "전투 시 그는 공격할 때마다 과거의 자신을 잔영으로 불러내 함께 사격한다. 끊김 없이 싸울수록 잔영의 수가 늘어나며, 정해진 순서대로 이어지는 콤보의 마지막에는 대상의 시간을 잠시 멈춘다. 그는 이 콤보의 정식 명칭을 무표정하게 읽어 주는데, 그 이름을 누가 지었는지에 대해서는 끝까지 함구하고 있다."], "records": ["리클레임은 작전 보고서를 분 단위가 아닌 초 단위로 작성한다. 아카이브 직원이 그렇게까지 할 필요는 없다고 하자, 그는 선글라스를 고쳐 쓰며 말했다. '흘려보낸 1초도 누군가는 회수해야 합니다. 그 누군가가 저일 뿐입니다.' 그의 보고서에서 오탈자는 한 번도 발견되지 않았다.", "그의 콤보 두 번째 단계에서는 반투명한 형상이 나타나 짧은 기합과 함께 적을 연타한다. 그 기합을 정확히 받아 적으려던 직원에게 그는 정중하게 말했다. '\"무다\"를 몇 번 반복하는지는 그날 컨디션에 따라 다릅니다. 기록하지 않으셔도 됩니다.'"]}, "brick": {"illustrator": "", "basic": [["코드네임", "코너스톤"], ["성별", "해당 없음"], ["출신", "기온키르 대륙 강철산맥 (추정)"], ["생일", "소성일 불명"], ["종족", "점토 소성물 (추정)"], ["신장", "5.7cm (세웠을 때 19cm)"], ["링크 기록", "스스로 자리를 옮긴 기록 없음. 그러나 작전 지역에는 언제나 먼저 도착해 있음."]], "profile": ["코너스톤은 붉은 점토를 구워 만든 직육면체 형태의 가사인격이다. 표면은 거친 콘크리트처럼 까슬까슬하고, 모서리에는 크고 작은 흠집이 세월처럼 박혀 있다. 그는 말하지 않으며, 움직이지도 않는다. 적의 공격을 받으면 그저 받아 낸다. 체력이 줄어들수록 오히려 더 단단해진다는 측정 결과가 있다.", "아카이브는 처음 그를 링크 오류로 분류하려 했다. 그러나 그는 분명히 가사인격으로 등록되어 있으며, 작전에 편성되면 언제나 정해진 자리에 놓여 있다. 그가 이동하는 모습을 목격한 사람은 없다. 아주 가끔 적의 발등 위로 툭 떨어지는 장면이 관측되는데, 이것이 그의 유일한 공격 수단으로 추정된다."], "records": ["아카이브 직원이 코너스톤에게 말을 걸어 보는 실험을 진행했다. 세 시간 동안 질문을 던졌지만 응답은 없었다. 실험을 마치고 돌아서던 직원은 발등에 무언가 툭 떨어지는 감각을 느꼈다. 내려다보았을 때, 코너스톤은 원래 자리에 그대로 있었다.", "대기실 문이 자꾸 저절로 닫혀서 누군가 코너스톤을 문 받침으로 쓴 적이 있다. 그날 문은 한 번도 닫히지 않았고, 대기실에는 유난히 바람이 잘 통했다. 다음 날 아침 코너스톤은 다시 원래 자리에 놓여 있었다. 문 받침으로 쓰는 일은 그 뒤로 금지되었다."]}, "capy": {"illustrator": "", "basic": [["코드네임", "시트러스"], ["성별", "수컷"], ["출신", "본인은 '지구'라고 진술 (이후 기온키르 대륙에 불시착)"], ["생일", "기억 안 남 (본인 진술)"], ["종족", "설치류 (선글라스 착용)"], ["신장", "약 55cm (머리 위의 병아리 제외)"], ["링크 기록", "링크 당시 유자 한 바구니와 청동 야포를 동반. 둘 다 출처 불명."]], "profile": ["시트러스는 검은 선글라스를 쓰고 머리 위에 병아리 한 마리를 얹은, 작고 통통한 설치류 가사인격이다. 등에는 유자가 가득 든 바구니를 지고 다니며, 자기 몸보다 큰 청동 야포에 올라타 유자를 쏘아 올린다. 떨어진 유자는 주위의 적까지 한꺼번에 쓰러뜨리는데, 어째서 그렇게 되는지는 본인도 관심이 없다.", "그는 누구의 지시보다 자기 속도를 우선한다. 졸리면 자고, 흥이 나면 몸을 흔든다. 그런데도 그의 주변에는 늘 친구가 모여들고, 적의마저 어딘가 누그러진다. 이상할 만큼 운이 좋아서 그가 쏜 유자는 좀처럼 빗나가지 않는다. 원래 어디서 어떻게 넘어왔는지는 '구멍에 빠졌다'는 진술 외에 알려진 것이 없다."], "records": ["작전 중 시트러스가 포격을 멈추고 낮잠을 자기 시작했다. 다급해진 직원이 깨우려 했지만 그는 일어나지 않았다. 그런데 바로 그때 적의 대열이 엉뚱한 골목으로 꺾여 지나갔다. 작전 후 그는 하품을 하며 '거봐, 괜찮잖아~'라고 말했다. 이후 그의 낮잠은 '전술적 대기'로 기록된다.", "그의 머리 위 병아리에게 이름이 있느냐고 묻자, 시트러스는 '친구'라고 답했다. 그러면 직원의 이름은 아느냐고 묻자, 역시 '친구'라고 답했다. 아카이브의 가사인격 대부분이 그에게는 '친구'로 통하며, 그는 그것으로 충분하다고 여기는 듯하다."]}, "eungyeol": {"illustrator": "", "basic": [["코드네임", "지뢰"], ["성별", "남성"], ["출신", "기온키르 대륙"], ["생일", "불명 (본인은 '평범한 날'이라고 진술)"], ["종족", "인간 (본인 주장)"], ["신장", "175cm"], ["링크 기록", "같은 코드네임의 미약한 신호가 아카이브 곳곳에서 감지됨. 원인 조사 중."]], "profile": ["지뢰는 귀를 덮는 검은 머리에 무던한 표정을 한, 평범한 고등학생 차림의 가사인격이다. 본인 역시 스스로를 평범한 사람이라고 거듭 주장한다. 그러나 그의 주변에서는 세계의 법칙이 이상하게 흘러간다. 그를 향해 휘두른 공격은 어째서인지 닿지 않고, 그가 가볍게 툭 친 일격은 대포처럼 적을 날려 보낸다.", "아카이브는 이 현상을 '서사 왜곡'이라 부른다. 그가 있는 전장에서는 진지한 전투가 어딘가 우스꽝스러운 소동으로 바뀌고, 강한 적일수록 맥 빠지는 결말을 맞는다. 처음 보는 기술이나 전술도 단번에 본질을 꿰뚫어 최적의 답을 내놓지만, 정작 본인은 '그냥 그렇게 될 것 같았어요'라고만 말한다."], "records": ["척탄병의 방패 공격을 정면에서 받아 낸 직후, 지뢰는 방패를 한 번 툭 두드리고 '이거 꽤 무겁네요'라고 말했다. 척탄병은 그대로 세 칸 뒤로 굴러갔다. 이 장면을 본 가사인격 대부분이 말을 잃었고, 본인만 '왜요?'라며 고개를 갸웃했다.", "아카이브 단말 곳곳에서 '지뢰'라는 코드네임을 가진 미약한 신호가 여러 개 감지되고 있다. 이를 본인에게 알리자 그는 잠시 생각한 뒤 '흔한 이름인가 보네요'라고 답했다. 직원들은 그 대답이 사실이 아니기를 바라고 있다."]}, "falchion": {"illustrator": "", "basic": [["코드네임", "모노크롬"], ["성별", "남성"], ["출신", "중정 구룡산맥"], ["생일", "불명 (약 5만 년 전이라는 소문이 있으나 본인은 부정도 긍정도 하지 않음)"], ["종족", "인간 (추정)"], ["신장", "181cm"], ["링크 기록", "링크 이후 한 번도 가면을 벗지 않음. 시각 정보 없이 아카이브 인터페이스를 정상 조작함."]], "profile": ["모노크롬은 음과 양이 반씩 나뉜 가면을 쓴 무사 가사인격이다. 그는 오래전 시력을 잃었지만, 소리와 진동으로 주변을 읽고 사람의 감정을 색채로 인지한다. 그의 검은 흑과 백이 번갈아 나가는데, 흑의 일격은 상대를 안쪽부터 갉아먹고, 백의 일격은 그 자신의 상처를 메운다.", "그는 말이 극히 적다. 혼란이 가득한 곳에 나타나 말없이 질서를 되돌리는 것이 그의 방식이다. 선한 마음을 지닌 이에게는 한없이 너그럽지만, 악의에는 조금의 여지도 두지 않는다. 나이가 5만 년에 이른다는 소문에 대해 물으면 '오래되었다'는 대답만 돌아온다."], "records": ["모노크롬은 처음 만나는 이에게 늘 그 사람의 '색'을 알려 준다. 아카이브 직원들은 이를 은근히 기다리게 되었다. 한 직원이 자신의 색을 묻자 그는 잠시 고개를 기울였다가 '연한 회색. 피곤하군'이라고 답했다. 그 직원은 그날 일찍 퇴근했다.", "망령 병사들의 색을 묻는 질문에, 모노크롬은 오래 침묵한 끝에 '색이 없다. 바래 가는 자국만 남았다'고 답했다. 그 뒤로 그는 망령을 상대할 때마다 칼을 내리기 전 아주 짧게 고개를 숙인다. 그 이유는 기록되지 않았다."]}, "geomseon": {"illustrator": "", "basic": [["코드네임", "스카이블레이드"], ["성별", "남성"], ["출신", "불명 (깊은 산봉우리의 암자로 추정)"], ["생일", "불명 (본인은 '세다가 그만두었다'고 진술)"], ["종족", "인간 (선인의 경지로 추정)"], ["신장", "168cm (최종 정예화 이후 177cm)"], ["링크 기록", "최종 정예화 시 외형 연령이 급격히 젊어지는 현상이 기록됨. 인격의 연속성은 유지."]], "profile": ["스카이블레이드는 흰 수염을 길게 늘어뜨린 노인 모습의 검객 가사인격이다. 그는 검을 손에 쥐지 않고 생각만으로 날려 적을 벤다. 그의 일검은 거리에 상관없이 온전한 위력으로 닿으며, 하늘을 나는 적일수록 그의 비검을 피하기 어렵다. 큰 기술을 쓰면 여덟 자루의 비검이 차례로 하늘에서 내리꽂힌다.", "그는 깊은 산에서 오랜 세월 검과 함께 살아왔다고 말하며, 웬만한 일에는 '허허' 하고 웃어넘긴다. 최종 정예화를 거친 그에게서는 놀라운 변화가 관측되었다. 노인의 모습이 순식간에 젊은 검객의 모습으로 돌아간 것이다. 이른바 반로환동의 경지로 보이나, 말투와 버릇만은 여전히 노인 그대로다."], "records": ["스카이블레이드는 대기실 창가에 앉아 찻잔을 손대지 않고 들어 올려 마신다. 비검을 다루는 요령과 같다고 한다. 한 직원이 따라 해 보겠다며 한참 집중하다가 찻잔을 엎었다. 그는 허허 웃으며 '백 년쯤 하면 된다네'라고 말했다.", "반로환동 이후, 젊어진 스카이블레이드는 거울 앞에 한참을 서 있었다. 직원이 소감을 묻자 그는 턱을 쓰다듬으려다 멈칫했다. '……수염이 없으니 손 둘 데가 없구먼.' 그는 지금도 생각에 잠길 때마다 허공의 수염을 쓰다듬는 버릇을 고치지 못하고 있다."]}, "hakuren": {"illustrator": "", "basic": [["코드네임", "플로우"], ["성별", "여성"], ["출신", "기온키르 대륙"], ["생일", "불명 (본인도 모름)"], ["종족", "여우 수인"], ["신장", "158cm"], ["링크 기록", "링크 이후 아카이브 전반의 연산 오류율이 원인 불명으로 감소."]], "profile": ["플로우는 은빛 긴 머리와 여우 귀, 꼬리를 지닌 기수 가사인격이다. 그녀는 전장에서 깃발을 든 채 서 있을 뿐, 적을 공격하지도 막아서지도 않는다. 그런데도 그녀가 배치된 전장에서는 보급이 순조롭게 들어오고, 곁의 부상자가 저절로 회복되며, 멀리서 날아온 탄환은 이상하게도 그녀를 비껴간다.", "본인은 이 현상에 대해 아무것도 모른다고 말한다. 왜 싸우는지, 왜 여기 있는지조차 모른다고 한다. 아카이브는 그녀 주변의 '흐름'을 수치화하려 여러 차례 시도했으나, 측정을 시작할 때마다 장비가 이유 없이 더 정확해지는 바람에 비교 기준을 잃고 말았다."], "records": ["작전 기록을 검토하던 직원이 플로우에게 '이번 작전에서 무엇을 했느냐'고 물었다. 그녀는 오래 생각한 뒤 '……서 있었어'라고 답했다. 같은 작전에서 그녀의 분대는 피해 없이 목표를 달성했고, 귀환길에 누군가 떨어뜨린 통조림 상자까지 주웠다.", "직원이 플로우와 동전 던지기를 열 번 해 보았다. 그녀는 앞면도 뒷면도 고르지 않았는데, 동전은 열 번 모두 직원이 고른 면으로 떨어졌다. 직원이 기뻐하자 그녀는 고개를 갸웃했다. '……좋은 거야, 그거?'"]}, "hiro": {"illustrator": "", "basic": [["코드네임", "리틀 브레이브"], ["성별", "남성"], ["출신", "불명 (용사와 마왕이 있는 세계로 추정)"], ["생일", "불명"], ["종족", "인간"], ["신장", "138cm"], ["링크 기록", "'리틀 데몬'과 같은 시각에 링크됨. 두 개체 사이에 해석 불가능한 계약 흔적이 존재."]], "profile": ["리틀 브레이브는 자기 키만 한 검을 든 소년 가사인격이다. 스스로를 '용사'라고 부르며, 실제로 그가 크게 휘두른 검은 붙잡고 있는 적 모두에게 한꺼번에 닿는다. 겁이 없다기보다는, 겁이 나도 앞으로 나서는 쪽을 고르는 아이다. 위험한 순간일수록 목소리가 커진다.", "그는 '리틀 데몬'이라는 마왕 소녀와 정체를 알 수 없는 계약으로 묶여 있다. 둘 다 그 계약이 무엇인지 정확히 모르며, 만나기만 하면 누가 진짜 주인공인지를 두고 다툰다. 그러나 둘이 같은 전장에 있을 때 서로의 힘이 눈에 띄게 강해진다는 사실은 아카이브의 기록이 분명히 보여 준다."], "records": ["리틀 브레이브는 매일 아침 대기실에서 검을 치켜들고 '오늘도 세계를 구한다!'고 선언한다. 아카이브 직원이 어떤 세계를 구하느냐고 묻자, 그는 잠시 고민하더니 '……일단 마트부터요!'라고 답했다. 이 목표는 실제로 제1장의 작전 목표와 일치한다.", "리틀 데몬이 작전 중 넘어져 무릎이 까지자, 리틀 브레이브는 '마왕이 이런 걸로 울면 안 돼!'라며 자기 손수건을 건넸다. 리틀 데몬은 '울지 않았느니라!'라며 손수건을 낚아챘고, 그 손수건은 아직 돌려받지 못했다고 한다."]}, "irins": {"illustrator": "", "basic": [["코드네임", "라비린스"], ["성별", "여성"], ["출신", "불명 (자칭 '미궁의 저택' 주인)"], ["생일", "불명"], ["종족", "불명 (본인은 '저택의 일부'라고 주장)"], ["신장", "165cm (굽 포함)"], ["링크 기록", "첫 링크 시 바닥의 함정문을 열고 등장. 함정문은 이후 흔적 없이 사라짐."]], "profile": ["라비린스는 해골 하나를 손에 들고 다니는 고딕풍 차림의 술사 가사인격이다. 그녀는 전장을 자신의 '저택'이라 부르고, 적을 '손님'이라 부른다. 손짓 한 번에 발밑이 열려 적을 함정에 빠뜨리며, 공격을 쉬는 동안에는 작은 해골 사역마들이 그녀 곁에 모여 다음 공연을 기다린다.", "무대 위의 그녀는 과장된 몸짓과 웃음으로 가득하지만, 공연이 끝나면 정반대가 된다. 큰 기술을 쓴 뒤에는 어디선가 꺼낸 이불을 뒤집어쓰고 한동안 나오지 않는다. 아카이브는 이 상태를 '저택 휴관 시간'이라 기록하고 있으며, 이 시간에 말을 걸면 대개 '……나중에'라는 대답만 돌아온다."], "records": ["라비린스의 해골에게 이름이 있느냐고 묻자, 그녀는 '이분은 우리 저택의 집사일세!'라며 해골을 정중히 소개했다. 그날 저녁 이불 속에서 같은 질문을 다시 받았을 때는 '……그냥 해골이야. 말 안 해. 말은 내가 다 하는 거야'라고 작게 털어놓았다.", "아카이브 직원이 그녀의 저택이 실제로 어디 있는지 물었다. 그녀는 눈을 반짝이며 '들어온 손님은 많았지만 나간 손님은 없다네!'라고 외쳤다. 직원이 '그럼 손님이 오긴 했느냐'고 되묻자, 그녀는 한참 침묵하다가 이불 속으로 들어갔다."]}, "jayeon": {"illustrator": "", "basic": [["코드네임", "아케인"], ["성별", "여성"], ["출신", "중정, 백운검루"], ["생일", "불명"], ["종족", "인간"], ["신장", "147cm"], ["링크 기록", "술사 계열로 링크되었으나 전투 습관은 근접 검술에 가까움. 원인 불명."]], "profile": ["아케인은 작고 마른 체구에 매서운 눈매를 지닌 소녀 가사인격이다. 끝에 구슬이 박힌 지팡이를 들고 '고대 마법'을 다루며, 한 번의 시전으로 대상 주위의 적까지 함께 휩쓸고 발을 묶는다. 그녀는 마법 하나하나를 '증명'이라 부르며, 증명이 끝날 때마다 상대가 무엇으로 맞섰는지를 꼼꼼히 기억해 둔다.", "기묘하게도 그녀의 움직임은 술사보다 검객에 가깝다. 지팡이를 쥐는 손은 검 손잡이를 쥐듯 단단하고, 시전 직전의 자세는 찌르기를 준비하는 발 디딤 그대로다. 본인도 이 위화감을 느끼는지, 가끔 지팡이를 내려다보며 미간을 찌푸린다. 아카이브는 불려 나온 일면이 본래의 그녀와 크게 다를 가능성을 검토 중이다."], "records": ["아케인은 다른 가사인격이 싸우는 모습을 유심히 관찰한다. 특히 검을 쓰는 이들에게서는 시선을 떼지 않는다. 한 검사 가사인격이 불편하다고 하자, 그녀는 짧게 답했다. '네 검이 궁금할 뿐이야. 네 기분은 관심 없어.' 그 검사는 이후 그녀와 대련 일정을 잡았다.", "아카이브 직원이 고대 마법의 원리를 묻자, 아케인은 지팡이 끝의 구슬을 한참 들여다보다가 말했다. '원리는 몰라. 쥐는 법만 알아. 찌르듯이 쥐면 나가.' 직원이 이를 마법학적으로 해석하려 했으나 실패했다."]}, "ker": {"illustrator": "", "basic": [["코드네임", "그로브"], ["성별", "여성"], ["출신", "켄사로프 대륙"], ["생일", "대지신의 탄생 이전 (추정)"], ["종족", "불명 (자연의 흐름이 형체를 얻은 존재로 추정)"], ["신장", "약 290cm"], ["링크 기록", "링크 이후 단말 주변의 전선에서 이끼가 관측됨. 제거 후 사흘 만에 재생."]], "profile": ["그로브는 뿔 달린 사슴 해골을 닮은 얼굴과 고목처럼 단단한 피부, 이끼 덮인 망토를 지닌 거대한 가사인격이다. 그녀는 전장에 뿌리내리듯 서서 적의 공격을 받아 내고, 받은 상처는 나무가 새살을 틔우듯 천천히, 그러나 멈추지 않고 아문다. 그녀를 쓰러뜨리려면 회복보다 빨리 베어야 하는데, 지금까지 성공한 적은 없다.", "그녀는 자신이 대지신보다 오래된 존재라고 말하며, 선과 악, 싸움과 평화를 모두 하나의 순환으로 본다. 망령 병사들에 대해서도 '돌아갈 흙을 잃은 것들'이라고만 표현할 뿐 적의를 드러내지 않는다. 그녀를 오래 바라본 직원들은 하나같이 깊은 숲에서 길을 잃었을 때와 비슷한 아득함을 느꼈다고 보고했다."], "records": ["그로브는 대기실에서 거의 움직이지 않는다. 한 직원이 그녀의 망토 위에 작은 버섯이 자란 것을 발견하고 조심스레 알렸다. 그녀는 고개도 돌리지 않고 '그것도 살아야지'라고만 했다. 버섯은 지금도 그 자리에 있으며, 직원들은 그것을 '그로브의 손님'이라 부른다.", "수신자가 지쳐 주저앉았을 때, 그로브는 아무 말 없이 그 곁에 섰다. 한참 뒤 그녀가 한 말은 '뿌리는 서두르지 않는다'는 한마디였다. 수신자는 그날 처음으로 깊이 잠들었고, 그동안 그로브는 한 걸음도 움직이지 않았다."]}, "lilith": {"illustrator": "", "basic": [["코드네임", "리틀 데몬"], ["성별", "여성"], ["출신", "불명 (용사와 마왕이 있는 세계로 추정)"], ["생일", "불명 (본인은 '마왕에게 생일 따위는 없노라'고 진술)"], ["종족", "마족"], ["신장", "132cm (뿔 포함 141cm)"], ["링크 기록", "'리틀 브레이브'와 같은 시각에 링크됨. 계약 흔적의 반대편 끝이 이 개체에 닿아 있음."]], "profile": ["리틀 데몬은 작은 뿔과 몸보다 큰 망토를 지닌 소녀 가사인격으로, 스스로를 '마왕'이라 칭한다. 말투는 위엄 있는 척하지만 자주 어린아이의 말버릇이 튀어나온다. 그녀의 마법은 본인 말로는 '장난'에 불과하지만, 실제로는 대상 주변의 적들까지 한꺼번에 휘말리게 하는 폭발로 나타난다.", "그녀는 '리틀 브레이브'라는 소년 용사와 알 수 없는 계약으로 묶여 있다. 마왕과 용사는 원래 적이어야 한다며 틈만 나면 그와 다투지만, 그가 위험해 보이면 누구보다 먼저 마법을 날린다. 그 이유를 물으면 '용사를 쓰러뜨리는 건 짐의 몫이기 때문이노라'라고 답한다."], "records": ["리틀 데몬은 아카이브 직원에게 '그대를 짐의 첫 번째 부하로 임명하노라'고 선언한 뒤, 첫 임무로 간식 창고의 위치를 물었다. 직원이 위치를 알려 주자 그녀는 매우 만족했고, 이후 창고의 사탕이 눈에 띄게 줄었다. 리틀 브레이브는 그녀의 입가에 묻은 설탕을 증거로 제출했다.", "제1장 작전 중 거리를 울리는 북소리에 리틀 데몬이 몸을 움츠린 적이 있다. 그녀는 곧바로 '짐은 겁먹지 않았노라, 춤추고 싶었을 뿐이니라'라고 해명했다. 그날 그녀는 작전 내내 리틀 브레이브의 소매 끝을 꼭 쥐고 다녔다."]}, "lulu": {"illustrator": "", "basic": [["코드네임", "플레이트"], ["성별", "남성"], ["출신", "기온키르 대륙 강철산맥"], ["생일", "불명"], ["종족", "여우 수인"], ["신장", "156cm (투구 제외)"], ["링크 기록", "링크 당시 '형제가 둘 더 있다'고 진술했으나, 아카이브에는 단독 개체로만 등록됨."]], "profile": ["플레이트는 몸에 비해 지나치게 무거운 판금 갑옷을 걸친 여우 귀 소년 가사인격이다. 허리춤의 칼집에 대검을 차고 다니며, 칼을 뽑는 동작과 베는 동작이 하나로 이어지는 검술을 쓴다. 전장에 오래 서 있을수록 갑옷이 몸에 맞아 들어가듯 공격과 방어가 단단해지는데, 본인은 '그냥 익숙해지는 것뿐'이라고 일축한다.", "그는 세 남매 중 둘째이며, 나머지 둘이 지금 어디 있는지는 모른다. 무슨 일을 하든 지루하다는 표정을 짓지만, 맡은 자리를 비운 기록은 한 번도 없다. 동료의 사소한 규칙 위반을 놓치지 않고 지적하는 습관이 있어, 일부 가사인격들 사이에서는 '단속반'이라는 별명으로 불린다."], "records": ["작전 대기 중 낮잠을 자던 가사인격에게 플레이트는 '근무 중 수면, 경고 1회'라고 중얼거렸다. 그런데 정작 그 자신도 대기실 의자에서 투구를 쓴 채 잠든 모습이 여러 번 목격되었다. 이를 지적하자 그는 '눈을 감고 시공간의 흐름을 읽고 있었다'고 주장했다.", "플레이트는 가끔 아무도 없는 쪽을 보며 '첫째가 또 화분을 넘치게 피웠겠네', '막내는 밥 먹었으려나' 하고 혼잣말을 한다. 그가 본다는 과거와 미래의 파편이 진짜인지는 확인되지 않았다. 다만 그 혼잣말을 할 때만큼은 지루한 표정이 사라진다."]}, "miho": {"illustrator": "", "basic": [["코드네임", "선샤워"], ["성별", "여성"], ["출신", "중정 구룡산맥, 여우산"], ["생일", "불명 (봉인 이전의 기록 소실)"], ["종족", "아홉 꼬리 여우 (현 토지신)"], ["신장", "164cm"], ["링크 기록", "첫 링크 당시 단말 화면에 맑은 날의 빗방울과 같은 노이즈가 약 3초간 관측됨."]], "profile": ["선샤워는 은빛 털과 황금빛 눈을 지닌 여우 가사인격이다. 아홉 갈래의 꼬리를 지녔으며, 치유의 기운을 느릿한 여우불에 실어 보낸다. 여우불이 닿은 자리에서는 대상뿐 아니라 그 주위의 아군까지 함께 상처가 아문다. 그녀가 기운을 크게 쓸 때면 맑은 하늘에서 짧은 비가 내리는데, 코드네임도 여기서 비롯되었다.", "그녀는 자신이 한때 '악하디 악한' 존재였다고 거리낌 없이 말한다. 오랜 봉인과 고독 끝에, 한 아이의 기도가 그녀를 바꾸었다는 것이다. 그래서인지 그녀는 남의 아픔에 지나치게 쉽게 마음이 흔들린다. 망령 병사들이 재가 되어 흩어질 때조차 그녀는 잠시 눈을 감는다."], "records": ["부상자를 치료한 뒤, 선샤워는 반드시 상대의 머리를 한 번 쓰다듬는다. 키가 훨씬 큰 가사인격이라도 예외는 없다. 이유를 묻자 '이 몸이 처음 받은 온기가 그런 것이었느니라'라고 답했다. 지금까지 거부한 이는 없다.", "아카이브 직원이 그녀의 비에 대해 묻자, 선샤워는 하늘을 올려다보며 '추억이 무거워지면 내리는 것이니라'라고 했다. 그 비가 내린 날 밤, 그녀는 오래도록 창가에 앉아 있었다. 무엇을 기다리느냐는 물음에는 끝내 답하지 않았다."]}, "nana": {"illustrator": "", "basic": [["코드네임", "나이트비전"], ["성별", "여성"], ["출신", "중정"], ["생일", "불명"], ["종족", "인간"], ["신장", "166cm"], ["링크 기록", "링크 이후 헬멧을 벗은 기록 없음."]], "profile": ["나이트비전은 검은 금속 슈트와 네 개의 렌즈가 달린 야간 투시 헬멧을 착용한 저격 가사인격이다. 자기 키에 가까운 대물 저격총을 다루며, 그녀의 탄환은 단단한 적의 방어도 일부 꿰뚫는다. 말수가 매우 적고, 작전 중에는 숨소리만 들릴 만큼 조용하다.", "그녀는 타인의 아픔을 지나치게 잘 느낀다. 함께 싸우는 동료가 다치면 그 고통이 그녀에게까지 전해지는 듯 어깨를 움츠린다. 헬멧을 벗지 않는 이유에 대해서는 '보이는 게 너무 많아서'라는 짧은 진술만 남아 있다. 불타는 밤의 도시는 그녀의 렌즈에 유난히 밝게 비친다."], "records": ["작전 후 대기실에서, 나이트비전은 부상당한 동료 곁에 말없이 앉아 있었다. 그녀가 동료의 손등에 잠시 손을 얹자, 동료는 통증이 조금 덜하다고 말했다. 그날 밤 나이트비전은 평소보다 일찍 자리를 떴다. 그 이유를 묻는 이는 없었다.", "아카이브 직원이 그녀의 헬멧 렌즈에 무엇이 보이느냐고 물었다. 그녀는 잠시 생각한 뒤 '……사람들이 숨 쉬는 게 보여요. 망령은 숨을 안 쉬어요'라고 답했다. 그녀가 표적을 고르는 기준이 그것인지는 확인되지 않았다."]}, "piania": {"illustrator": "", "basic": [["코드네임", "레퀴엠"], ["성별", "여성"], ["출신", "하르반, 세계수 아래"], ["생일", "불명"], ["종족", "불명 (고대 치유신의 현현으로 추정)"], ["신장", "158cm"], ["링크 기록", "링크 시 낡은 피아노 한 대와 주황색 고양이 한 마리가 함께 현현. 고양이는 아카이브 내부를 자유롭게 돌아다님."]], "profile": ["레퀴엠은 주황빛 머리카락과 갈색 눈동자를 지닌, 하얀 드레스 차림의 소녀 가사인격이다. 그녀는 말이 아닌 피아노 선율로 세상과 소통한다. 그녀가 건반을 두드리면 범위 안의 동료들이 여럿 동시에 치유되며, 연주가 빨라질수록 회복의 손길도 잦아진다. 그녀의 곁에는 언제나 주황색 고양이 한 마리가 따라다닌다.", "아카이브 직원들은 그녀의 선율로 그날의 기분을 짐작한다. 밝은 장조가 들리면 좋은 날이고, 낮은 단조가 길게 이어지면 어딘가에서 누군가 다친 날이다. 그녀의 코드네임이 왜 '레퀴엠'이냐고 묻자, 그녀는 아주 조용한 곡 하나를 끝까지 연주했을 뿐 아무 말도 하지 않았다."], "records": ["망령 병사들과의 첫 작전이 끝난 뒤, 레퀴엠은 재가 흩어진 거리를 향해 짧은 곡을 연주했다. 그 곡을 들은 가사인격들은 하나같이 '쓸쓸했지만 무섭지는 않았다'고 말했다. 그날 이후 그녀는 작전이 끝날 때마다 같은 곡을 연주한다.", "레퀴엠의 고양이는 아카이브 단말 위에서 자는 것을 좋아한다. 직원이 고양이를 내려놓으려 하자, 레퀴엠은 건반에 손가락 하나를 올려 '안 돼'에 가까운 음을 냈다. 직원은 그 음이 정확히 무슨 뜻인지 모르면서도 손을 거두었다. 고양이는 오늘도 단말 위에서 잔다."]}, "rabi": {"illustrator": "", "basic": [["코드네임", "스타라이트"], ["성별", "여성"], ["출신", "세우르 대륙"], ["생일", "불명 (부모 없이 태어났다고 전해짐)"], ["종족", "불명 (신성·자연·시공간의 결정체로 추정)"], ["신장", "163cm"], ["링크 기록", "동일 인물의 다른 일면 '스타폴'과 별도 개체로 등록됨."]], "profile": ["스타라이트는 긴 백발과 보랏빛 눈동자를 지닌, 흰 성녀복 차림의 가사인격이다. 신성과 자연, 시공간의 힘을 한 몸에 똑같은 비율로 지녔다고 알려져 있으나, 그녀가 전장에서 주로 쓰는 것은 기도가 아니라 주먹과 발이다. 잽과 돌려차기로 이어지는 연타, 시간을 가속한 날아차기로 적을 밤하늘 저편까지 날려 보낸다.", "그녀는 언제나 상냥하게 웃으며 존댓말을 쓰지만, 그 미소가 가장 밝을 때가 가장 위험하다는 것이 동료들의 중론이다. 성녀의 일이 고되다고 자주 투덜거리면서도, 다친 이나 길 잃은 이를 보면 누구보다 먼저 달려간다. 같은 인물의 다른 일면 '스타폴'에 대해서는 '그쪽은 저보다 좀 더 성녀다워요~'라고 평한다."], "records": ["훈련 중 상대 역을 맡은 가사인격이 '항복!'을 외치자, 스타라이트는 그를 부드러운 빛으로 치료해 일으켜 세운 뒤 웃으며 말했다. '벌써 끝내시게요~? 안 되죠~' 그 가사인격은 이후 그녀와의 훈련 일정을 모두 다른 날로 옮겼다.", "작전 중 길모퉁이에서 북을 멘 채 주저앉은 어린 망령 고수를 발견했을 때, 스타라이트는 발차기 대신 쪼그려 앉아 그 머리를 쓰다듬었다. 고수는 재가 되어 흩어졌지만 마지막까지 북채를 놓지 않았다. 그날 그녀는 평소보다 말이 적었다."]}, "rabi6": {"illustrator": "", "basic": [["코드네임", "스타폴"], ["성별", "여성"], ["출신", "세우르 대륙"], ["생일", "불명 (부모 없이 태어났다고 전해짐)"], ["종족", "불명 (신성·자연·시공간의 결정체로 추정)"], ["신장", "163cm"], ["링크 기록", "동일 인물의 다른 일면 '스타라이트'와 별도 개체로 등록됨. 링크 순간 단말 상공에서 유성 하나가 관측됨."]], "profile": ["스타폴은 스타라이트와 같은 성녀의 또 다른 일면으로, 전장에 가장 먼저 내려앉는 별을 자처하는 선봉 가사인격이다. 흰 성녀복은 같지만 그녀의 분위기는 한층 고요하고 장엄하다. 그녀가 앞장서면 함께 편성된 선봉들이 빠르게 전열을 갖추고, 그녀 곁에서 싸우는 이들의 공격에는 별빛 같은 신성한 힘이 깃든다.", "전투가 무르익으면 그녀는 축복의 힘을 모아 세 번 연달아 몰아치는 연격을 날리는데, 이때만큼은 고요한 성녀의 얼굴 아래 숨어 있던 맹렬함이 드러난다. 그녀는 쓰러뜨린 적에게도 '그대가 뭇별에 닿기를'이라는 짧은 축원을 남기며, 망령 병사들이 재가 되어 흩어지는 모습을 끝까지 지켜본다."], "records": ["스타폴은 작전 전마다 편성된 선봉들을 한 명씩 불러 짧게 축복한다. 처음에는 쑥스러워하던 이들도 지금은 줄을 서서 기다린다. 한 직원이 자신도 받을 수 있느냐고 묻자, 그녀는 미소 지으며 '물론이죠. 단, 근무 중에 졸지 않기로 약속하신다면요'라고 답했다.", "스타라이트가 스타폴을 두고 '저보다 성녀답다'고 평한 것을 전하자, 스타폴은 잠시 웃더니 말했다. '그 아이가 장난을 치는 만큼, 저는 기도를 해요. 둘을 합치면 딱 한 사람분의 성녀가 되는 거죠.' 그 말끝의 웃음은 스타라이트와 똑같았다고 한다."]}, "silphy": {"illustrator": "", "basic": [["코드네임", "어비스"], ["성별", "여성"], ["출신", "세우르 대륙"], ["생일", "불명 (본인은 '매달 바뀐다'고 주장)"], ["종족", "마족 (권능 소실)"], ["신장", "143cm"], ["링크 기록", "링크 직후 아카이브 내부 길 안내를 자청함. 안내 경로는 정확했으나, 세 번 우회함."]], "profile": ["어비스는 보라색 트윈테일과 작은 덧니가 눈에 띄는 열세 살 남짓의 소녀 가사인격이다. 원래는 작은 마족이었으나, 신성력이 가득한 도시 세우르에서 지내는 동안 마력을 전부 잃었고, 그 마력은 어째서인지 '행운'으로 바뀌었다고 한다. 지금은 세우르의 마스코트 겸 길 안내역으로 지내며, 길 찾기만큼은 누구에게도 지지 않는다고 자부한다.", "전투에서 그녀는 '시공간 게이트'를 열어 두 친구를 불러낸다. 덩굴 같은 촉수의 나이알라와 신성한 빛을 두른 아스트라다. 둘은 적을 묶고 내리치지만, 어비스는 그들을 무서운 괴물이 아니라 '착한 애들'이라고 소개한다. 체력이 약해 금방 지치는 것이 흠으로, 작전이 길어지면 눈에 띄게 말수가 줄어든다."], "records": ["어비스는 아카이브에 온 첫날, 직원들에게 '안내는 한 사람당 딱 한 번!'이라며 시설 투어를 열었다. 그녀의 안내는 정확했지만 매번 간식 보관함 앞을 지나갔다. 그 이유를 묻자 그녀는 덧니를 드러내며 웃었다. '행운의 경로라서요!'", "어비스는 자신이 원래 '엄청 무서운 악마'였다고 자주 강조한다. 그러나 그녀가 겁을 주겠다며 '왁!' 하고 뛰어나왔을 때 놀란 직원은 아무도 없었고, 오히려 몇몇이 사탕을 건넸다. 그녀는 분해하면서도 사탕은 전부 받아 갔다."]}, "skakea": {"illustrator": "", "basic": [["코드네임", "나이트"], ["성별", "여성"], ["출신", "인첼라"], ["생일", "불명"], ["종족", "인간"], ["신장", "152cm"], ["링크 기록", "링크 당시 손바닥에 작은 체스 폰을 쥐고 있었음. 해당 폰은 아카이브 물품 목록에 등록되지 않음."]], "profile": ["나이트는 은빛 장발에 코까지 덮는 목도리를 두른 소녀 가사인격이다. 교복 위에 한쪽만 걸친 하얀 로브가 특징이며, 손바닥 위에는 늘 작은 체스 폰이 빛나고 있다. 그녀에게 전장은 거대한 체스판이고, 적은 밀어낼 수 있는 기물이다. 실제로 그녀가 배치된 자리 앞의 바닥은 흑백의 칸으로 바뀐다.", "그녀는 정석보다 첫 수를 좋아한다. 판을 열어젖히는 수, 상대를 밀어내 자리를 흔드는 수가 그녀의 장기다. 밝고 장난스러운 말투와 달리, 판을 읽는 그녀의 눈은 놀라울 만큼 차갑다. 같은 인물의 다른 일면으로 보이는 '체크메이트'와는 아직 한 판도 두지 않았다고 한다."], "records": ["나이트는 아카이브의 모든 직원에게 체스 한 판을 청했다. 대부분 열 수 안에 졌다. 유일하게 스무 수를 넘긴 직원에게 그녀는 '오, 폰치고는 잘 버티네!'라고 칭찬했다. 그 직원은 그것이 칭찬이었는지 아직도 판단하지 못하고 있다.", "작전 중 지도를 보던 수신자에게 나이트가 다가와 거리의 블록을 손가락으로 세었다. '여기서 마트까지 일곱 칸. 나이트로 뛰면 네 수면 돼!' 실제 경로는 그보다 훨씬 길었지만, 그날 분대의 이동 효율은 평소보다 높게 기록되었다."]}, "skakea2": {"illustrator": "", "basic": [["코드네임", "체크메이트"], ["성별", "여성"], ["출신", "인첼라"], ["생일", "불명"], ["종족", "인간"], ["신장", "152cm"], ["링크 기록", "동일 인물의 다른 일면 '나이트'와 별도 개체로 등록됨. 체스 폰 대신 흰 퀸 하나를 지니고 있었음."]], "profile": ["체크메이트는 작은 체스 테이블 앞에 앉아 싸우는 술사 가사인격이다. 그녀가 판 위에 기물을 내려놓으면, 같은 기물이 실제 전장의 적 위로 떨어진다. 나이트와 같은 소녀의 다른 일면이지만, 그녀는 첫 수보다 마지막 수를 본다. 판을 연 순간부터 끝날 자리를 정해 두고, 모든 기물을 그곳으로 몰아간다.", "그녀의 대표 전술 '운명의 수순'은 적을 체스 말처럼 재배치해 약한 적부터 앞줄로 끌어낸다. 이 냉정한 계산 뒤에는 전쟁으로 어머니를 잃은 기억이 있다. 그녀는 체스를 '아무도 죽지 않는 전쟁'이라 부르며, 모든 싸움이 판 위에서 끝나기를 바란다고 한 차례 기록에 남겼다."], "records": ["나이트가 아카이브 직원 전원을 이긴 뒤, 직원들은 체크메이트에게도 대국을 청했다. 그녀는 판을 한 번 내려다보고 '이미 끝났어. 열네 수 뒤에'라며 일어섰다. 직원들이 끝까지 두어 본 결과, 정확히 열네 수째에 외통수가 났다.", "작전이 끝나면 체크메이트는 홀로 남아 판 위에 흰 퀸 하나만 세워 두는 습관이 있다. 그 기물을 치우려던 직원에게 그녀는 조용히 말했다. '그건 그대로 둬. 세우르 쪽을 보고 있는 거야.' 세우르는 그녀 어머니의 고향이다."]}, "smoqueen": {"illustrator": "", "basic": [["코드네임", "스모크"], ["성별", "여성"], ["출신", "켄사로프 고원"], ["생일", "불명 (본인이 '귀찮다'며 답변 거부)"], ["종족", "인간 (마녀)"], ["신장", "170cm (모자 포함 196cm)"], ["링크 기록", "링크 직후 단말실의 화재 경보가 울림. 원인은 곰방대 연기로 확인됨."]], "profile": ["스모크는 마녀 모자를 깊게 눌러쓰고 검은 가죽 재킷을 걸친 마녀 가사인격이다. 눈가에는 짙은 그늘이 져 있고, 입에는 늘 곰방대를 물고 있다. 그녀의 모든 마법은 이 곰방대의 연기로 이루어진다. 연기를 들이마신 적은 서서히 졸음에 빠지고, 그 잠이 깊을수록 그녀의 연기는 적의 안쪽을 더 깊이 갉아먹는다.", "그녀는 고향 부족민들이 따르던 대지와의 계약을 거부하고, 오직 자신의 연기 마법만을 극한까지 갈고닦았다. 몸은 약하고 늘 피곤해 보이지만, 연기 너머의 눈빛은 매처럼 날카롭다. 사람을 피해 은둔하는 성향이 강하면서도, 어느 마녀들의 모임에서 회장직을 맡았었다는 기록이 남아 있다."], "records": ["아카이브는 실내에서의 곰방대 사용을 금지하려 했다. 스모크는 한숨을 쉬며 '이건 담배가 아니라 지팡이야'라고 반박했다. 협의 끝에 그녀에게는 환기 장치가 달린 전용 대기석이 배정되었고, 그녀는 그 자리를 꽤 마음에 들어 하는 눈치다.", "작전 중 동료가 공격받을 때마다, 스모크의 연기는 그 공격자에게 조용히 들러붙는다. 고맙다는 말을 들으면 그녀는 '피곤하니까 빨리 끝내려는 것뿐이야'라고 받아친다. 그러나 그녀의 연기가 동료를 비켜 흐르는 방향은 한 번도 틀린 적이 없다."]}, "sunae": {"illustrator": "", "basic": [["코드네임", "퓨어하트"], ["성별", "남성 (추정)"], ["출신", "세우르 대륙, 성산 아르카디아 기슭"], ["생일", "불명"], ["종족", "불명 (투구를 벗은 기록 없음)"], ["신장", "196cm"], ["링크 기록", "링크 직후 '이곳에도 지켜야 할 마음이 있느냐'고 질문함. 아카이브는 답변을 보류함."]], "profile": ["퓨어하트는 짙은 붉은색과 검은색의 낡은 판금 갑옷을 입고, 손잡이에 흰 리본을 묶은 붉은 장검을 든 기사 가사인격이다. T자형 안면 가리개 너머의 얼굴은 한 번도 확인된 적이 없다. 그는 오직 '순수한 사랑'을 섬긴다고 선언하며, 서로를 아끼는 이들의 마음을 모든 위협으로부터 지키는 것을 사명으로 삼는다.", "전투에서 그는 상하좌우로 붙어 선 동료가 받는 피해를 대신 받아 낸다. 본인의 설명에 따르면 '서로 아끼는 이들이 다치는 꼴을 볼 수 없기 때문'이다. 진중한 말투와 달리 행동에는 종종 엉뚱한 구석이 있어, 동료 둘이 사이좋게 이야기하기만 해도 멀리서 묵묵히 경계를 서는 모습이 자주 목격된다."], "records": ["대기실에서 두 가사인격이 간식 하나를 서로 양보하고 있었다. 퓨어하트는 그 곁으로 조용히 다가와 검을 바닥에 꽂고 무릎을 꿇었다. '이 아름다운 양보를 방해하는 자, 내가 상대하겠다.' 아무도 방해하지 않았고, 간식은 결국 반으로 나뉘었다.", "망령 병사들이 재가 되어 흩어지던 밤, 퓨어하트는 잿더미 앞에서 오래 고개를 숙이고 있었다. 이유를 묻자 그는 '저들에게도 고향에서 기다리던 이가 있었을 것이다'라고 답했다. 그날 그의 검에 묶인 흰 리본은 유독 깨끗해 보였다고 한다."]}, "tao": {"illustrator": "", "basic": [["코드네임", "스피릿 피스트"], ["성별", "남성"], ["출신", "중정 구룡산맥 동부"], ["생일", "불명"], ["종족", "인간"], ["신장", "172cm"], ["링크 기록", "링크 직후 아카이브 직원 전원에게 포권으로 인사함."]], "profile": ["스피릿 피스트는 짙은 갈색의 짧은 더벅머리에 양 주먹에 붕대를 감은 청년 가사인격이다. 무기 없이 단련된 몸과 정신력만으로 싸우는 무술 '정신권'의 계승자로, 적의 공격을 종종 흘려 피해 낸다. 전장에 가장 먼저 뛰어들어 짧은 연타로 길을 열고, 뒤따를 동료들의 자리를 마련하는 것이 그의 역할이다.", "그는 누구에게나 예의 바르며, 아카이브 직원에게도 매번 포권으로 인사한다. '진정한 힘은 흔들리지 않는 정신에서 나온다'는 스승의 가르침을 입버릇처럼 되뇌는데, 본인은 아직 그 경지에 이르지 못했다고 겸손해한다. 망령 병사와 싸울 때도 쓰러진 적에게 짧게 고개를 숙이는 것을 잊지 않는다."], "records": ["스피릿 피스트는 매일 새벽 아카이브의 가장 넓은 공간에서 홀로 수련한다. 그를 따라 해 보겠다고 나선 직원 셋 중 둘은 첫날 기권했고, 나머지 하나는 사흘째에 기권했다. 그는 기권한 직원들을 일일이 찾아가 '함께해 주셔서 감사했습니다'라고 인사했다.", "그는 폭우 속 절벽에서 떨어졌다 살아난 밤에 정신권의 진수를 깨달았다고 말한다. 직원이 그때 무엇을 느꼈느냐고 묻자, 그는 붕대 감은 주먹을 가만히 쥐었다 펴며 '포기하지 않겠다는 마음이 몸보다 먼저 일어났습니다'라고 답했다."]}, "teka": {"illustrator": "", "basic": [["코드네임", "이벤트 호라이즌"], ["성별", "여성"], ["출신", "세우르 대륙, 성광신전"], ["생일", "불명"], ["종족", "인간"], ["신장", "166cm"], ["링크 기록", "첫 링크 직후 '치료비 청구'에 관한 질의를 남김. 처리 보류 중."]], "profile": ["이벤트 호라이즌은 검은 수도복에 반투명한 망토를 걸친 은발의 수녀 가사인격이다. 그녀의 손바닥 위에는 늘 작은 검은 구체가 떠 있는데, 이것은 그녀가 만들어 낸 소형 블랙홀이다. 그녀는 신에게 기도하는 대신 중력과 빛을 비틀어 싸우며, 그녀의 사거리 안에서 적은 무거운 물속을 걷듯 느려진다.", "본래 세우르의 신전에서 자란 성직자였으나, 명상 중 처음 공간이 일그러지는 현상을 겪은 뒤로 그 힘의 원리를 탐구하는 데 몰두했다. 신앙과 탐구 사이에서 갈등하지 않느냐는 질문에, 그녀는 '신이 이 우주를 만들었다면, 우주를 연구하는 것도 기도지'라고 답했다. 말투는 건조하지만 농담을 즐긴다."], "records": ["첫 링크 때 좁은 단말실에 다수의 가사인격이 한꺼번에 소환되어 대부분 부상을 입었다. 이벤트 호라이즌은 그 와중에 가장 먼저 '치료비를 녀석에게 청구할 수 있을까?'라고 물었다. 해당 질의는 현재 아카이브 민원함에서 처리 대기 중이다.", "그녀는 아카이브 직원에게 '사건의 지평선'을 설명하던 중, 손바닥의 구체에 직원의 볼펜을 빨아들여 버렸다. 그녀는 진지하게 말했다. '돌려줄 수는 없어. 다만 이론상, 그 볼펜은 영원히 떨어지는 중이야.' 직원은 새 볼펜을 지급받았다."]}, "veil": {"illustrator": "", "basic": [["코드네임", "에코"], ["성별", "남성"], ["출신", "세우르 대륙 (고대 루미나 제국의 옛 중심지)"], ["생일", "불명"], ["종족", "인간"], ["신장", "183cm"], ["링크 기록", "링크 직후 손가락 튕기는 소리 한 번으로 단말실의 크기와 구조를 정확히 진술함."]], "profile": ["에코는 두 눈을 흰 붕대로 감고 왼팔이 있던 자리를 붉은 망토 아래 감춘 중년의 검사 가사인격이다. 시력을 잃었으나 소리의 반향으로 세상을 읽으며, 그 정확도는 눈으로 보는 것을 넘어선다. 그의 발도는 시선보다 빠르고, 칼을 거두고 숨을 고른 뒤 이어지는 다섯 번의 일섬은 범위 안의 모든 적을 한꺼번에 베어 낸다.", "그는 한때 발도술의 정점에 오른 천재였으나, 불의를 참지 못한 성정 탓에 아내를 잃었다고 짧게 말한다. 그 뒤로 오랜 복수의 길을 걸었고, 시력과 한쪽 팔도 그 길 위에서 잃었다. 지금의 그는 복수가 아닌 정의를 이야기하며, 그것이 무엇인지 여전히 묻고 있다고 한다."], "records": ["에코는 대기실에 들어설 때마다 손가락을 한 번 튕긴다. 그 소리만으로 누가 어디 앉아 있는지, 무엇을 들고 있는지까지 정확히 짚어 낸다. 한 직원이 몰래 간식을 숨기려다 '왼쪽 주머니. 포장지 소리가 크군'이라는 지적을 받았다. 그는 그 간식을 압수하지는 않았다.", "젊은 가사인격이 에코에게 정의란 무엇이냐고 물었다. 그는 오래 침묵하다가 답했다. '예전엔 베어야 할 것을 베는 것이라 생각했다. 지금은, 베지 않아도 될 것을 베지 않는 것까지 정의라고 생각한다.' 질문한 가사인격은 그 말을 수첩에 적어 두었다."]}, "yui": {"illustrator": "", "basic": [["코드네임", "서브테러"], ["성별", "여성형 (외형 기준)"], ["출신", "불명 (테오히 아카이브 내부로 추정)"], ["생일", "해당 없음"], ["종족", "가사인격체 (범용)"], ["신장", "168cm"], ["링크 기록", "수신자의 최초 링크와 동시에 현현. 이후 링크 해제 기록 없음."]], "profile": ["대부분의 인격과 다르게 정체가 뭔지 짐작조차 가지 않는다. 수면도 섭식도 없이 \"보호\"하는 데에 총력을 다하는데, 스스로는 이것을 의무로 여기는 듯 하다.\n이런 존재가 테오히에 있었던가?", "스스로의 판단기준이 인간과 동떨어졌다는 것을 종종 잊어먹는 듯 하다. 전투에 있어서는 든든하지만 무언가를 맡길 때면 위험한 징조가 눈에 띈다. 식량을 사람에게서 적출하겠다느니... "], "records": ["전투에 있어 폭력적인 진압이 자주 관찰되어, 주변의 인격들과 불화를 빚는 일이 잦다.\n이에 따라 면담을 실시하였으나, 제압과 살상 사이의 경계를 확실시하지 못하는 모습이 드러났다. 본인은 학습한 데이터 때문이라고 해명.\n그 데이터가 무엇인지에는 \"베틀로그\"라고 답했다. 아마 변명이겠지.", ""]}, "rone": {"illustrator": "", "basic": [["코드네임", "로네"], ["성별", "여성"], ["출신", "불명"]], "profile": ["로네는 방 밖으로 거의 나오지 않는 마녀 가사인격이다. 본업은 동인지 작가로, 마감이 다가오면 전장에서도 원고 뭉치를 끌어안고 있다. 싸울 때는 원고지를 던지는데, 종이가 터지며 잉크가 사방으로 튄다.", "본인은 그림 내용에 대해 묻는 것을 몹시 싫어한다. '어른용은 아니고… 아무튼 아직 안 돼요'라고만 하고 원고를 등 뒤로 숨긴다. 마감 직전에는 손이 평소보다 빨라진다."], "records": []}, "helena": {"illustrator": "", "basic": [["코드네임", "헬레나"], ["성별", "여성"], ["출신", "불명"]], "profile": ["헬레나는 긴 붉은 머리에 검은 로브를 입고, 챙 넓은 모자로 눈을 가린 마녀 가사인격이다. 그녀는 죽지 않는 몸이며, 그 대신 '혼염'이라는 불을 지니고 다닌다.", "혼염은 끝나지 않는 것을 끝내는 불이다. 그녀가 쓰러뜨린 자리에는 한동안 푸른 불이 남고, 그 불에 닿은 것은 다시 일어나지 못한다. 본인은 이 불을 쓸 때마다 짧게 인사를 한다."], "records": []}, "lucilia": {"illustrator": "", "basic": [["코드네임", "루실리아"], ["성별", "여성"], ["출신", "셀레스트 가문"]], "profile": ["루실리아 셀레스트는 몰락한 셀레스트 가문의 셋째 딸이다. 안젤리나의 동생이며, 평소에는 도서관 구석에서 조용히 책을 읽는다.", "방출계 마법의 대가로, 마력을 멀리 그리고 넓게 터뜨리는 데 능하다. 그녀의 폭발은 가장자리에서도 힘이 줄지 않는다. 말수는 적지만 빌려 간 책을 늦게 돌려주는 사람에게는 꼭 한마디 한다."], "records": []}, "parkgw": {"illustrator": "", "basic": [["코드네임", "엿장수"], ["성별", "남성"], ["출신", "불명"]], "profile": ["박규웅은 키 190cm의 엿장수 가사인격이다. 짙은 갈색 코트에 붉은 조끼를 입고, 목에 엿판을 걸고 다닌다. 그가 하는 말은 '엿.' 한마디뿐이다.", "싸울 때는 돌처럼 단단하고 길쭉한 엿가락으로 적을 때린다. 그가 '엿.'이라고 하면 이상하게도 적이 그쪽으로 끌려온다. 엿 맛은 좋다는 평이 많다."], "records": []}, "belkart": {"illustrator": "", "basic": [["코드네임", "벨카르트"], ["성별", "불명"], ["출신", "불명"]], "profile": ["벨카르트는 키 180cm, 창을 든 가사인격이다. 장벽을 세워 전장을 닫는 것이 이 가사인격의 방식이다.", "벨카르트가 서 있는 곳 옆의 동료는 마법 공격을 덜 받는다. 본인은 '닫힌 곳에서는 아무도 다치지 않는다'고 말한다."], "records": []}, "stalina": {"illustrator": "", "basic": [["코드네임", "슈탈리나"], ["성별", "여성"], ["출신", "불명"]], "profile": ["슈탈리나는 가짜 콧수염을 붙인 작은 소녀 가사인격이다. 스스로를 '지도자'라고 부른다.", "그녀는 직접 총을 쏘지 않는다. 손가락으로 가리키면 판 뒤에 늘어선 포대가 대신 쏜다. 목소리는 크지만 키가 작아서, 지시할 때는 늘 상자 위에 올라선다."], "records": []}, "weinst": {"illustrator": "", "basic": [["코드네임", "바인스트"], ["성별", "여성"], ["출신", "군인 가문"]], "profile": ["바인스트 폰 라인헤르츠는 군인 가문의 딸이자 그림자 중대의 젊은 지휘관이다. 장검과 권총을 함께 쓴다.", "매복을 좋아해서, 적이 아직 아무것도 모를 때 먼저 치는 것을 원칙으로 삼는다. 작전 회의에서는 지도를 오래 보고 짧게 말한다."], "records": []}, "iris": {"illustrator": "", "basic": [["코드네임", "도둑고양이"], ["성별", "여성"], ["출신", "어촌 마을"]], "profile": ["이리스는 어촌 마을에서 온 장난기 많은 고양이 수인 가사인격이다. '도둑고양이'라는 별명으로 불린다.", "그녀는 친하게 다가가서 상대의 경계를 푸는 데 능하다. 안아 주겠다며 다가오면 적은 저도 모르게 방어를 내려놓는다. 생선 이야기를 하면 귀가 쫑긋 선다."], "records": []}, "vesper": {"illustrator": "", "basic": [["코드네임", "베스퍼"], ["성별", "여성"], ["출신", "불명"]], "profile": ["베스퍼 민은 주황색 털에 파란 눈을 가진 작은 고양이 수인 가사인격이다. 평범한 티셔츠 차림에 늘 젤리 정령들이 붙어 있다.", "젤리 정령들은 그녀의 기분에 따라 모양이 바뀐다. 싸울 때는 젤리를 적에게 묻혀 움직임을 둔하게 만든다. 본인은 젤리가 끈적거린다고 투덜대지만 떼어 낼 생각은 없다."], "records": []}, "unneko": {"illustrator": "", "basic": [["코드네임", "언네코"], ["성별", "여성"], ["출신", "불명"]], "profile": ["언네코는 언데드 고양이 수인 가사인격이다. 작은 벌목용 전기톱을 들고 싸운다.", "전장 밖에서는 어린아이처럼 장난이 많다. 한 번 쓰러져도 '아직이야!' 하고 다시 일어나는데, 그 뒤로는 오히려 더 신이 나 있다."], "records": []}, "hakuren2": {"illustrator": "", "basic": [["코드네임", "무위"], ["성별", "여성"], ["출신", "기온키르 대륙"]], "profile": ["무위는 하쿠렌의 또 다른 일면이다. 은빛 긴 머리와 여우 귀, 꼬리는 같지만, 이쪽은 깃발도 들지 않는다.", "그녀는 그곳에 서 있을 뿐 아무것도 하지 않는다. 그런데도 주변의 적은 발이 느려지고, 일은 그녀에게 좋은 쪽으로 흘러간다. 적은 이상하게도 그녀를 노리지 않는다."], "records": []}, "ttutta": {"illustrator": "", "basic": [["코드네임", "뜌따"], ["성별", "불명"], ["출신", "불명"]], "profile": ["뜌따는 팽이를 다루는 진지한 가사인격이다. 던진 팽이는 그 자리에서 한동안 돌다가 손으로 돌아온다.", "팽이가 돌아오기 전에는 다음 팽이를 던지지 않는다는 원칙이 있다. 팽이 이야기를 할 때만 말이 길어진다."], "records": []}, "charming": {"illustrator": "", "basic": [["코드네임", "차르밍"], ["성별", "불명"], ["출신", "얼어붙은 대륙"]], "profile": ["차르밍은 얼어붙은 대륙에서 온 작은 떠돌이 상인 가사인격이다. 순진한 웃음을 짓지만 값을 매길 때는 양심이 없다.", "전장에 있는 동안에도 장부를 적으며, 그 비용은 꼬박꼬박 청구한다. 적을 쓰러뜨리면 '이것도 매출이에요~'라며 웃는다."], "records": []}, "_labels": {"basic": "기본정보", "exam": "종합검진", "profile": "개인 이력", "record": "기록"}};
 
@@ -25887,35 +26752,38 @@ window.BSL_DEV = true;
     // chapter 3 (rebuilt 12/4, 사용자 "3장은 임시로 만들었던 거라 갈아치워도 상관없어"): the capital and the pointing, opens once IM-10 is cleared. The boards made so far
     { ep: 3, after: "IM-10", cost: 18, first: { orb: 2400 }, coin: 3000, exp: 210, rec: "정예화 1 · Lv.30" },
     { ep: 3, cost: 18, first: { orb: 2400 }, coin: 3100, exp: 215, rec: "정예화 1 · Lv.32" },
+    { ep: 3, story: "C3-ST1:story", cost: 0, first: { orb: 0 }, coin: 0, exp: 0, rec: "" },   // (12/6) C3-ST1 약식 재판: story-only; opens the investigations A~D
+    { ep: 3, story: "C3-ST2:story", cost: 0, first: { orb: 0 }, coin: 0, exp: 0, rec: "", full: { orb: 600 } },   // (12/6) C3-ST2 살인 재판: open with A~D (going in without them is the short-evidence path); everything found pays "full" once
     { ep: 3, cost: 18, first: { orb: 2400 }, coin: 3200, exp: 220, rec: "정예화 1 · Lv.34" },   // C3-03 (12/5 draft): the court's courtyard (the sergeant)
     { ep: 3, cost: 18, first: { orb: 2400 }, coin: 3300, exp: 225, rec: "정예화 1 · Lv.36" },   // C3-04 (12/5 draft): the cathedral steps (the battery)
     { ep: 3, cost: 21, first: { orb: 2400 }, coin: 3400, exp: 230, rec: "정예화 1 · Lv.38" },   // C3-05 (12/5 draft): before the palace (the court mage)
+    { ep: 3, story: "C3-ST3:story", cost: 0, first: { orb: 0 }, coin: 0, exp: 0, rec: "", full: { orb: 900 } },   // (12/6) C3-ST3 본재판: three rounds, each with a battle in the emperor's memory (SIM-R1~R3)
     { ep: 3, cost: 21, first: { orb: 3000 }, coin: 3600, exp: 240, rec: "정예화 1 · Lv.40" },   // C3-06 (12/5 draft): the street rising (the red guard)
     // chapter 3 side operations (12/5): S3-1 hangs off C3-04 (where the battery first comes), S3-2 runs on from S3-1
     { ep: 3, cost: 18, first: { orb: 2400 }, coin: 3300, exp: 225, rec: "정예화 1 · Lv.37", branch: "C3-04", side: true },
     { ep: 3, cost: 21, first: { orb: 2400 }, coin: 3500, exp: 235, rec: "정예화 1 · Lv.40", branch: "S3-1", side: true },
-    // chapter 3 investigations (12/5): open together once C3-02 is cleared; a win files what was found in the murder trial's notebook (S.trial["C3-ST2"]), and the hint flag
-    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-02", inv: true,
+    // chapter 3 investigations (12/5; 12/6 they open after the summary trial C3-ST1, beside the murder trial): a win files what was found in the murder trial's notebook (S.trial["C3-ST2"]), and the hint flag
+    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-ST1", inv: true,
       evidence: { trial: "C3-ST2", give: [
         { id: "C2", need: "C2", name: "진열대 빵", text: "진열대에 남은 빵들은 노릇하다. 한 칸이 비어 있다." },
         { id: "C3", need: "C3", name: "화덕", text: "아직 미지근하다. 바닥에 빵 하나 크기의 빈 자리. 입구에 앞치마 끈 조각." },
         { id: "C4", need: "C4", name: "뒷방 바닥", text: "화덕 쪽으로 끌린 자국. 밀가루 위에 작은 짐승 발자국이 화덕까지 갔다가 문으로." }],
         hint: { flag: "hint:A", text: "재판에서 수상한 증언 한 줄에 표시가 붙습니다", test: (r) => !!r.foundT && Object.keys(r.foundT).length >= 3 && Math.max(...Object.values(r.foundT)) <= 90 } } },
     // IV-B 「분수 거리」: the reenactment, its squad fixed (the party as it was that morning)
-    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "고정 편성", branch: "C3-02", inv: true,
+    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "고정 편성", branch: "C3-ST1", inv: true,
       fixed: [["tao", 1, 33], ["yui", 1, 33], ["hiro", 1, 33], ["lilith", 1, 33], ["alpha", 1, 33], ["ayaki", 1, 33]],
       evidence: { trial: "C3-ST2", give: [
         { id: "C5", need: ["C5a", "C5b"], name: "분수에서 보이는 것", text: "분수 자리에서는 창 너머 진열대까지 보인다. 뒷방은 벽에 가려 안 보인다." },
         { id: "C8", need: "C8", name: "분수의 얼음", text: "분수는 밤새 얼어 있었다. 아침 일곱 시에 세탁부들이 깨기 전까지 물을 길을 수 없었다." }],
         hint: { flag: "hint:B", text: "재판에서 수상한 증언 한 줄에 표시가 붙습니다", test: (r) => r.stars === 3 && ["C5a", "C5b", "C8"].every((i) => (r.found || []).includes(i)) } } },
     // IV-C 「경찰 초소」: keep 시트러스 while the report book and the paws are looked at
-    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-02", inv: true,
+    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-ST1", inv: true,
       evidence: { trial: "C3-ST2", give: [
         { id: "C6", need: "C6", name: "신고 기록", text: "\"여섯 시 십 분, 분수에서 물을 긷다가 외지인 짐승이 진열대 빵을 물고 나가는 것을 봄. 빵집에 들어가 보니 주인이 쓰러져 있었음.\"" },
         { id: "C7", need: "C7", name: "시트러스의 앞발", text: "털이 그을렸고 재가 묻었다." }],
         hint: { flag: "hint:C", text: "재판에서 수상한 증언 한 줄에 표시가 붙습니다", test: (r) => r.escort === 3 && ["C6", "C7"].every((i) => (r.found || []).includes(i)) } } },
     // IV-D 「노인 찾기」: catch the old man in the market's back alleys
-    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-02", inv: true,
+    { ep: 3, cost: 12, first: { orb: 1200 }, coin: 2600, exp: 190, rec: "정예화 1 · Lv.33", branch: "C3-ST1", inv: true,
       evidence: { trial: "C3-ST2", give: [
         { id: "C9", name: "노인의 셈", text: "노인은 사흘 전 밤 폭풍 속에서 손가락을 접으며 다섯을 셌다(넘어온 사람 수). 넷과 자기." }],
         hint: { flag: "hint:D", text: "재판에서 수상한 증언 한 줄에 표시가 붙습니다", test: (r) => r.caughtT !== null && r.caughtT !== undefined && r.caughtT <= 58 } } },
@@ -28332,7 +29200,7 @@ window.BSL_DEV = true;
       const box = h("div", "lab-l"); el.appendChild(box);
       box.appendChild(h("div", "lab-h", `실험실<small class="en">LAB</small>`));
       box.appendChild(h("div", "lab-note", "실험 중인 판입니다. 그림과 수치는 임시입니다."));
-      TD.STAGES.forEach((s, i) => { if (!STAGE_META[i] || !STAGE_META[i].lab) return;
+      TD.STAGES.forEach((s, i) => { if (!STAGE_META[i] || !STAGE_META[i].lab || s.sim) return;   // a trial's battle (sim) is played from its story only
         const gt = s.goal && s.goal.text, parts = (s.desc || "").split(/(?<=[.!?])\s/), one = parts[0].length < 12 && parts[1] ? parts[0] + " " + parts[1] : parts[0];   // a very short first sentence takes the next one with it
         const row = h("div", "lab-r", `<div class="c en">${esc(s.code)}</div><div class="tx"><div class="n">${esc(s.name)}</div><div class="d">${esc(one)}</div>
           ${gt ? `<div class="g"><b class="w">이기는 법</b>${esc(gt.win || "")}</div><div class="g"><b class="l">지는 법</b>${esc(gt.lose || "")}</div>` : ""}</div>`);
@@ -30852,6 +31720,7 @@ window.BSL_DEV = true;
     }
     g.restore();
   }
+  window.__bslS = () => S;   // test hook: the live save (12/6 trial tests seed S.trial with it)
   window.__bslPlay = (key, o) => playStory(key, (r) => { window.__bslLast = r || {}; }, o || {});   // for checking a scene on its own (o.trial: as its stage would, keeping trial progress)
   /* the test build only (window.BSL_DEV, set by deploy_dev.sh): every story scene in a list, read in any order without playing the stage */
   if (window.BSL_DEV) {   /* test build: frames per second and the worst frame of the last second, bottom right */
@@ -30931,7 +31800,9 @@ window.BSL_DEV = true;
     const blankTR = () => ({ ev: [], flags: {}, solved: {}, cp: null });
     const TR = opt.trial ? ((S.trial = S.trial || {})[tkey] = (S.trial[tkey] || blankTR())) : blankTR();
     const trSave = () => { if (opt.trial) save(); };
-    { const sv = (script.find((q) => q && q.ver) || {}).ver; if (opt.trial && sv && TR.ver !== sv) Object.assign(TR, blankTR(), { ver: sv }); }
+    { const sv = (script.find((q) => q && q.ver) || {}).ver;   // a rewritten script starts its trial over; (12/6) what the investigations filed (evidence, hint flags) stays, and a notebook only they have touched (no ver yet) is kept whole
+      if (opt.trial && sv && TR.ver !== sv) { if (TR.ver === undefined && !TR.cp && !Object.keys(TR.solved || {}).length) TR.ver = sv;
+        else { const inv = (TR.ev || []).filter((e) => e.src === "inv"), hints = Object.keys(TR.flags || {}).filter((f) => /^hint:/.test(f)); Object.assign(TR, blankTR(), { ver: sv }); TR.ev.push(...inv); for (const f of hints) TR.flags[f] = 1; } } }
     if (opt.trial && TR.reset) { Object.assign(TR, blankTR()); delete TR.reset; trSave(); }   // { fresh: true } and seen through last time: this entry starts from the beginning (done and rewards stay)   // { ver: "…" }: a rewritten scene drops what was kept from its older version
     let ff = opt.trial && TR.cp && JSON.stringify(script).includes(`"checkpoint":"${TR.cp}"`) ? TR.cp : null;   // picking a trial up again: run quietly to the last checkpoint
     let testi = null;   // the testimony on screen: { T, hp, cur, el }
@@ -31011,7 +31882,7 @@ window.BSL_DEV = true;
       if (early) { stack.push({ list: [...(early.notYet || [{ mono: "(……아직은 아닌 것 같다.)" }]), { _testi: 1 }], i: 0 }); return next(); }
       // (12/6) a hit with need: the right line, but what proves it is not in the notebook (an investigation skipped or not finished): its short steps play
       // instead (they may end in an adjournment), nothing is solved and nothing is lost
-      const shortH = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId) && q.need && ![].concat(q.need).every(flagOn));
+      const shortH = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId) && q.need && ![].concat(q.need).every((x) => String(x).split("|").some(flagOn)));   // need: ["A|B", "C"] = (A or B) and C
       if (shortH) { stack.push({ list: [...(shortH.short || [{ mono: "(……이것만으로는 모자라.)" }]), { _testi: 1 }], i: 0 }); return next(); }
       const hit = (cur.hits || []).find((q) => [].concat(q.ev).includes(evId));
       if (hit) {
