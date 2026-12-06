@@ -27379,10 +27379,11 @@ window.BSL_ECON = (() => {
   const SIX_REC = [[0, 20], [0, 40], [1, 20], [1, 45], [2, 20], [2, 50]];
   const CN_COIN = [1700, 2800, 4100, 5700, 7500, 10000];
   function SUPPLY_META(site, tier) {
-    if (SUPPLY[site].tiers === 2) return tier === 1 ? { cost: 10, coin: 800, exp: 60, unlock: "BL-03", rec: [0, 45] } : { cost: 15, coin: 1500, exp: 90, unlock: "BL-05", rec: [1, 60] };
+    // (12/7) each step opens where the story's own stages reach its recommended level (it used to open in chapter 1 at E0 Lv.45, so a newcomer met a wall he could not climb)
+    if (SUPPLY[site].tiers === 2) return tier === 1 ? { cost: 10, coin: 800, exp: 60, unlock: "IM-01", rec: [0, 45] } : { cost: 15, coin: 1500, exp: 90, unlock: "C4-01", rec: [1, 60] };
     const k = tier - 1;
     return { cost: [10, 15, 20, 25, 30, 36][k], coin: SUPPLY[site].coin ? CN_COIN[k] : [600, 900, 1200, 1500, 1800, 2100][k], exp: [60, 90, 120, 150, 180, 220][k],
-      unlock: ["BL-02", "BL-03", "BL-05", "BL-06", "BL-07", "BL-07"][k], rec: SIX_REC[k] };
+      unlock: ["BL-05", "IM-01", "IM-10", "C4-01", "C4-10", "C4-10"][k], rec: SIX_REC[k] };
   }
   // the building materials by step: [frames, chance of one more], [girders, chance of one more]
   const BM_DROP = [[[2, 0.5], [0, 0]], [[4, 0.5], [0, 0]], [[4, 0.5], [0, 0.35]], [[5, 0.5], [1, 0]], [[6, 0.5], [1, 0.5]], [[6, 0.5], [2, 0.5]]];
@@ -27621,7 +27622,7 @@ window.BSL_DEV = true;
     : m.after ? (s) => ((s.stages[m.after] || {}).stars || 0) > 0
     : i === 0 ? () => true : (s) => ((s.stages[TD.STAGES[i - 1].code] || {}).stars || 0) > 0 }))
   // a stage already cleared on this save stays open whatever sits before it now (a story entry added later must not shut a stage behind it)
-  .map((m, i) => { const base = m.unlock; m.unlock = (s) => !window.__bslStrict || base(s) || ((s.stages[TD.STAGES[i].code] || {}).stars || 0) > 0; return m; });   // (12/6 밤) everything open, as before, unless window.__bslStrict is set before load (the newcomer test's harness): then the real order, cleared stages kept open
+  .map((m, i) => { const base = m.unlock; m.unlock = (s) => (window.BSL_DEV && !window.__bslStrict) || base(s) || ((s.stages[TD.STAGES[i].code] || {}).stars || 0) > 0; return m; });   // (12/7) all-open only on the test build (window.BSL_DEV); a build without it opens stages in story order. (12/6 밤) everything open, as before, unless window.__bslStrict is set before load (the newcomer test's harness): then the real order, cleared stages kept open
   // the main story's episodes: their names and their backdrops
   const EPISODES = { 1: { no: "01", t: "망자의 행진", en: "THE MARCH OF THE DEAD", art: "st_war" }, 2: { no: "02", t: "지옥 기계", en: "THE INFERNAL MACHINE", art: "st_lane" }, 3: { no: "03", t: "쏘지 않은 탄환", en: "THE UNFIRED BULLET", art: "st_parade" }, 4: { no: "04", t: "젖은 화약", en: "WET POWDER", art: "bg_c4_storm" } };   // chapter 3: a working title and a borrowed backdrop until its own is drawn
   const epArt = (n) => ART[(EPISODES[n] || EPISODES[1]).art] || ART.st_war || ART.bg;
@@ -30814,7 +30815,16 @@ window.BSL_DEV = true;
   const cleared = (code) => ((S.stages[code] || {}).stars || 0) > 0;
   const opsWith = (f) => Object.keys(S.ops).filter((id) => f(S.ops[id])).length;
   const MAIN_MIS = [
-    ...["BL-01", "BL-02", "BL-03", "BL-04", "BL-05", "BL-06", "BL-07"].map((c, i) => ({ id: "m_" + c, n: `작전 ${c}`, d: `${c} ${(TD.STAGES.find((q) => q.code === c) || {}).name || ""}를 클리어한다`, prog: () => cleared(c) ? 1 : 0, goal: 1, rw: i === 6 ? [["orb", 1200], ["rush", 2]] : [["orb", 300], ["perm", 1]], go: () => go("ops") })),
+    // (12/7) the main story's stages pay out operation records as well: both newcomer testers stalled at BL-06 under-levelled, and before the base opens
+    // (after BL-07) records came only from drops, dailies and sweeps. Aim: four main operators near the stage's level when they first reach it.
+    ...[["BL-01", [["rec1", 3]]], ["BL-01B", [["rec1", 2]]], ["BL-02", [["rec1", 4]]], ["BL-02B", [["rec1", 2]]], ["BL-03", [["rec2", 3]]], ["BL-03B", [["rec2", 2]]],
+      ["BL-04", [["rec2", 4]]], ["BL-04B", [["rec2", 2]]], ["BL-05", [["rec2", 5]]], ["BL-06", [["rec3", 3]]], ["BL-07", [["rec3", 4]]]].map(([c, recs]) => ({ id: "m_" + c, n: `작전 ${c}`,
+      d: `${c} ${(TD.STAGES.find((q) => q.code === c) || {}).name || ""}를 클리어한다`, prog: () => cleared(c) ? 1 : 0, goal: 1,
+      rw: [...recs, ...(c === "BL-07" ? [["orb", 1200], ["rush", 2]] : /B$/.test(c) ? [] : [["orb", 300], ["perm", 1]])], go: () => go("ops") })),
+    // and a short training ladder, each step paying for most of the next
+    { id: "m_lv10", n: "첫 훈련", d: "가사인격 1명을 레벨 10까지 올린다", prog: () => opsWith((o) => o.elite > 0 || o.lvl >= 10), goal: 1, rw: [["rec1", 5]], go: () => go("roster") },
+    { id: "m_lv10x4", n: "분대 훈련", d: "가사인격 4명을 레벨 10까지 올린다", prog: () => opsWith((o) => o.elite > 0 || o.lvl >= 10), goal: 4, rw: [["rec2", 5]], go: () => go("roster") },
+    { id: "m_lv20x4", n: "분대 강화", d: "가사인격 4명을 레벨 20까지 올린다", prog: () => opsWith((o) => o.elite > 0 || o.lvl >= 20), goal: 4, rw: [["rec3", 3]], go: () => go("roster") },
     { id: "m_lv30", n: "첫 성장", d: "가사인격 1명을 레벨 30까지 올린다", prog: () => opsWith((o) => o.elite > 0 || o.lvl >= 30), goal: 1, rw: [["rec2", 5]], go: () => go("roster") },
     { id: "m_e1", n: "첫 정예화", d: "가사인격 1명을 정예화 1 한다", prog: () => opsWith((o) => o.elite >= 1), goal: 1, rw: [["orb", 600], ["bm1", 4]], go: () => go("roster") },
     { id: "m_e1x3", n: "정예 분대", d: "가사인격 3명을 정예화 1 한다", prog: () => opsWith((o) => o.elite >= 1), goal: 3, rw: [["orb", 900]], go: () => go("roster") },
