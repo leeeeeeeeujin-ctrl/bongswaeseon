@@ -6010,70 +6010,70 @@ window.BGM = (() => {
   const PRE = (lane, type, adv, until) => [0, type, lane, 1, 0, { pre: { adv, until } }];
   const FARM = {
     AM: { n: "탄약 집적소", map: "am", tiers: [
-      { mul: { hp: 0.81, atk: 0.77, def: 0.9 }, startCost: 6, waves: [[3, "dog", 1, 3, 1], [5, "dog", 2, 3, 1], [12, "drone", 0, 2, 3], [16, "drone", 3, 2, 3], [22, "soldier", 1, 3, 2.5], [24, "soldier", 2, 3, 2.5],
+      { mul: { hp: 0.203, atk: 0.193, def: 0.9 }, startCost: 6, waves: [[3, "dog", 1, 3, 1], [5, "dog", 2, 3, 1], [12, "drone", 0, 2, 3], [16, "drone", 3, 2, 3], [22, "soldier", 1, 3, 2.5], [24, "soldier", 2, 3, 2.5],
         [34, "drone", 0, 3, 2], [36, "drone", 3, 3, 2], [44, "dog", 1, 4, 0.8], [46, "dog", 2, 4, 0.8], [54, "airship", 0, 1, 0, { drops: [[[5, 3], "soldier", 2]] }], [62, "drone", 3, 4, 1.5], [64, "drone", 0, 4, 1.5],
         [72, "hexer", 1, 2, 3], [74, "hexer", 2, 2, 3], [84, "drone", 0, 5, 1.2], [86, "drone", 3, 5, 1.2], [92, "dog", 1, 5, 0.7], [94, "dog", 2, 5, 0.7]],
         desc: "버려진 탄약 집적소. 선봉·저격 칩이 남아 있습니다. 시작 코스트가 적은데 사냥개가 일찍 달려오고, 구석의 두 입구로는 드론이 계속 넘어옵니다.", lose: "선봉으로 코스트를 벌고, 고지대마다 저격을 세워 드론을 떨어뜨리세요." },
-      { mul: { hp: 0.75, atk: 0.62, def: 1.15 }, startCost: 6, waves: [[3, "dog", 1, 4, 0.9], [4, "dog", 2, 4, 0.9], [10, "drone", 0, 3, 2], [12, "drone", 3, 3, 2], [20, "soldier", 1, 4, 2], [22, "soldier", 2, 4, 2],
+      { mul: { hp: 0.3, atk: 0.248, def: 1.15 }, startCost: 6, waves: [[3, "dog", 1, 4, 0.9], [4, "dog", 2, 4, 0.9], [10, "drone", 0, 3, 2], [12, "drone", 3, 3, 2], [20, "soldier", 1, 4, 2], [22, "soldier", 2, 4, 2],
         [30, "airship", 0, 1, 0, { drops: [[[5, 3], "shield", 1], [[7, 2], "soldier", 1]] }], [34, "drone", 3, 4, 1.5], [40, "dog", 1, 5, 0.7], [42, "dog", 2, 5, 0.7], [50, "airship", 3, 1, 0, { drops: [[[5, 3], "shield", 1], [[7, 4], "soldier", 1]] }],
         [56, "drone", 0, 5, 1.2], [58, "drone", 3, 5, 1.2], [66, "hexer", 1, 3, 2.5], [68, "hexer", 2, 3, 2.5], [76, "airship", 0, 1, 0, { drops: [[[5, 3], "heavy", 1]] }], [82, "drone", 0, 6, 1], [84, "drone", 3, 6, 1],
         [90, "dog", 1, 6, 0.6], [92, "dog", 2, 6, 0.6], [100, "airship", 3, 1, 0, { drops: [[[7, 2], "shield", 1], [[7, 4], "shield", 1]] }]],
         desc: "탄약 집적소 깊은 곳. 선봉·저격 칩 팩이 보관되어 있습니다. 비행선이 방패병과 척탄병을 길 한가운데 내려놓습니다.", lose: "비행선은 내리기 전에 저격 여럿으로 떨어뜨려야 합니다. 선봉으로 코스트를 일찍 확보하세요." } ] },
     FH: { n: "야전 병원", map: "fh", tiers: [
-      { mul: { hp: 0.45, atk: 1.12, def: 0.9 }, deployLimit: 7, waves: [[4, "soldier", 0, 3, 2.5], [6, "soldier", 1, 3, 2.5], [16, "hexer", 0, 2, 3], [18, "hexer", 1, 2, 3], [28, "hound", 0, 2, 2], [30, "hound", 1, 2, 2],
+      { mul: { hp: 0.203, atk: 0.504, def: 0.9 }, deployLimit: 7, waves: [[4, "soldier", 0, 3, 2.5], [6, "soldier", 1, 3, 2.5], [16, "hexer", 0, 2, 3], [18, "hexer", 1, 2, 3], [28, "hound", 0, 2, 2], [30, "hound", 1, 2, 2],
         [40, "shooter", 0, 3, 2], [42, "shooter", 1, 3, 2], [52, "heavy", 0], [54, "soldier", 1, 4, 2], [64, "hexer", 0, 3, 2], [66, "hexer", 1, 3, 2], [76, "hound", 0, 3, 1.5], [78, "heavy", 1], [88, "shooter", 0, 4, 1.5], [90, "shooter", 1, 4, 1.5]],
         desc: "무너진 야전 병원. 중장·의무 칩이 남아 있습니다. 서 있을 고지대가 거의 없는 두 복도로, 척후병과 엽총수가 멀리서 쏘며 다가옵니다.", lose: "두 복도 모두 중장으로 막고, 의무로 버티게 하세요. 고지대는 세 칸뿐입니다." },
-      { mul: { hp: 0.83, atk: 0.97, def: 1.15 }, deployLimit: 7, waves: [[4, "hound", 0, 2, 2], [5, "hound", 1, 2, 2], [12, "hexer", 0, 3, 2.5], [14, "hexer", 1, 3, 2.5], [24, "heavy", 0], [26, "shooter", 1, 4, 1.6],
+      { mul: { hp: 0.274, atk: 0.32, def: 1.15 }, deployLimit: 7, waves: [[4, "hound", 0, 2, 2], [5, "hound", 1, 2, 2], [12, "hexer", 0, 3, 2.5], [14, "hexer", 1, 3, 2.5], [24, "heavy", 0], [26, "shooter", 1, 4, 1.6],
         [36, "hound", 0, 3, 1.4], [38, "hound", 1, 3, 1.4], [48, "shooter", 0, 4, 1.4], [50, "heavy", 1], [60, "hexer", 0, 4, 1.8], [62, "hexer", 1, 4, 1.8], [72, "heavy", 0], [74, "heavy", 1],
         [82, "hound", 0, 4, 1.2], [84, "hound", 1, 4, 1.2], [94, "shooter", 0, 5, 1.2], [96, "shooter", 1, 5, 1.2]],
         desc: "야전 병원 지하 창고. 중장·의무 칩 팩이 보관되어 있습니다. 흉갑기병과 척탄병이 복도를 밀고, 뒤에서는 총탄이 쏟아집니다.", lose: "막는 중장이 버티지 못하면 끝입니다. 의무를 둘 이상, 중장을 두 복도에 하나씩." } ] },
     CB: { n: "기병 막사", map: "cb", tiers: [
-      { mul: { hp: 1.44, atk: 1.36, def: 0.9 }, waves: [[4, "rebel", 0, 4, 0.8], [6, "rebel", 2, 4, 0.8], [14, "scout", 1, 3, 1], [22, "hound", 0, 2, 2], [24, "hound", 2, 2, 2], [32, "rebel", 1, 6, 0.6],
+      { mul: { hp: 0.893, atk: 0.843, def: 0.9 }, waves: [[4, "rebel", 0, 4, 0.8], [6, "rebel", 2, 4, 0.8], [14, "scout", 1, 3, 1], [22, "hound", 0, 2, 2], [24, "hound", 2, 2, 2], [32, "rebel", 1, 6, 0.6],
         [40, "scout", 0, 3, 0.8], [42, "scout", 2, 3, 0.8], [50, "hound", 1, 3, 1.5], [58, "rebel", 0, 6, 0.5], [60, "rebel", 2, 6, 0.5], [70, "hound", 0, 3, 1.2], [72, "hound", 2, 3, 1.2], [82, "scout", 1, 5, 0.6]],
         desc: "텅 빈 기병 막사. 근위·특수 칩이 남아 있습니다. 고지대가 두 칸뿐인 맨땅 마당으로, 기병과 농민 무리가 세 입구에서 몰려옵니다.", lose: "땅 위에서 직접 베어 낼 근위가 필요합니다. 빠른 척후기병은 입구 가까이서 끊으세요." },
-      { mul: { hp: 1.59, atk: 1.43, def: 1.15 }, waves: [[3, "scout", 0, 3, 0.8], [4, "scout", 2, 3, 0.8], [10, "hound", 1, 3, 1.5], [18, "rebel", 0, 6, 0.5], [20, "rebel", 2, 6, 0.5], [30, "hound", 0, 3, 1.2], [32, "hound", 2, 3, 1.2],
+      { mul: { hp: 0.636, atk: 0.572, def: 1.15 }, waves: [[3, "scout", 0, 3, 0.8], [4, "scout", 2, 3, 0.8], [10, "hound", 1, 3, 1.5], [18, "rebel", 0, 6, 0.5], [20, "rebel", 2, 6, 0.5], [30, "hound", 0, 3, 1.2], [32, "hound", 2, 3, 1.2],
         [42, "scout", 1, 5, 0.6], [50, "heavy", 1], [52, "rebel", 0, 8, 0.4], [54, "rebel", 2, 8, 0.4], [64, "hound", 0, 4, 1], [66, "hound", 2, 4, 1], [76, "scout", 0, 4, 0.6], [78, "scout", 2, 4, 0.6], [86, "hound", 1, 5, 0.9]],
         desc: "기병 막사의 마구간. 근위·특수 칩 팩이 보관되어 있습니다. 흉갑기병이 쉼 없이 돌격합니다.", lose: "흉갑기병은 단단하고 빠릅니다. 근위를 여럿, 저지가 높은 자리부터." } ] },
     AR: { n: "기록 보관소", map: "ar", tiers: [
-      { mul: { hp: 0.63, atk: 0.59, def: 1 }, waves: [[4, "shield", 0, 2, 3], [6, "dog", 1, 3, 1], [16, "heavy", 0], [20, "dog", 1, 4, 0.8], [28, "shield", 1, 2, 3], [34, "scout", 0, 3, 0.8],
+      { mul: { hp: 0.315, atk: 0.295, def: 1 }, waves: [[4, "shield", 0, 2, 3], [6, "dog", 1, 3, 1], [16, "heavy", 0], [20, "dog", 1, 4, 0.8], [28, "shield", 1, 2, 3], [34, "scout", 0, 3, 0.8],
         [44, "heavy", 1], [46, "shield", 0, 2, 2.5], [56, "dog", 0, 5, 0.7], [58, "scout", 1, 4, 0.7], [68, "heavy", 0], [70, "heavy", 1], [80, "dog", 0, 5, 0.6], [82, "dog", 1, 5, 0.6]],
         desc: "불탄 기록 보관소. 술사·보조 칩이 남아 있습니다. 칼이 잘 들지 않는 방패병과 척탄병 사이로 사냥개가 내달립니다.", lose: "방패병과 척탄병은 술사의 마법으로, 사냥개와 척후기병은 감속자로 늦춰 잡으세요." },
-      { mul: { hp: 0.94, atk: 0.81, def: 1.2 }, waves: [[4, "shield", 0, 2, 3], [6, "dog", 1, 3, 1], [16, "shield", 1, 2, 3], [22, "dog", 0, 3, 0.8], [30, "heavy", 0], [34, "scout", 1, 3, 0.7], [42, "heavy", 1], [44, "shield", 0, 2, 2.5],
+      { mul: { hp: 0.423, atk: 0.365, def: 1.2 }, waves: [[4, "shield", 0, 2, 3], [6, "dog", 1, 3, 1], [16, "shield", 1, 2, 3], [22, "dog", 0, 3, 0.8], [30, "heavy", 0], [34, "scout", 1, 3, 0.7], [42, "heavy", 1], [44, "shield", 0, 2, 2.5],
         [54, "dog", 0, 4, 0.6], [56, "dog", 1, 4, 0.6], [64, "heavy", 0], [66, "shield", 1, 3, 2], [76, "scout", 0, 4, 0.6], [78, "scout", 1, 4, 0.6], [86, "heavy", 0], [87, "heavy", 1], [92, "dog", 0, 5, 0.5], [94, "dog", 1, 5, 0.5]],
         desc: "기록 보관소 서고. 술사·보조 칩 팩이 보관되어 있습니다. 척탄병이 둘씩, 그 사이로 발 빠른 것들이 섞여 옵니다.", lose: "물리 공격은 거의 통하지 않습니다. 술사를 여럿, 감속자로 시간을 버세요." } ] },
     BM: { n: "자재 야적장", tiers: [
-      { map: "bm1", mul: { hp: 1.0, atk: 1.1, def: 0.5 }, waves: [[4, "strag", 0, 4, 0.9], [6, "strag", 1, 4, 0.9], [16, "soldier", 0, 2, 3], [24, "strag", 1, 6, 0.6], [32, "soldier", 1, 3, 2], [40, "strag", 0, 6, 0.5], [44, "hexer", 1, 1], [52, "strag", 0, 6, 0.5], [54, "strag", 1, 6, 0.5]],
+      { map: "bm1", mul: { hp: 0.92, atk: 1.01, def: 0.5 }, waves: [[4, "strag", 0, 4, 0.9], [6, "strag", 1, 4, 0.9], [16, "soldier", 0, 2, 3], [24, "strag", 1, 6, 0.6], [32, "soldier", 1, 3, 2], [40, "strag", 0, 6, 0.5], [44, "hexer", 1, 1], [52, "strag", 0, 6, 0.5], [54, "strag", 1, 6, 0.5]],
         desc: "자재 야적장 입구. 보강 자재가 쌓여 있습니다. 낙오병이 무더기로 넘어옵니다.", lose: "여럿을 한꺼번에 때리는 공격으로 쓸어 내세요." },
-      { map: "bm1", mul: { hp: 1.65, atk: 1.76, def: 0.8 }, waves: [[4, "strag", 0, 5, 0.7], [6, "strag", 1, 5, 0.7], [14, "soldier", 0, 3, 2], [22, "hexer", 1, 2, 3], [28, "strag", 0, 8, 0.5], [30, "strag", 1, 8, 0.5], [40, "heavy", 0], [46, "soldier", 1, 4, 1.6], [56, "strag", 0, 8, 0.4], [58, "strag", 1, 8, 0.4], [64, "soldier", 0, 3, 1.5]],
+      { map: "bm1", mul: { hp: 0.495, atk: 0.528, def: 0.8 }, waves: [[4, "strag", 0, 5, 0.7], [6, "strag", 1, 5, 0.7], [14, "soldier", 0, 3, 2], [22, "hexer", 1, 2, 3], [28, "strag", 0, 8, 0.5], [30, "strag", 1, 8, 0.5], [40, "heavy", 0], [46, "soldier", 1, 4, 1.6], [56, "strag", 0, 8, 0.4], [58, "strag", 1, 8, 0.4], [64, "soldier", 0, 3, 1.5]],
         desc: "자재 야적장 입구. 보강 자재가 쌓여 있습니다. 낙오병 무리 뒤로 척탄병이 따라옵니다.", lose: "척탄병은 술사의 마법으로." },
-      { map: "bm2", mul: { hp: 0.63, atk: 0.63, def: 1.0 }, waves: [[4, "strag", 0, 6, 0.6], [5, "strag", 2, 6, 0.6], [12, "soldier", 1, 4, 1.8], [22, "drone", 1, 2, 2], [26, "heavy", 0], [30, "strag", 2, 8, 0.4], [40, "hexer", 1, 3, 2], [48, "strag", 0, 8, 0.4], [50, "strag", 2, 8, 0.4], [58, "heavy", 2], [62, "soldier", 1, 5, 1.4], [72, "strag", 1, 10, 0.35]],
+      { map: "bm2", mul: { hp: 0.491, atk: 0.491, def: 1.0 }, waves: [[4, "strag", 0, 6, 0.6], [5, "strag", 2, 6, 0.6], [12, "soldier", 1, 4, 1.8], [22, "drone", 1, 2, 2], [26, "heavy", 0], [30, "strag", 2, 8, 0.4], [40, "hexer", 1, 3, 2], [48, "strag", 0, 8, 0.4], [50, "strag", 2, 8, 0.4], [58, "heavy", 2], [62, "soldier", 1, 5, 1.4], [72, "strag", 1, 10, 0.35]],
         desc: "크레인 구역. 보강 자재와 강화 골조가 섞여 있습니다. 세 입구 앞은 진창이라 설 수 없습니다.", lose: "세 갈래가 모이는 가운데를 두텁게 막으세요." },
-      { map: "bm2", mul: { hp: 0.55, atk: 0.48, def: 1.1 }, waves: [[3, "strag", 0, 8, 0.5], [4, "strag", 2, 8, 0.5], [12, "soldier", 1, 5, 1.5], [20, "heavy", 0], [22, "heavy", 2], [30, "drone", 1, 3, 1.5], [36, "strag", 1, 10, 0.35], [44, "hexer", 0, 3, 2], [46, "hexer", 2, 3, 2], [56, "heavy", 1], [58, "soldier", 0, 5, 1.2], [60, "soldier", 2, 5, 1.2], [70, "strag", 0, 10, 0.3], [72, "strag", 2, 10, 0.3]],
+      { map: "bm2", mul: { hp: 0.424, atk: 0.37, def: 1.1 }, waves: [[3, "strag", 0, 8, 0.5], [4, "strag", 2, 8, 0.5], [12, "soldier", 1, 5, 1.5], [20, "heavy", 0], [22, "heavy", 2], [30, "drone", 1, 3, 1.5], [36, "strag", 1, 10, 0.35], [44, "hexer", 0, 3, 2], [46, "hexer", 2, 3, 2], [56, "heavy", 1], [58, "soldier", 0, 5, 1.2], [60, "soldier", 2, 5, 1.2], [70, "strag", 0, 10, 0.3], [72, "strag", 2, 10, 0.3]],
         desc: "크레인 구역. 강화 골조가 쌓여 있습니다. 척탄병이 양쪽 입구에서 동시에 들어옵니다.", lose: "척탄병 둘을 동시에 받을 술사가 필요합니다." },
-      { map: "bm3", mul: { hp: 0.71, atk: 0.57, def: 1.2 }, waves: [[3, "strag", 0, 8, 0.45], [4, "strag", 2, 8, 0.45], [10, "soldier", 1, 5, 1.4], [18, "drone", 1, 2, 2, { land: [8, 3], drop: "shield" }], [24, "heavy", 0], [26, "heavy", 2], [34, "strag", 1, 12, 0.3],
+      { map: "bm3", mul: { hp: 0.391, atk: 0.314, def: 1.2 }, waves: [[3, "strag", 0, 8, 0.45], [4, "strag", 2, 8, 0.45], [10, "soldier", 1, 5, 1.4], [18, "drone", 1, 2, 2, { land: [8, 3], drop: "shield" }], [24, "heavy", 0], [26, "heavy", 2], [34, "strag", 1, 12, 0.3],
         [42, "hexer", 0, 3, 1.8], [44, "hexer", 2, 3, 1.8], [52, "drone", 1, 2, 2, { land: [8, 3], drop: "heavy" }], [58, "soldier", 0, 6, 1.1], [60, "soldier", 2, 6, 1.1], [70, "heavy", 1], [72, "strag", 0, 12, 0.28], [74, "strag", 2, 12, 0.28]],
         desc: "철골 더미 안쪽. 강화 골조가 많이 남아 있습니다. 드론이 야적장 한복판에 병력을 내려놓습니다.", lose: "가운데 착지 지점 곁을 먼저 차지해 두세요." },
-      { map: "bm3", mul: { hp: 0.93, atk: 0.65, def: 1.35 }, waves: [[3, "strag", 0, 10, 0.4], [4, "strag", 2, 10, 0.4], [10, "soldier", 1, 6, 1.2], [16, "drone", 1, 3, 1.5, { land: [8, 3], drop: "shield" }], [22, "heavy", 0], [24, "heavy", 2], [30, "hound", 1, 4, 1], [36, "strag", 1, 14, 0.25],
+      { map: "bm3", mul: { hp: 0.279, atk: 0.195, def: 1.35 }, waves: [[3, "strag", 0, 10, 0.4], [4, "strag", 2, 10, 0.4], [10, "soldier", 1, 6, 1.2], [16, "drone", 1, 3, 1.5, { land: [8, 3], drop: "shield" }], [22, "heavy", 0], [24, "heavy", 2], [30, "hound", 1, 4, 1], [36, "strag", 1, 14, 0.25],
         [44, "hexer", 0, 4, 1.5], [46, "hexer", 2, 4, 1.5], [52, "drone", 1, 3, 1.5, { land: [8, 3], drop: "heavy" }], [60, "heavy", 0], [61, "heavy", 2], [64, "soldier", 1, 8, 0.9], [74, "strag", 0, 14, 0.25], [76, "strag", 2, 14, 0.25], [80, "heavy", 1]],
         desc: "철골 더미 안쪽 깊은 곳. 강화 골조가 가장 많이 남아 있습니다. 척탄병이 셋, 하늘에서도 내려옵니다.", lose: "척탄병이 몰리기 전에 낙오병 무리를 범위 공격으로 정리하세요." } ] },
     CN: { n: "무너진 환전소", tiers: [
-      { map: "cn3", mul: { hp: 0.5, atk: 0.55, def: 0.45 }, waves: [PRE(1, "shield", 4, 22), ...LANES(4, "soldier", [0, 2], 2, 3), [16, "shield", 1, 1], ...LANES(26, "soldier", [0, 1, 2], 2, 2.5), [36, "heavy", 0], DROP(42, 2, 3, "soldier"), ...LANES(48, "shield", [1, 2], 1),
+      { map: "cn3", mul: { hp: 0.21, atk: 0.231, def: 0.45 }, waves: [PRE(1, "shield", 4, 22), ...LANES(4, "soldier", [0, 2], 2, 3), [16, "shield", 1, 1], ...LANES(26, "soldier", [0, 1, 2], 2, 2.5), [36, "heavy", 0], DROP(42, 2, 3, "soldier"), ...LANES(48, "shield", [1, 2], 1),
         [58, "heavy", 2], DROP(62, 0, 3, "soldier"), ...LANES(68, "soldier", [0, 1, 2], 3, 2)],
         desc: "무너진 환전소의 금고 복도. 주화가 흩어져 있습니다. 세 줄의 복도 끝마다 방어 지점이 있고, 칸마다 근거리·원거리 누구든 설 수 있습니다.", lose: "줄마다 막을 자리를 하나씩. 척탄병과 방패병은 술사의 마법으로." },
-      { map: "cn3", mul: { hp: 0.55, atk: 0.6, def: 0.75 }, waves: [PRE(1, "heavy", 4, 24), ...LANES(4, "soldier", [0, 2], 2, 2.5), [14, "shield", 1], DROP(22, 0, 3, "soldier"), ...LANES(28, "shield", [0, 2], 1, 3), [38, "heavy", 0],
+      { map: "cn3", mul: { hp: 0.275, atk: 0.3, def: 0.75 }, waves: [PRE(1, "heavy", 4, 24), ...LANES(4, "soldier", [0, 2], 2, 2.5), [14, "shield", 1], DROP(22, 0, 3, "soldier"), ...LANES(28, "shield", [0, 2], 1, 3), [38, "heavy", 0],
         DROP(42, 2, 3, "soldier"), DROP(44, 1, 3, "soldier"), ...LANES(50, "soldier", [0, 1, 2], 3, 1.8), [60, "heavy", 2], DROP(66, 1, 2, "shield"), ...LANES(72, "shield", [0, 1, 2], 1), [80, "heavy", 1]],
         desc: "무너진 환전소의 금고 복도. 주화가 흩어져 있습니다. 척탄병이 시작부터 복도에 서 있습니다.", lose: "처음부터 서 있는 척탄병이 움직이기 전에 술사를 깔아 두세요." },
-      { map: "cn5", deployLimit: 9, mul: { hp: 0.75, atk: 0.75, def: 1.0 }, waves: [PRE(2, "heavy", 4, 30), ...LANES(4, "soldier", [1, 3], 2, 3), [14, "shield", 2], ...LANES(24, "soldier", [0, 4], 2, 3), DROP(30, 2, 3, "soldier"), ...LANES(38, "shield", [1, 3], 1),
+      { map: "cn5", deployLimit: 9, mul: { hp: 0.128, atk: 0.128, def: 1.0 }, waves: [PRE(2, "heavy", 4, 30), ...LANES(4, "soldier", [1, 3], 2, 3), [14, "shield", 2], ...LANES(24, "soldier", [0, 4], 2, 3), DROP(30, 2, 3, "soldier"), ...LANES(38, "shield", [1, 3], 1),
         [46, "heavy", 0], [48, "heavy", 4], DROP(52, 1, 2, "soldier"), DROP(54, 3, 2, "soldier"), ...LANES(60, "soldier", [0, 1, 2, 3, 4], 2, 2), [72, "heavy", 2], DROP(76, 0, 3, "heavy"), ...LANES(84, "shield", [0, 2, 4], 1), ...LANES(90, "soldier", [1, 3], 3, 1.5)],
         desc: "환전소 대금고. 주화가 쌓여 있습니다. 다섯 줄의 복도 끝마다 방어 지점이 있습니다.", lose: "가운데 줄부터 막고, 원거리를 줄 사이에 세워 두 줄을 함께 보게 하세요." },
-      { map: "cn5", deployLimit: 9, mul: { hp: 0.38, atk: 0.35, def: 1.1 }, waves: [PRE(2, "heavy", 4, 26), PRE(0, "shield", 5, 34), ...LANES(4, "soldier", [1, 3], 2, 2.5), [12, "shield", 2, 1], DROP(20, 2, 2, "soldier"), ...LANES(26, "shield", [0, 4], 1), ...LANES(32, "soldier", [1, 3], 2, 2),
+      { map: "cn5", deployLimit: 9, mul: { hp: 0.076, atk: 0.07, def: 1.1 }, waves: [PRE(2, "heavy", 4, 26), PRE(0, "shield", 5, 34), ...LANES(4, "soldier", [1, 3], 2, 2.5), [12, "shield", 2, 1], DROP(20, 2, 2, "soldier"), ...LANES(26, "shield", [0, 4], 1), ...LANES(32, "soldier", [1, 3], 2, 2),
         DROP(40, 1, 3, "shield"), DROP(42, 3, 3, "shield"), ...LANES(48, "heavy", [0, 4], 1), ...LANES(56, "soldier", [0, 1, 2, 3, 4], 2, 1.6), DROP(64, 2, 2, "heavy"), ...LANES(70, "shield", [1, 3], 2, 2), ...LANES(80, "heavy", [0, 2, 4], 1), ...LANES(88, "soldier", [0, 4], 3, 1.2)],
         desc: "환전소 대금고 안쪽. 주화가 많이 쌓여 있습니다. 척탄병이 시작부터 복도를 막고 있고, 드론이 방어 지점 코앞에 병력을 내립니다.", lose: "방어 지점 바로 앞 칸을 비워 두지 마세요. 착륙한 적은 거기서 바로 걸어 들어옵니다." },
-      { map: "cn7", deployLimit: 10, mul: { hp: 0.81, atk: 0.72, def: 1.2 }, waves: [PRE(3, "heavy", 4, 30), ...LANES(4, "soldier", [2, 4], 2, 3), [12, "shield", 3], ...LANES(22, "soldier", [1, 5], 2, 2.5), DROP(28, 3, 2, "shield"), ...LANES(36, "shield", [2, 4], 1),
+      { map: "cn7", deployLimit: 10, mul: { hp: 0.162, atk: 0.144, def: 1.2 }, waves: [PRE(3, "heavy", 4, 30), ...LANES(4, "soldier", [2, 4], 2, 3), [12, "shield", 3], ...LANES(22, "soldier", [1, 5], 2, 2.5), DROP(28, 3, 2, "shield"), ...LANES(36, "shield", [2, 4], 1),
         ...LANES(44, "soldier", [0, 6], 2, 2.5), ...LANES(50, "heavy", [1, 5], 1), DROP(56, 2, 2, "soldier"), DROP(58, 4, 2, "soldier"), ...LANES(64, "soldier", [0, 1, 2, 3, 4, 5, 6], 2, 1.8), ...LANES(76, "heavy", [0, 3, 6], 1),
         DROP(82, 1, 2, "heavy"), DROP(84, 5, 2, "heavy"), ...LANES(92, "shield", [1, 2, 4, 5], 1), ...LANES(98, "soldier", [0, 3, 6], 3, 1.4)],
         desc: "환전소 지하 금고. 주화가 가득합니다. 일곱 줄의 복도 끝마다 방어 지점이 있습니다.", lose: "줄 사이 칸의 원거리 하나가 세 줄을 봅니다. 근거리는 척탄병이 나오는 줄부터." },
-      { map: "cn7", deployLimit: 10, mul: { hp: 0.88, atk: 0.76, def: 1.35 }, waves: [PRE(3, "heavy", 4, 26), PRE(1, "shield", 5, 36), PRE(5, "shield", 5, 36), ...LANES(4, "soldier", [2, 4], 3, 2.5), [12, "heavy", 3], ...LANES(20, "soldier", [1, 5], 2, 2.2), DROP(26, 3, 2, "heavy"),
+      { map: "cn7", deployLimit: 10, mul: { hp: 0.106, atk: 0.0912, def: 1.35 }, waves: [PRE(3, "heavy", 4, 26), PRE(1, "shield", 5, 36), PRE(5, "shield", 5, 36), ...LANES(4, "soldier", [2, 4], 3, 2.5), [12, "heavy", 3], ...LANES(20, "soldier", [1, 5], 2, 2.2), DROP(26, 3, 2, "heavy"),
         ...LANES(34, "shield", [2, 3, 4], 1), ...LANES(42, "soldier", [0, 6], 3, 2), ...LANES(48, "heavy", [1, 5], 1), DROP(54, 2, 2, "shield"), DROP(56, 4, 2, "shield"), ...LANES(62, "soldier", [0, 1, 2, 3, 4, 5, 6], 2, 1.6),
         ...LANES(74, "heavy", [0, 2, 4, 6], 1), DROP(80, 1, 2, "heavy"), DROP(82, 5, 2, "heavy"), ...LANES(90, "shield", [0, 1, 5, 6], 2, 2), ...LANES(98, "heavy", [3], 1), ...LANES(100, "soldier", [1, 2, 4, 5], 3, 1.2)],
         desc: "환전소 지하 금고 가장 깊은 곳. 주화가 산더미입니다. 척탄병이 시작부터 서 있고, 하늘에서도 계속 내려옵니다.", lose: "척탄병을 녹일 술사 여럿과, 착륙 지점 앞을 지킬 근거리가 필요합니다." } ] },
@@ -6084,8 +6084,8 @@ window.BGM = (() => {
   for (const site of ["AM", "FH", "CB", "AR", "BM", "CN"]) FARM[site].tiers.forEach((t, k) => {
     const map = MAP_FARM[t.map || FARM[site].map], gates = []; map.forEach((r, y) => [...r].forEach((c, x) => { if (c === "S") gates.push([x, y]); }));
     for (const w of t.waves) { const o = w[5]; if (o && o.land && o.land[1] < 0) o.land = [o.land[0], gates[o.lane][1]]; }
-    FARM_STAGES.push(Object.assign({ code: `${site}-${k + 1}`, name: FARM[site].n, supply: site, tier: k + 1, map, bg: null, hz: 0.5, boss: ["", ""], startCost: site === "CN" ? [18, 18, 25, 25, 30, 30][k] : FARM_START[site] + (FARM[site].tiers.length === 2 && k === 1 ? 6 : 0),
-      costRate: (site === "CN" && k >= 2) || (FARM[site].tiers.length === 2 && k === 1) ? 1.3 : undefined }, t, { map, mapKey: t.map || FARM[site].map, mul: { hp: t.mul.hp * FARM_HARD, atk: t.mul.atk * FARM_HARD, def: t.mul.def }, waves: W1(t.waves.map((w) => w[0] > 0 ? [w[0] + FARM_LEAD, ...w.slice(1)] : w)) }));
+    FARM_STAGES.push(Object.assign({ code: `${site}-${k + 1}`, name: FARM[site].n, supply: site, tier: k + 1, map, bg: null, hz: 0.5, boss: ["", ""], startCost: site === "CN" ? [18, 28, 25, 25, 50, 50][k] : FARM_START[site] + (FARM[site].tiers.length === 2 && k === 1 ? 6 : 0),
+      costRate: site === "CN" && k >= 4 ? 1.6 : (site === "CN" && k >= 2) || (FARM[site].tiers.length === 2 && k === 1) ? 1.3 : undefined /* (12/7) the seven-lane vaults: a line on every lane costs more than 1.3/s can pay before the outer lanes arrive */ }, t, { map, mapKey: t.map || FARM[site].map, mul: { hp: t.mul.hp * FARM_HARD, atk: t.mul.atk * FARM_HARD, def: t.mul.def }, waves: W1(t.waves.map((w) => w[0] > 0 ? [w[0] + FARM_LEAD, ...w.slice(1)] : w)) }));
   });
 
   // ---- lab L5: the stored record of the last attempt at an echo stage. In the browser it is localStorage under the stage's key; headless (no localStorage) a plain object on the
@@ -6543,7 +6543,7 @@ window.BGM = (() => {
         [76, "yshield", 1, 1, 1], [82, "soldier", 0, 3, 2.5], [88, "chouan", 1, 2, 1], [94, "strag", 0, 5, 0.8], [98, "soldier", 1, 3, 2.5], [104, "chouan", 0, 2, 1]]),
       boss: ["", ""], desc: "밤사이 얼어붙은 라스푸티차. 두 길이 진창 둑길에서 만났다가 다시 갈라집니다. 남쪽에서 주기적으로 눈보라가 불어와, 한 칸씩 북쪽으로 번지며 칸을 눈으로 덮습니다. 앞을 막아선 가사인격은 얼어붙지만 그 뒤는 지켜집니다.",
       lose: "눈보라가 부는 동안 진창 둑길은 지킬 수 없습니다. 둑길 출구와 방어 지점 앞을 지키고, 맨 아래 오른쪽 빈칸에 바람막이를 세우세요." },
-    { code: "IM-02", name: "생울타리", map: MAP_C2.bocage, bg: null, scene: { paint: "mb_im02_v6" }, hz: 0.5, ep: 2, startCost: 16, mul: { hp: 0.221, atk: 0.274, def: 0.8 }, rmul: { hp: 0.532, atk: 0.296 },
+    { code: "IM-02", name: "생울타리", map: MAP_C2.bocage, bg: null, scene: { paint: "mb_im02_v6" }, hz: 0.5, ep: 2, startCost: 16, mul: { hp: 0.203, atk: 0.252, def: 0.8 }, rmul: { hp: 0.489, atk: 0.272 },
       wind: { dir: 3, first: 22, every: 32, dur: 14 },   // from the south, up from the bottom road
       // gates: 0 the top, 1 the left (both into the plaza), 2 the bottom road. POST: the white snipers already on the bottom road, holding it until late
       // three surges with lulls between: the packs learn the plaza (6-30), all three gates at once at 70, the last push 95-116; the ten snipers hold the bottom road until 120 (after the last wave)
@@ -27376,14 +27376,15 @@ window.BSL_ECON = (() => {
   const OPEN = { 0: ["FH", "CB", "BM", "CN"], 1: ["AM", "FH", "BM"], 2: ["CB", "AR", "CN"], 3: ["AM", "CB", "BM"], 4: ["FH", "AR", "CN"], 5: ["AM", "AR", "BM"], 6: ["AM", "FH", "CB", "AR", "BM", "CN"] };
   // each supply operation's terms. Chips: two steps, aimed at the edge of promotion 1 and of promotion 2.
   // The six-step sites climb from promotion 0 to promotion 2 · Lv.50; the coin site's clear reward is its haul
-  const SIX_REC = [[0, 20], [0, 40], [1, 20], [1, 45], [2, 20], [2, 50]];
+  const SIX_REC = [[0, 5], [0, 12], [0, 22], [0, 27], [0, 33], [0, 40]];   // (12/7) was E0 20 .. E2 50 behind BL-02 .. BL-07: now where each step opens, never past E0 40
   const CN_COIN = [1700, 2800, 4100, 5700, 7500, 10000];
   function SUPPLY_META(site, tier) {
-    // (12/7) each step opens where the story's own stages reach its recommended level (it used to open in chapter 1 at E0 Lv.45, so a newcomer met a wall he could not climb)
-    if (SUPPLY[site].tiers === 2) return tier === 1 ? { cost: 10, coin: 800, exp: 60, unlock: "IM-01", rec: [0, 45] } : { cost: 15, coin: 1500, exp: 90, unlock: "C4-01", rec: [1, 60] };
+    // (12/7) the user: open them mid chapter 1 as before, and bring each step's strength down to where it opens instead (it was E0 Lv.45 behind BL-03).
+    // Recommended level = about the story's own level where the step opens; the foes are scaled to it with the bot (one/bal, 4-star squad)
+    if (SUPPLY[site].tiers === 2) return tier === 1 ? { cost: 10, coin: 800, exp: 60, unlock: "BL-03", rec: [0, 12] } : { cost: 15, coin: 1500, exp: 90, unlock: "BL-05", rec: [0, 24] };
     const k = tier - 1;
     return { cost: [10, 15, 20, 25, 30, 36][k], coin: SUPPLY[site].coin ? CN_COIN[k] : [600, 900, 1200, 1500, 1800, 2100][k], exp: [60, 90, 120, 150, 180, 220][k],
-      unlock: ["BL-05", "IM-01", "IM-10", "C4-01", "C4-10", "C4-10"][k], rec: SIX_REC[k] };
+      unlock: ["BL-02", "BL-03", "BL-05", "BL-06", "BL-07", "BL-07"][k], rec: SIX_REC[k] };
   }
   // the building materials by step: [frames, chance of one more], [girders, chance of one more]
   const BM_DROP = [[[2, 0.5], [0, 0]], [[4, 0.5], [0, 0]], [[4, 0.5], [0, 0.35]], [[5, 0.5], [1, 0]], [[6, 0.5], [1, 0.5]], [[6, 0.5], [2, 0.5]]];
@@ -27516,8 +27517,8 @@ window.BSL_DEV = true;
     { cost: 10, first: { orb: 1800 }, coin: 1550, exp: 104, rec: "정예화 0 · Lv.21", branch: "S1-3", side: true },
     // chapter 2 「지옥 기계」: opens once BL-07 is cleared (in TD.STAGES it sits after the lessons, so it names what it follows)
     { ep: 2, after: "BL-07", cost: 12, first: { orb: 2400 }, coin: 2100, exp: 150, rec: "정예화 0 · Lv.40" },
-    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2200, exp: 155, rec: "정예화 0 · Lv.43" },
-    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2300, exp: 160, rec: "정예화 0 · Lv.45" },
+    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2200, exp: 155, rec: "정예화 0 · Lv.40" },
+    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2300, exp: 160, rec: "정예화 0 · Lv.40" },
     { ep: 2, cost: 15, first: { orb: 2400 }, coin: 2400, exp: 170, rec: "정예화 1 · Lv.1" },   // IM-04: Smoke turns up only after it, in the story
     { ep: 2, cost: 15, first: { orb: 3000 }, coin: 2800, exp: 190, rec: "정예화 1 · Lv.3" },
     { ep: 2, cost: 15, first: { orb: 2400 }, coin: 2600, exp: 180, rec: "정예화 1 · Lv.5" },
@@ -27527,7 +27528,7 @@ window.BSL_DEV = true;
     { ep: 2, cost: 18, first: { orb: 2400 }, coin: 2900, exp: 200, rec: "정예화 1 · Lv.12" },
     { ep: 2, cost: 18, first: { orb: 3600 }, coin: 3400, exp: 230, rec: "정예화 1 · Lv.15" },
     // chapter 2 side operations (12/5): S2-1 hangs off IM-02 (where the white ones first come), S2-2 runs on from S2-1
-    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2300, exp: 160, rec: "정예화 0 · Lv.45", branch: "IM-02", side: true },
+    { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2300, exp: 160, rec: "정예화 0 · Lv.40", branch: "IM-02", side: true },
     { ep: 2, cost: 15, first: { orb: 2400 }, coin: 2600, exp: 180, rec: "정예화 1 · Lv.5", branch: "S2-1", side: true },
     // 해빙 (12/5): off IM-04, the firebottle and the blizzard together
     { ep: 2, cost: 15, first: { orb: 2400 }, coin: 2700, exp: 185, rec: "정예화 1 · Lv.5", branch: "IM-04", side: true },
