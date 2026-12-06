@@ -13,8 +13,11 @@ let ctx, page, busy = Promise.resolve(); const log = (s) => fs.appendFileSync(pa
 let n = fs.readdirSync(SHOTS).length;
 async function boot() {
   try { if (ctx) await ctx.close(); } catch (e) {}
-  ctx = await chromium.launchPersistentContext(PROFILE, { serviceWorkers: 'block', viewport: { width: 1280, height: 720 },   // 서비스워커 막음: 늘 지금 배포된 빌드
-    args: process.env.GPU ? ['--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });   // cloud: CPU renderer (GPU=1 on a PC with a graphics card)
+  const opts = { serviceWorkers: 'block', viewport: { width: 1280, height: 720 },   // 서비스워커 막음: 늘 지금 배포된 빌드
+    args: process.env.GPU ? ['--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
+  // (12/7) the full Chromium in new headless mode, not the stripped headless shell Playwright picks by default: a cloud box took 5-30 s per screenshot with the shell
+  try { ctx = await chromium.launchPersistentContext(PROFILE, Object.assign({ channel: process.env.PWCHANNEL || 'chromium' }, opts)); }
+  catch (e) { log('channel chromium unavailable (' + String(e.message).slice(0, 80) + '), default browser'); ctx = await chromium.launchPersistentContext(PROFILE, opts); }   // cloud: CPU renderer (GPU=1 on a PC with a graphics card)
   page = ctx.pages()[0] || await ctx.newPage();
   await page.addInitScript(({ save, lowgfx }) => {
     window.__tdScale = 0;          // 전투 시간 정지
