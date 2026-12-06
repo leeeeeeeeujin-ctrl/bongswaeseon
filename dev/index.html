@@ -27764,8 +27764,8 @@ window.BSL_DEV = true;
   /* (12/6 밤) a lesson not yet taken carries a 추천 tag; the first time it opens, it pulses and a note under it says what it teaches (the newcomer test walked past TR-01) */
   .node .rec { position:absolute; right:-8px; top:-9px; background:#ffcc33; color:#151515; font-size:11px; font-weight:800; padding:1px 6px; line-height:15px; z-index:2; }
   .node.lnew .box { animation:hxPulse 1.1s infinite; }
-  .lcall { position:absolute; z-index:6; background:rgba(12,12,14,.93); border:1px solid #ffcc33; color:#fff; font-size:14px; padding:8px 12px; width:290px; line-height:1.45; animation:chatIn .4s; }
-  .lcall b { color:#ffcc33; } .lcall .x { color:#aaa; font-size:12px; margin-top:4px; }
+  .lcall { position:absolute; z-index:6; background:rgba(12,12,14,.93); border:1px solid #ffcc33; color:#fff; font-size:14px; padding:8px 12px; width:330px; line-height:1.45; animation:chatIn .4s; }
+  .lcall .sys { color:#7fe3ff; font-size:12px; letter-spacing:.02em; margin-bottom:3px; }
   .detail { position:absolute; right:0; top:0; bottom:0; width:540px; background:linear-gradient(90deg,rgba(10,11,13,0),rgba(10,11,13,.9) 18%,rgba(10,11,13,.95)); padding:96px 36px 30px 90px; }
   .detail .hd { display:flex; align-items:flex-end; gap:12px; background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.55) 20%); margin:0 -36px 0 -40px; padding:10px 36px 10px 40px; }
   .detail .hd .op { font-size:14px; color:#c8ccd4; letter-spacing:.06em; } .detail .hd .c { font-size:40px; font-weight:800; line-height:1; } .detail .hd .n { font-size:30px; font-weight:900; margin-top:4px; }
@@ -29675,8 +29675,8 @@ window.BSL_DEV = true;
         nodes[i] = nd; track.appendChild(nd);
       });
       if (newLessons.length) {   // the first time a lesson opens: a note by it, saying what it teaches; tapping the note picks it. Seen once, then only the 추천 tag stays
-        const i = newLessons[0], what = String(TD.STAGES[i].desc || "").split(". ")[0].replace(/\.$/, ""), y = ny(i) > 290 ? ny(i) - 74 : ny(i) + 60;
-        const call = h("div", "btn lcall", `<b>학습 작전이 열렸습니다</b> — ${esc(TD.STAGES[i].name)}<br>${esc(what)}.<div class="x">선택 · 눌러서 보기</div>`);
+        const i = newLessons[0], y = ny(i) > 290 ? ny(i) - 74 : ny(i) + 60;   // (12/6) the wording is the user's
+        const call = h("div", "btn lcall", `<div class="sys">수신자의 단말 조작 레벨 --0으로 기록.</div>학습 작전이 개방되었습니다. 본 레벨에서는 작전에 필요한 기초 개념을 학습할 수 있습니다.`);
         Object.assign(call.style, { left: nx(i) + "px", top: y + "px" }); call.onclick = (ev) => { ev.stopPropagation(); call.remove(); pick(i, true); };
         track.appendChild(call); for (const k of newLessons) (S.seen = S.seen || {})["lesson:" + TD.STAGES[k].code] = 1; save();
       }
