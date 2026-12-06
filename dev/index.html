@@ -6408,7 +6408,7 @@ window.BGM = (() => {
         [100, "soldier", 0, 2, 3], [102, "soldier", 1, 2, 3]]),
       boss: ["", ""], desc: "시장 골목은 이미 적의 손에 있습니다. 척후병 셋이 처음부터 골목 사이에 자리를 잡고, 2칸 안에 배치된 가사인격을 쏩니다. 뒤에서 행렬이 지나가면 하나씩 물러나 방어 지점으로 걸어옵니다.",
       lose: "척후병보다 사거리가 긴 저격으로 먼저 떨어뜨리세요. 그 곁에 근거리 가사인격을 세우면 붙어서 싸울 수 있지만, 셋이 겹치는 자리는 피하세요." },
-    { code: "BL-03", name: "분수 광장", map: MAP_C1.plaza, bg: "bg_c1_plaza", scene: { paint: "mb_bl03_v4" }, cam: [0.86, 13.5, 1297.37, 640, 263.09], hz: 0.5, mul: { hp: 0.656, atk: 0.72, def: 1 }, rmul: { hp: 0.8, atk: 0.8 },
+    { code: "BL-03", name: "분수 광장", map: MAP_C1.plaza, bg: "bg_c1_plaza", scene: { paint: "mb_bl03_v4" }, cam: [0.86, 13.5, 1297.37, 640, 263.09], hz: 0.5, mul: { hp: 0.643, atk: 0.706, def: 1 }, rmul: { hp: 0.784, atk: 0.784 },
       waves: W1([
         // the square is already full when the line goes up: stragglers stand frozen on both ways round the fountain, and start walking when the column arrives
         [0, "strag", 0, 5, 0, [4.1, 4.6, 5.1, 5.6, 6.1].map((adv) => Object.assign({ pre: { adv, until: 14 } }, UP))],
@@ -6421,7 +6421,7 @@ window.BGM = (() => {
     // BL-03B (12/5, battle only): after the fountain square, the column's way west runs along the tram lines into the depot. (The board between BL-03 and BL-04 has no lines of its own.)
     // What the waves say: a new foe, alone first (the reference's rule): one shieldbearer walks in down the middle track before anything else. After that every shield leads a crowd
     // of stragglers: the shield takes the single shots meant for the crowd, so the crowd has to be swept and the shield broken with arts. Rails and the switch cannot be stood on.
-    { code: "BL-03B", name: "전차 차고지", map: MAP_C1.depot, bg: "bg_c1_plaza", scene: { paint: "mb_bl03b_v1" }, hz: 0.4, startCost: 14, mul: { hp: 0.512, atk: 0.656, def: 0.75 }, rmul: { hp: 0.8, atk: 0.8 },
+    { code: "BL-03B", name: "전차 차고지", map: MAP_C1.depot, bg: "bg_c1_plaza", scene: { paint: "mb_bl03b_v1" }, hz: 0.4, startCost: 14, mul: { hp: 0.499, atk: 0.64, def: 0.75 }, rmul: { hp: 0.78, atk: 0.78 },
       waves: W1([[6, "shield", 1, 1], [20, "strag", 0, 6, 0.6], [24, "strag", 2, 6, 0.6],
         [34, "shield", 0, 1], [36, "strag", 0, 8, 0.5], [48, "soldier", 1, 2, 3], [52, "hexer", 1, 1],
         [58, "shield", 2, 1], [60, "strag", 2, 8, 0.5], [70, "shield", 1, 1], [72, "strag", 1, 10, 0.45],
@@ -6429,7 +6429,7 @@ window.BGM = (() => {
         [104, "soldier", 1, 3, 2.5], [108, "hexer", 1, 2, 3]]),
       boss: ["", ""], desc: "선로 세 갈래가 전차 차고 문 앞에서 모입니다. 선로와 문 앞 전철기 칸에는 가사인격을 세울 수 없어, 갈래마다 끝에서 막아야 합니다. 처음 보는 방패병이 먼저 혼자 들어오고, 그 뒤로는 낙오병 무리를 이끌고 옵니다.",
       lose: "방패병은 사거리 안 가사인격의 공격을 먼저 받아 냅니다. 뒤따르는 낙오병은 범위 공격으로 함께 쓸고, 방패병은 술사의 마법으로 뚫으세요." },
-    { code: "BL-04", name: "감시탑 아래", map: MAP_C1.tower, bg: "bg_c1_tower", scene: { paint: "mb_bl04_v6" }, cam: [0.86, 13.5, 916.35, 640, 264.27], hz: 0.5, mul: { hp: 0.335, atk: 0.459, def: 0.9 }, rmul: { hp: 0.54, atk: 0.54 },
+    { code: "BL-04", name: "감시탑 아래", map: MAP_C1.tower, bg: "bg_c1_tower", scene: { paint: "mb_bl04_v6" }, cam: [0.86, 13.5, 916.35, 640, 264.27], hz: 0.5, mul: { hp: 0.325, atk: 0.445, def: 0.9 }, rmul: { hp: 0.524, atk: 0.524 },
       waves: W1([[5, "soldier", 0, 3, 3], [12, "soldier", 2, 3, 3], [22, "drone", 1, 2, 3], [30, "dog", 0, 3, 1.2], [34, "dog", 2, 3, 1.2],
         [44, "drone", 1, 3, 2], [46, "hexer", 0, 2, 3], [56, "soldier", 2, 4, 2], [58, "soldier", 0, 4, 2], [70, "drone", 1, 4, 1.5], [72, "dog", 2, 4, 1],
         [84, "hexer", 2, 2, 3], [86, "soldier", 0, 4, 2], [96, "drone", 1, 3, 1.5], [98, "dog", 0, 5, 0.8], [100, "dog", 2, 5, 0.8]]),
@@ -6438,7 +6438,7 @@ window.BGM = (() => {
     // BL-04B (12/5, battle only): between the watchtower park and the alley of BL-05 (no lines of their own), the way cuts over a car park roof as the sky goes grey.
     // What the waves say: the drones of BL-04 now carry men (the reference's 2-8: they come down inside the line). The first one comes alone and sets one soldier down in a bay;
     // later they come two and three at a time from the two open corners, each to a bay behind the line. A drone shot down before touchdown takes its man with it.
-    { code: "BL-04B", name: "옥상 주차장", map: MAP_C1.roof, bg: "bg_c1_tower", scene: { paint: "mb_bl04b_v1" }, hz: 0.3, startCost: 14, mul: { hp: 0.725, atk: 1.0, def: 0.85 }, rmul: { hp: 1.25, atk: 1.25 },
+    { code: "BL-04B", name: "옥상 주차장", map: MAP_C1.roof, bg: "bg_c1_tower", scene: { paint: "mb_bl04b_v1" }, hz: 0.3, startCost: 14, mul: { hp: 0.667, atk: 0.92, def: 0.85 }, rmul: { hp: 1.15, atk: 1.15 },
       waves: (() => { const D = (land, drop) => ({ land, drop });
         return W1([[6, "soldier", 1, 2, 3], [16, "drone", 0, 1, 0, D([6, 1], "soldier")], [24, "dog", 1, 3, 1],
           [32, "drone", 0, 1, 0, D([2, 1], "soldier")], [34, "drone", 2, 1, 0, D([5, 4], "soldier")], [42, "soldier", 1, 3, 2.5], [46, "hexer", 1, 1],
@@ -6447,19 +6447,19 @@ window.BGM = (() => {
           [92, "drone", 0, 1, 0, D([2, 1], "soldier")], [93, "drone", 2, 1, 0, D([1, 4], "soldier")], [94, "drone", 0, 1, 0, D([5, 1], "soldier")], [100, "dog", 1, 4, 0.8], [104, "soldier", 1, 2, 3]]); })(),
       boss: ["", ""], desc: "주차장 옥상. 동쪽 경사로로 올라오는 적에 더해, 드론이 병사를 싣고 날아와 방어선 뒤 주차 칸에 내려놓습니다. 내려앉기 전에 떨어뜨리면 실려 있던 병사도 함께 사라집니다.",
       lose: "드론이 향하는 주차 칸을 보세요. 그 곁에 막을 가사인격을 미리 세우거나, 드론이 지나는 길목에 저격을 두세요." },
-    { code: "BL-05", name: "협공", map: MAP_C1.pincer, bg: "bg_c1_pincer", scene: { paint: "mb_bl05_v5" }, cam: [0.86, 13.5, 1223.68, 640, 246.25], hz: 0.5, mul: { hp: 0.385, atk: 0.532, def: 0.8 }, rmul: { hp: 0.7, atk: 0.7 },
+    { code: "BL-05", name: "협공", map: MAP_C1.pincer, bg: "bg_c1_pincer", scene: { paint: "mb_bl05_v5" }, cam: [0.86, 13.5, 1223.68, 640, 246.25], hz: 0.5, mul: { hp: 0.339, atk: 0.468, def: 0.8 }, rmul: { hp: 0.616, atk: 0.616 },
       waves: W1([[5, "soldier", 0, 3, 2.5], [8, "soldier", 1, 3, 2.5], [18, "dog", 0, 4, 1], [20, "dog", 1, 4, 1], [30, "hexer", 0, 2, 3], [32, "hexer", 1, 2, 3], [34, "soldier", 0, 4, 2],
         [46, "soldier", 1, 5, 1.6], [48, "dog", 0, 5, 0.8], [60, "soldier", 0, 5, 1.6], [62, "soldier", 1, 5, 1.6], [66, "hexer", 0, 2, 3],
         [78, "dog", 1, 6, 0.7], [80, "dog", 0, 6, 0.7], [92, "soldier", 0, 6, 1.4], [94, "soldier", 1, 6, 1.4], [96, "hexer", 1, 3, 2.5],
         [110, "dog", 0, 6, 0.6], [110, "dog", 1, 6, 0.6], [114, "soldier", 0, 5, 1.5], [116, "soldier", 1, 5, 1.5]]),
       boss: ["", ""], desc: "방어 지점 바로 곁의 두 입구에서 적이 동시에 나옵니다. 입구와 방어 지점 앞은 배치할 수 없습니다. 양쪽 물량을 끝까지 버티십시오.",
       lose: "두 길이 만나는 가운데를 두텁게 막으세요." },
-    { code: "BL-06", name: "낙하 지점", map: MAP_C1.drop, bg: "bg_c1_drop", scene: { paint: "mb_bl06_v5" }, cam: [0.86, 13.5, 942.04, 640, 271.14], hz: 0.5, mul: { hp: 0.55, atk: 0.72, def: 0.8 },
+    { code: "BL-06", name: "낙하 지점", map: MAP_C1.drop, bg: "bg_c1_drop", scene: { paint: "mb_bl06_v5" }, cam: [0.86, 13.5, 942.04, 640, 271.14], hz: 0.5, mul: { hp: 0.495, atk: 0.648, def: 0.8 }, rmul: { hp: 0.9, atk: 0.9 },
       waves: W1([...GARRISON6.map(([x, y, ty]) => [0.2, ty, 0, 1, 0, { at: [x, y], until: 112 }]), [10, "soldier", 1, 2, 4], [22, "airship", 0, 1, 0, AIR.a], [36, "dog", 1, 3, 1.2],
-        [48, "airship", 0, 1, 0, AIR.b], [58, "heavy", 1], [70, "airship", 0, 1, 0, AIR.c], [84, "soldier", 1, 3, 2], [100, "airship", 0, 1, 0, AIR.e], [108, "dog", 1, 2, 1]]),
+        [48, "airship", 0, 1, 0, AIR.b], [58, "heavy", 1], [90, "soldier", 1, 2, 2.5], [100, "airship", 0, 1, 0, AIR.e], [108, "dog", 1, 2, 1]]),
       boss: ["", ""], desc: "땅길이 막히자 정규군이 비행선으로 넘어옵니다. 지상에 설 수 있는 자리는 몇 곳뿐이고, 비행선은 그 곁마다 방패병과 척후병을 내려놓습니다. 방패병은 사거리 안 가사인격의 공격을 먼저 받아 냅니다.",
       lose: "비행선은 저격으로 미리 떨어뜨리고, 방패병은 술사의 마법으로 뚫으세요. 착지 지점 곁의 자리는 내리기 전에 먼저 차지해 두세요." },
-    { code: "BL-07", name: "봉쇄선", march: MARCH7, waves: [], startCost: 25, costRate: 1.4, mul: { hp: 0.252, atk: 0.311, def: 0.75 }, rmul: { hp: 0.42, atk: 0.42 }, boss: ["경고: 마탄의 사수", "미셸 네 · WARNING"],
+    { code: "BL-07", name: "봉쇄선", march: MARCH7, waves: [], startCost: 25, costRate: 1.4, mul: { hp: 0.234, atk: 0.289, def: 0.75 }, rmul: { hp: 0.391, atk: 0.391 }, boss: ["경고: 마탄의 사수", "미셸 네 · WARNING"],
       desc: "뒤에서 몰려오는 물량과 함께 마탄의 사수가 지키는 선을 넘습니다. 한 구간을 버티면 방어 지점이 다음 구간으로 옮겨 가고, 갈림길에서는 길을 고를 수 있습니다. 마탄의 사수는 주기적으로 전장을 훑어 가장 큰 적 주위에 포격을 가합니다.",
       lose: "포격은 가장 체력이 많은 적 주위에 떨어집니다. 그 적을 막고 있는 가사인격은 포격 전에 빼 두세요. 구간 이동 전에 퇴각시키면 코스트를 돌려받고, 다음 구간에서 다시 놓는 비용도 오르지 않습니다." },
     // BL-ST: the trial under the lighthouse (STORY_MAP_C1), a story-only entry right after BL-07; its board is the march's last part, painted on its own for the investigation
@@ -6477,14 +6477,14 @@ window.BGM = (() => {
       lose: "척탄병은 물리 공격이 거의 통하지 않습니다. 술사를 고지대에 두고, 감속자로 사냥개의 발을 묶으세요." },
     // ---- chapter 1 side operations (12/5, the reference's S stages): one theme dug deep over two boards. 범람: the stragglers of BL-03, in floods from both sides, for the area attacks ----
     // S1-1: a symmetric flood (the reference's S2-3): the same crowd from left and right at the same moment, meeting on the step before the door.
-    { code: "S1-1", name: "범람-1", map: MAP_C1.nave, bg: "bg_c1_plaza", scene: { paint: "mb_s11_v1" }, hz: 0.4, startCost: 16, mul: { hp: 1.04, atk: 0.88, def: 1 }, rmul: { hp: 0.8, atk: 0.8 },
+    { code: "S1-1", name: "범람-1", map: MAP_C1.nave, bg: "bg_c1_plaza", scene: { paint: "mb_s11_v1" }, hz: 0.4, startCost: 16, mul: { hp: 1.02, atk: 0.859, def: 1 }, rmul: { hp: 0.781, atk: 0.781 },
       waves: W1([[4, "strag", 0, 6, 0.6], [4, "strag", 1, 6, 0.6], [18, "soldier", 0, 1], [18, "soldier", 1, 1], [26, "strag", 0, 10, 0.4], [26, "strag", 1, 10, 0.4],
         [44, "hexer", 0, 1], [44, "hexer", 1, 1], [50, "strag", 0, 12, 0.35], [50, "strag", 1, 12, 0.35], [70, "soldier", 0, 2, 3], [70, "soldier", 1, 2, 3],
         [78, "strag", 0, 14, 0.3], [78, "strag", 1, 14, 0.3], [96, "strag", 0, 14, 0.3], [96, "strag", 1, 14, 0.3], [100, "soldier", 0, 2, 3], [100, "soldier", 1, 2, 3]]),
       boss: ["", ""], desc: "성당 앞 광장. 양쪽 골목에서 같은 수의 낙오병이 같은 때에 쏟아져, 성당 문 앞 계단에서 만납니다. 하나씩 막아서는 버틸 수 없습니다.",
       lose: "두 흐름은 문 바로 앞 칸에서 합쳐집니다. 그 곁의 받침대 고지에 범위 공격을 두면 양쪽을 한꺼번에 쓸 수 있습니다." },
     // S1-2: three ways in, the graves bend them, and the dead already lying in the lanes get up when the first crowd reaches them (BL-03's frozen ones)
-    { code: "S1-2", name: "범람-2", map: MAP_C1.yard, bg: "bg_c1_plaza", scene: { paint: "mb_s12_v1" }, hz: 0.4, startCost: 16, mul: { hp: 0.78, atk: 0.66, def: 1 }, rmul: { hp: 0.6, atk: 0.6 },
+    { code: "S1-2", name: "범람-2", map: MAP_C1.yard, bg: "bg_c1_plaza", scene: { paint: "mb_s12_v1" }, hz: 0.4, startCost: 16, mul: { hp: 0.702, atk: 0.594, def: 1 }, rmul: { hp: 0.54, atk: 0.54 },
       waves: W1([[0, "strag", 0, 4, 0, [1.3, 2.0, 2.7, 3.4].map((adv) => ({ pre: { adv, until: 18 } }))], [0, "strag", 2, 4, 0, [1.3, 2.0, 2.7, 3.4].map((adv) => ({ pre: { adv, until: 18 } }))],
         [6, "strag", 0, 6, 0.6], [6, "strag", 2, 6, 0.6], [16, "soldier", 1, 2, 3], [24, "strag", 0, 10, 0.4], [24, "strag", 2, 10, 0.4], [36, "hexer", 1, 2, 3], [44, "dog", 1, 4, 0.9],
         [52, "strag", 0, 12, 0.35], [52, "strag", 2, 12, 0.35], [64, "soldier", 1, 3, 2.5], [66, "hexer", 1, 1], [74, "strag", 0, 14, 0.3], [74, "strag", 2, 14, 0.3],
@@ -6496,7 +6496,7 @@ window.BGM = (() => {
     // middle with the sign gantry's two legs (h) in it; the emergency walks along both parapets are the high squares. The sky gates (9,0) and (7,6) open over the city below:
     // only drones use them. The first drone comes alone and sets one soldier down behind the line; later they come two and three at a time, each to a lane square near the ramp.
     // Gates after setMap: 0 (9,0) sky, 1 (11,1) north carriageway, 2 (11,5) south carriageway, 3 (7,6) sky.
-    { code: "S1-3", name: "강하-1", bg: null, scene: { paint: "mb_s13_v1" }, hz: 0.3, startCost: 14, mul: { hp: 0.689, atk: 0.95, def: 0.85 }, rmul: { hp: 1.19, atk: 1.19 },
+    { code: "S1-3", name: "강하-1", bg: null, scene: { paint: "mb_s13_v1" }, hz: 0.3, startCost: 14, mul: { hp: 0.661, atk: 0.912, def: 0.85 }, rmul: { hp: 1.14, atk: 1.14 },
       map: ["#hhh#hhhhSh#",
             "#..,..,.,,.S",
             "#,...,..,.,#",
@@ -6516,7 +6516,7 @@ window.BGM = (() => {
     // the barrier at the east end (B), so the two sky gates stand beside the point and their drones come down on it. Some drones now carry two or three and let them down one
     // stop after another (drops); a drone shot while it holds over a stop takes the rest with it. Shieldbearers set down by the point draw the snipers' fire off the drones.
     // Gates after setMap: 0 (9,0) sky, 1 (0,3) the west ramp, 2 (7,6) sky.
-    { code: "S1-4", name: "강하-2", bg: null, scene: { paint: "mb_s14_v1" }, hz: 0.3, startCost: 16, mul: { hp: 0.667, atk: 0.92, def: 0.85 }, rmul: { hp: 1.15, atk: 1.15 },
+    { code: "S1-4", name: "강하-2", bg: null, scene: { paint: "mb_s14_v1" }, hz: 0.3, startCost: 16, mul: { hp: 0.634, atk: 0.874, def: 0.85 }, rmul: { hp: 1.09, atk: 1.09 },
       map: ["#hhh#hhhhSh#",
             "#..,..,.,,.#",
             "#,...,..,..#",
@@ -11663,6 +11663,16 @@ window.BGM = (() => {
   function pick(vx, vy) {
     for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) if (inPoly(vx, vy, quad(x, y, zOf(x, y)))) return { x, y };
     return null;
+  }
+  /* (12/6 밤) where a card may go, forgiving: the square under the finger if it takes the card, else the nearest square that does whose middle is
+     within 0.6 of a square (a drop on a square's edge, or on the raised edge of the high ground beside it, went nowhere; the newcomer test failed the first
+     tutorial's drag twice that way) */
+  function pickFor(c, vx, vy) {
+    const t = pick(vx, vy); if (!c) return t; if (t && game.canDeployAt(c, t.x, t.y)) return t;
+    let best = null, bd = 1e9;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [sx, sy, k] = P(x, y, zOf(x, y)), d = Math.hypot(vx - sx, vy - sy);
+      if (d < k * 0.6 && d < bd && game.canDeployAt(c, x, y)) { bd = d; best = { x, y }; } }
+    return best || t;
   }
 
   // ---------- look ----------
@@ -17545,8 +17555,8 @@ window.BGM = (() => {
     if (t && game.ch5 && pending < 0 && !emberArm && game.ch5.tuner && game.t < game.ch5.tuner.until && game.ch5.tuner.x === t.x && game.ch5.tuner.y === t.y) { game.useEmber(t.x, t.y); return; }   /* chapter 5: a tap turns the tuner */
     if (emberArm) { emberArm = false; if (t && !game.useEmber(t.x, t.y)) banner(game.emberCard && game.emberCard.tuner ? "가사인격을 세울 수 있는 빈 칸에만 놓을 수 있습니다" : game.emberCard && game.emberCard.plank ? "판자 자리에만 깔고, 깔린 판자 위에 아무도 없을 때 거둘 수 있습니다" : game.emberCard && game.emberCard.torch ? "어두운 칸에만 놓을 수 있습니다" : "꺼진 화로 바로 옆 칸에 놓아야 합니다", null, "small"); return; }   /* the ember: set down beside a brazier that is out */
     if (pending >= 0) {
-      const c = game.cards[pending];
-      if (t && game.canDeployAt(c, t.x, t.y)) { aim = { card: pending, x: t.x, y: t.y, dir: 0 }; pending = -1; return; }
+      const c = game.cards[pending], tf = pickFor(c, vx, vy);
+      if (tf && game.canDeployAt(c, tf.x, tf.y)) { aim = { card: pending, x: tf.x, y: tf.y, dir: 0 }; pending = -1; return; }
       if (t && game.deployDark && game.deployDark(c, t.x, t.y)) { banner("어둠 속에는 세울 수 없습니다", null, "small"); pending = -1; return; }
       pending = -1;
     }
@@ -17567,7 +17577,7 @@ window.BGM = (() => {
       [drag.rx, drag.ry] = toV(ev);
       drag.vx = vx; drag.vy = vy;
       if (Math.hypot(drag.rx - drag.x0, drag.ry - drag.y0) * scale > 14) drag.moved = true;   // a finger wobbles: only a real pull (in screen pixels) counts as a drag
-      const t = pick(vx, vy);
+      const t = pickFor(game.cards[drag.card], vx, vy);
       drag.tile = t && game.canDeployAt(game.cards[drag.card], t.x, t.y) ? t : null;
       drag.dark = !drag.tile && t && game.deployDark && game.deployDark(game.cards[drag.card], t.x, t.y);   /* stage.lamps.darkDeploy false: the square is refused only for its dark */
     } else if (aim && (aimDown || ev.pointerType === "mouse")) {
@@ -22229,7 +22239,10 @@ window.BGM = (() => {
   function drawPanel(d, u, card) {
     const PW = 480, CW = 440;   // the panel, and the width its text keeps to
     panelOn = true;
-    buttons.push({ x: 0, y: 0, w: PW - 40, h: VH - (TOUCH ? 170 : 130), act: () => {} });   // the panel swallows taps (not the card row under it)
+    buttons.push({ x: 0, y: 0, w: PW - 40, h: VH - (TOUCH ? 170 : 130), act: (vx, vy) => {   // the panel swallows taps (not the card row under it)...
+      if (u || pending < 0) return;   /* (12/6 밤) ...except, while a card waits to be set down, a tap on a square it may take under the panel (the newcomer test could not place on the left third) */
+      const [bx, by] = camInv(vx, vy), c = game.cards[pending], t = pickFor(c, bx, by);
+      if (t && c && game.canDeployAt(c, t.x, t.y)) { aim = { card: pending, x: t.x, y: t.y, dir: 0 }; pending = -1; } } });
     const col = CLS_COL[d.id];
     const bg = ctx.createLinearGradient(0, 0, PW, 0);
     bg.addColorStop(0, "rgba(8,9,11,.9)"); bg.addColorStop(0.55, "rgba(8,9,11,.72)"); bg.addColorStop(1, "rgba(8,9,11,0)");
@@ -22264,7 +22277,10 @@ window.BGM = (() => {
     if (card) text(`정예화 ${card.elite}`, 22, 260, 15, "#9aa0aa", { weight: 700, shadow: true });
     // numbers: two short columns, the reach beside them
     const blk = u ? game.stat(u, "block") : (d.blockE && card ? Object.keys(d.blockE).reduce((v, e) => card.elite >= +e ? Math.max(v, d.blockE[e]) : v, d.block) : d.block);
-    const stats = [["공격", u ? Math.round(game.stat(u, "atk")) : d.atk], ["방어", u ? Math.round(game.stat(u, "def")) : d.def], ["마법 저항", d.res],
+    /* (12/6 밤) a card not yet set down shows its numbers at this operator's level, as they will stand on the board (it showed the final, fully grown numbers,
+       and the newcomer test read every deployment as halving them) */
+    const gm = (k) => { const m = card && card.mult; return m && typeof m === "object" ? (m[k] || 1) : (m || 1); }, pt = (card && card.pot) || {};
+    const stats = [["공격", u ? Math.round(game.stat(u, "atk")) : Math.round(d.atk * gm("atk") * (pt.atk || 1))], ["방어", u ? Math.round(game.stat(u, "def")) : Math.round(d.def * gm("def") * (pt.def || 1))], ["마법 저항", d.res],
       ["저지", blk], ["재배치", (d.redeploy - (card && card.pot ? card.pot.redeploy : 0)) + "s"], u ? ["배치", Math.round(game.t - u.born) + "s"] : ["코스트", game.costOf(card)]];
     stats.forEach(([k, v], i) => {
       const x = 22 + Math.floor(i / 3) * 170, y = 292 + (i % 3) * 28;
@@ -22280,7 +22296,7 @@ window.BGM = (() => {
       rect(bx + (0 - x0) * c2 + 1, by + (0 - y0) * c2 + 1, c2 - 2, c2 - 2, "#ff8a3a");
       text("공격 범위", 407, 352, 14, "#c8ccd4", { align: "center", weight: 700, shadow: true }); }
     // health: a long bar across, the number in a chip at its end
-    const hpNow = u ? Math.ceil(u.hp) : d.hp, hpMax = u ? (u.hpTop || u.maxHp) : d.hp, hf = Math.max(0, Math.min(1, hpNow / hpMax));
+    const hpCard = Math.round(d.hp * gm("hp") * (pt.hp || 1)), hpNow = u ? Math.ceil(u.hp) : hpCard, hpMax = u ? (u.hpTop || u.maxHp) : hpCard, hf = Math.max(0, Math.min(1, hpNow / hpMax));
     rect(0, 372, 340, 5, "rgba(255,255,255,.18)"); rect(0, 372, 340 * hf, 5, "#2aa7ec");
     text("체력", 292, 366, 15, "#fff", { align: "right", weight: 700, shadow: true });
     ctx.font = `500 17px ${FONT_NUM}`; const hw = ctx.measureText(`${hpNow}/${hpMax}`).width + 16;
@@ -22849,7 +22865,10 @@ window.BGM = (() => {
     }
     const mm = `${Math.floor(game.t / 60)}:${String(Math.floor(game.t % 60)).padStart(2, "0")}`;
     text(`처치 ${game.killed}/${game.total}   ·   방어 지점 ${game.life}/${CFG.life}   ·   ${mm}`, 120, win ? 440 : 370, 18, "#c8ccd4", { weight: 500 });
-    if (!win) text(game.frostWhy || game.stage.lose, 120, 410, 16, "#8a8f99", { weight: 500 });
+    if (!win) {   /* (12/6 밤) the stage's own advice, wrapped and in plain sight (one dim line that ran off the panel: the newcomer test never noticed it), and the practice run */
+      text("다시 하기 전에", 120, 406, 14, "#ffcc33", { weight: 800 });
+      wrapText(game.frostWhy || game.stage.lose || "", 120, 432, 760, 17, "#e8ebf0", 25);
+      if (game.stageIdx >= 0) text("작전 화면의 ‘연습’은 기력을 쓰지 않습니다.", 120, 496, 14, "#8a8f99", { weight: 500 }); }
     if (onEnd) {   // launched from the lobby: report the result once, then hand back
       if (!endSent) { endSent = true; lastResult = { win, stars: win ? (game.life === CFG.life ? 3 : game.life >= CFG.life - 1 ? 2 : 1) : 0, stageIdx: game.stageIdx, code: game.stage.code, killed: game.killed, total: game.total, life: game.life, t: game.t }; }
       bigButton(940, 400, 240, 70, "확인", () => { const cb = onEnd; phase = "idle"; cb(lastResult); });
@@ -23619,7 +23638,7 @@ window.BGM = (() => {
       const before = game.leaked, beforeIdx = game.waveIdx;
       // route previews a few seconds before each route first opens: each gate, each detour, each drone line
       for (const w of game.waves) {
-        if (game.t < w[0] - 3.5) break;
+        if (game.t < w[0] - 6) break;   // (12/6 밤) 3.5 → 6 s ahead: a route's first walkers (the hounds) were through before a newcomer had read its arrow
         const key = routeKey(w);
         if (seenSpawn.has(key)) continue; seenSpawn.add(key); pushRoute(w);
       }
@@ -27474,26 +27493,26 @@ window.BSL_DEV = true;
   const STAGE_META = [
     { cost: 6, first: { orb: 1200 }, coin: 900, exp: 60, squad: 4, rec: "정예화 0 · Lv.1" },   // early stages: a small fixed squad, to learn the rules
     { cost: 6, first: { orb: 1200 }, coin: 950, exp: 65, rec: "정예화 0 · Lv.2" },   // BL-01B (12/5): the burning crossroads
-    { cost: 6, first: { orb: 1200 }, coin: 1000, exp: 70, rec: "정예화 0 · Lv.4" },
-    { cost: 6, first: { orb: 1200 }, coin: 1100, exp: 75, rec: "정예화 0 · Lv.6" },   // BL-02B (12/5): the shut market
-    { cost: 8, first: { orb: 1500 }, coin: 1200, exp: 80, rec: "정예화 0 · Lv.9" },
-    { cost: 8, first: { orb: 1500 }, coin: 1250, exp: 85, rec: "정예화 0 · Lv.12" },   // BL-03B (12/5): the tram depot (the shieldbearer, first)
-    { cost: 8, first: { orb: 1500 }, coin: 1300, exp: 90, rec: "정예화 0 · Lv.16" },
-    { cost: 10, first: { orb: 1800 }, coin: 1400, exp: 95, rec: "정예화 0 · Lv.20" },   // BL-04B (12/5): the car park roof (drones set men down)
-    { cost: 10, first: { orb: 1800 }, coin: 1500, exp: 100, rec: "정예화 0 · Lv.25" },
-    { cost: 10, first: { orb: 1800 }, coin: 1600, exp: 110, rec: "정예화 0 · Lv.32" },
-    { cost: 12, first: { orb: 2400 }, coin: 2000, exp: 140, rec: "정예화 0 · Lv.40" },
+    { cost: 6, first: { orb: 1200 }, coin: 1000, exp: 70, rec: "정예화 0 · Lv.3" },
+    { cost: 6, first: { orb: 1200 }, coin: 1100, exp: 75, rec: "정예화 0 · Lv.5" },   // BL-02B (12/5): the shut market
+    { cost: 8, first: { orb: 1500 }, coin: 1200, exp: 80, rec: "정예화 0 · Lv.7" },
+    { cost: 8, first: { orb: 1500 }, coin: 1250, exp: 85, rec: "정예화 0 · Lv.9" },   // BL-03B (12/5): the tram depot (the shieldbearer, first)
+    { cost: 8, first: { orb: 1500 }, coin: 1300, exp: 90, rec: "정예화 0 · Lv.12" },
+    { cost: 10, first: { orb: 1800 }, coin: 1400, exp: 95, rec: "정예화 0 · Lv.15" },   // BL-04B (12/5): the car park roof (drones set men down)
+    { cost: 10, first: { orb: 1800 }, coin: 1500, exp: 100, rec: "정예화 0 · Lv.19" },
+    { cost: 10, first: { orb: 1800 }, coin: 1600, exp: 110, rec: "정예화 0 · Lv.24" },
+    { cost: 12, first: { orb: 2400 }, coin: 2000, exp: 140, rec: "정예화 0 · Lv.30" },
     { story: "BL-ST:story", cost: 0, first: { orb: 0 }, coin: 0, exp: 0, rec: "", full: { orb: 600 } },   // BL-ST: the trial under the lighthouse, story-only; everything found (every side contradiction, every hidden piece) gives "full" once
     { cost: 3, first: { orb: 600 }, coin: 600, exp: 40, rec: "고정 편성", branch: "BL-01",   // TR-01: a side lesson hanging under BL-01
       fixed: [["yui", 0, 30], ["ayaki", 0, 30], ["sunae", 0, 30], ["alpha", 0, 30]] },   // a fixed squad, as the original's lessons: [id, elite, level], owned or not
     { cost: 3, first: { orb: 600 }, coin: 600, exp: 40, rec: "고정 편성", branch: "BL-05",   // TR-02: casters and slowers, under BL-05
       fixed: [["sunae", 0, 30], ["lilith", 0, 30], ["teka", 0, 30], ["ayaki", 0, 30]] },
     // chapter 1 side operations (12/5): S1-1 hangs off BL-03 (where the stragglers first come), S1-2 runs on from S1-1
-    { cost: 8, first: { orb: 1500 }, coin: 1200, exp: 85, rec: "정예화 0 · Lv.15", branch: "BL-03", side: true },
-    { cost: 10, first: { orb: 1800 }, coin: 1500, exp: 100, rec: "정예화 0 · Lv.25", branch: "S1-1", side: true },
+    { cost: 8, first: { orb: 1500 }, coin: 1200, exp: 85, rec: "정예화 0 · Lv.12", branch: "BL-03", side: true },
+    { cost: 10, first: { orb: 1800 }, coin: 1500, exp: 100, rec: "정예화 0 · Lv.19", branch: "S1-1", side: true },
     // 강하 (12/6): S1-3 hangs off BL-04B (where the drones first set men down), S1-4 runs on from S1-3
-    { cost: 10, first: { orb: 1800 }, coin: 1450, exp: 98, rec: "정예화 0 · Lv.22", branch: "BL-04B", side: true },
-    { cost: 10, first: { orb: 1800 }, coin: 1550, exp: 104, rec: "정예화 0 · Lv.28", branch: "S1-3", side: true },
+    { cost: 10, first: { orb: 1800 }, coin: 1450, exp: 98, rec: "정예화 0 · Lv.17", branch: "BL-04B", side: true },
+    { cost: 10, first: { orb: 1800 }, coin: 1550, exp: 104, rec: "정예화 0 · Lv.21", branch: "S1-3", side: true },
     // chapter 2 「지옥 기계」: opens once BL-07 is cleared (in TD.STAGES it sits after the lessons, so it names what it follows)
     { ep: 2, after: "BL-07", cost: 12, first: { orb: 2400 }, coin: 2100, exp: 150, rec: "정예화 0 · Lv.40" },
     { ep: 2, cost: 12, first: { orb: 2400 }, coin: 2200, exp: 155, rec: "정예화 0 · Lv.43" },
@@ -27625,7 +27644,7 @@ window.BSL_DEV = true;
     ops.yui = { lvl: 1, elite: 0, pot: 1, skill: 0, got: Date.now() };
     return {
       v: 1, name: "", started: false, uid: String(Math.floor(100000 + Math.random() * 899999)), lvl: 1, exp: 0,
-      res: { coin: 3000, orb: 0, ticket: 0, start: 0, stam: 82, stamAt: Date.now() },
+      res: { coin: 3000, orb: 0, stone: 0, ticket: 0, start: 0, stam: 82, stamAt: Date.now() },
       ops, squads: [["yui"], [], [], []], cur: 0, guide: 0, startDone: false,
       stages: {}, pity: 0, pulls: 0, newbie: 10, assistant: "yui", log: [], stv: 4,
     };
@@ -27634,6 +27653,7 @@ window.BSL_DEV = true;
   try { S = JSON.parse(localStorage.getItem(SAVE_KEY)) || null; } catch (e) { S = null; }
   if (!S || S.v !== 1) S = freshSave();
   S.inv = S.inv || {};
+  if (S.res.stone === undefined) S.res.stone = 0;   // (12/6 밤) 원옥: first clears hand it out now, in place of 합성옥
   // the story entry IM-ST1 was slid in before IM-08: a save from before that moves its "last operation" index along with it, once
   if (!S.stv) { const k = TD.STAGES.findIndex((q) => q.code === "IM-ST1"); if (k >= 0 && typeof S.last === "number" && S.last >= k) S.last++; S.stv = 1; }
   // the story entry WL-ST2 was slid in before WL-07: a save from before that (version 1) moves its "last operation" index along with it, once. S.last is the only record
@@ -28338,6 +28358,8 @@ window.BSL_DEV = true;
   .rz-nm { font-size:24px; font-weight:700; margin-top:6px; }
   .rz-big { font-size:82px; font-weight:900; line-height:1; margin-top:30px; letter-spacing:-.01em; text-shadow:5px 6px 0 rgba(255,255,255,.14); }
   .rz-en { font-size:21px; font-weight:600; margin-top:8px; } .rz-en.bad { color:#ff7b84; }
+  .rzlose .rz-lv { top:500px; } .rzlose .rz-rw { top:548px; }
+  .rz-adv { margin-top:16px; max-width:560px; background:rgba(0,0,0,.55); border-left:3px solid #ffcc33; padding:12px 16px; } .rz-adv b { color:#ffcc33; font-size:14px; } .rz-adv p { margin:6px 0 6px; font-size:17px; line-height:1.6; color:#eef0f3; word-break:keep-all; } .rz-adv small { color:#9aa0aa; font-size:13px; }
   .rz-md { display:flex; gap:16px; margin-top:14px; }
   .rz-md svg { width:58px; height:64px; fill:rgba(255,255,255,.06); stroke:rgba(255,255,255,.28); stroke-width:2; }
   .rz-md svg .in { fill:none; stroke:rgba(255,255,255,.2); stroke-width:2.4; stroke-linejoin:round; }
@@ -28380,6 +28402,9 @@ window.BSL_DEV = true;
   .vol { display:flex; align-items:center; gap:14px; margin:6px 0 4px; font-size:17px; } .vol input { flex:1; accent-color:#2aa7ec; height:28px; } .vol b { width:40px; text-align:right; }
   .toast { position:absolute; left:50%; top:90px; transform:translateX(-50%); background:rgba(0,0,0,.85); border:1px solid rgba(255,255,255,.2); padding:10px 22px; font-size:17px; z-index:95; animation:fl 2.4s forwards; pointer-events:none; }
   .modal { position:absolute; inset:0; background:rgba(0,0,0,.7); display:grid; place-items:center; z-index:70; }
+  .modal .box.stb .why { color:#ffcc33; margin:0 0 8px; } .modal .box.stb .have { display:flex; gap:10px; margin:6px 0 4px; } .modal .box.stb .have div { flex:1; background:rgba(255,255,255,.06); padding:8px 10px; display:flex; align-items:center; gap:6px; }
+  .modal .box.stb .have i { width:24px; height:24px; display:inline-block; } .modal .box.stb .have i svg { width:24px; height:24px; } .modal .box.stb .have span { color:#aab; font-size:13px; } .modal .box.stb .have b { margin-left:auto; font-size:17px; }
+  .modal .box.stb p { word-break:keep-all; } .modal .row div.dis { opacity:.35; } .modal .row div small { font-weight:500; font-size:12px; margin-left:6px; opacity:.7; }
   .modal .box.lvg p { word-break:keep-all; } .modal .box.lvg .cmp { color:#fff; margin:0 0 6px; } .modal .box.lvg .cmp b { color:#ffcc33; } .modal .box.lvg p b { color:#fff; }
   .modal .box { width:520px; background:#16171a; border:1px solid rgba(255,255,255,.2); padding:24px 28px; } .modal .box h3 { margin:0 0 10px; font-size:22px; } .modal .box p { color:#c8ccd4; line-height:1.7; }
   .modal .row { display:flex; gap:10px; margin-top:16px; } .modal .row div { flex:1; height:44px; display:grid; place-items:center; background:#e8eaee; color:#111; font-weight:900; } .modal .row div.n { background:#3a3b40; color:#ddd; } .modal .row div.dis { background:#2a2b2f; color:#777; border:1px solid #444; }
@@ -28446,6 +28471,7 @@ window.BSL_DEV = true;
   .story .dlg.cold .who { border-color:#8fa2ff; }
   .story .dlg.cold { background:linear-gradient(transparent, rgba(4,6,14,.82) 30%, rgba(4,6,14,.95)); }
   .story .arrow { position:absolute; right:240px; bottom:34px; width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-top:12px solid #fff; animation:bob 1s infinite; }
+  .story .arrow.end { width:11px; height:11px; border:none; background:#fff; animation:none; bottom:36px; }   /* the scene ends on this line */
   @keyframes bob { 50% { transform:translateY(5px); } }
   .story .ctl { position:absolute; right:22px; top:18px; display:flex; gap:8px; z-index:6; }   /* above the blackout */
   .story .ctl div { height:34px; min-width:68px; padding:0 12px; display:grid; place-items:center; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.35); font-size:16px; letter-spacing:.06em; }
@@ -29454,6 +29480,19 @@ window.BSL_DEV = true;
     a.onclick = () => { md.remove(); go("missions"); }; c.onclick = () => { md.remove(); go("roster"); }; y.onclick = () => { md.remove(); onGo(); };
     row.append(a, c, y); b.appendChild(row); md.appendChild(b); sheet.appendChild(md);
   }
+  /* (12/6 밤) 원옥: one of it fills the stamina, or becomes 600 합성옥 (one link). Opened from the stamina and 합성옥 chips, the lobby's stamina tile,
+     and when a stage or a link wants more than there is. Normal stages hand out 원옥 (not 합성옥), so spending stamina is a choice against links. */
+  function stoneBox(why, after) {
+    tickStamina();
+    const md = h("div", "modal"), b = h("div", "box stb", `<h3>원옥</h3>${why ? `<p class="why">${esc(why)}</p>` : ""}
+      <div class="have"><div><i>${icn("it-stone")}</i><span>원옥</span><b class="en">${S.res.stone}</b></div><div><i>${icn("it-stam")}</i><span>기력</span><b class="en">${S.res.stam}/${stamMax()}</b></div><div><i>${icn("it-orb")}</i><span>합성옥</span><b class="en">${fmt(S.res.orb)}</b></div></div>
+      <p>원옥 1개로 기력을 가득 채우거나, 합성옥 600개(링크 1회)로 바꿀 수 있습니다.</p>`), row = h("div", "row");
+    const st = h("div", "btn" + (S.res.stone > 0 ? "" : " dis"), `기력 회복 <small>원옥 1</small>`), og = h("div", "btn" + (S.res.stone > 0 ? "" : " dis"), `합성옥 600 <small>원옥 1</small>`), n = h("div", "btn n", "닫기");
+    const done = (msg) => { save(); md.remove(); toast(msg); render(); if (after) after(); };
+    st.onclick = () => { if (S.res.stone <= 0) return toast("원옥이 부족합니다"); S.res.stone--; S.res.stam += stamMax(); done(`기력 +${stamMax()}`); };
+    og.onclick = () => { if (S.res.stone <= 0) return toast("원옥이 부족합니다"); S.res.stone--; S.res.orb += 600; done("합성옥 +600"); };
+    n.onclick = () => md.remove(); row.append(st, og, n); b.appendChild(row); md.appendChild(b); sheet.appendChild(md);
+  }
   function confirmBox(title, body, yes, onYes) {
     const m = h("div", "modal"), b = h("div", "box", `<h3>${esc(title)}</h3><p>${body}</p>`), row = h("div", "row");
     const n = h("div", "btn n", "취소"), y = h("div", "btn", esc(yes));
@@ -29464,8 +29503,8 @@ window.BSL_DEV = true;
     tickStamina();
     const r = S.res, d = h("div", "res");
     const chip = (k, txt, plus) => { const c = h("div", "btn chip", `<b class="ii">${icn(ITEM[k].ic)}</b><span class="en">${txt}</span>${plus ? '<i class="pl">+</i>' : ""}`); c.onclick = () => itemInfo(k, HAVE[k]()); d.appendChild(c); return c; };
-    if (withStam) chip("stam", `${r.stam}/${stamMax()}`);
-    chip("coin", fmt(r.coin)); chip("orb", fmt(r.orb), true);
+    if (withStam) { const sc = chip("stam", `${r.stam}/${stamMax()}`, true); sc.onclick = () => stoneBox(); }
+    chip("coin", fmt(r.coin)); const oc = chip("orb", fmt(r.orb), true); oc.onclick = () => stoneBox(); chip("stone", r.stone || 0, true).onclick = () => stoneBox();
     const tk = chip("ticket", r.ticket, true); tk.onclick = () => go("gacha");
     return d;
   }
@@ -29583,7 +29622,7 @@ window.BSL_DEV = true;
       const pn = h("div", "lb-panel"); ui.appendChild(pn);
       const tile = (cls, x, y, w, hh, html, fn) => { const t = h("div", "btn lt " + cls, html); Object.assign(t.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px" }); t.onclick = fn; pn.appendChild(t); return t; };
       const ci = curStage(), cs = TD.STAGES[ci], locked = () => toast("아직 접근 권한이 없습니다");
-      tile("stam", 0, 0, 176, 178, `<i class="pl">+</i><div class="num en">${S.res.stam}</div><div class="cap">기력<span class="en" style="color:#9aa0aa;font-weight:500">/${stamMax()}</span></div>`, () => toast(`기력은 ${STAM_EVERY / 60}분마다 1 회복됩니다`));
+      tile("stam", 0, 0, 176, 178, `<i class="pl">+</i><div class="num en">${S.res.stam}</div><div class="cap">기력<span class="en" style="color:#9aa0aa;font-weight:500">/${stamMax()}</span></div>`, () => stoneBox());
       tile("op lt-op", 186, 0, 250, 178, `<div class="bar"></div><div class="big en">TERMINAL</div><div class="ko">작전</div><div class="cur"><b>현재</b><span class="en">${cs.code}</span>${esc(cs.name)}</div>`, () => go("ops"));
       const e1 = tile("ev", 446, 0, 164, 84, `<div class="lb" style="font-size:19px"><small>ARCHIVE</small>${esc(nb.n)}</div>`, () => go("gacha", { banner: NEWS })); e1.style.backgroundImage = `url(${opArt(nb.art[0], "full")})`; e1.style.backgroundPosition = "center 18%";
       const e2 = tile("ev", 446, 94, 164, 84, `<div class="lb" style="font-size:19px"><small>EPISODE 01</small>망자의 행진</div>`, () => go("chapters")); e2.style.backgroundImage = `url(${ART.st_war || ART.bg})`;
@@ -29993,7 +30032,7 @@ window.BSL_DEV = true;
         if (!m.fixed && !squadIds().length) return toast("편성에 가사인격이 없습니다");
         if (practice) return launch(sel, true);
         if (!m.fixed && !(S.seen || {})["guide:lv"]) { const have = underRec(m, m.squad ? squadIds().slice(0, m.squad) : squadIds()); if (have) { (S.seen = S.seen || {})["guide:lv"] = 1; save(); return lvGuide(m, have, () => g.onclick()); } }
-        if (S.res.stam < m.cost) return toast("기력이 부족합니다");
+        if (S.res.stam < m.cost) return stoneBox(`기력이 부족합니다 (필요 ${m.cost})`);
         S.res.stam -= m.cost; save();
         const key = s.code + ":before";
         if (STORIES[key] && !(S.seen || {})[key]) { (S.seen = S.seen || {})[key] = 1; save(); playStory(key, () => launch(sel)); }
@@ -30259,11 +30298,11 @@ window.BSL_DEV = true;
           <div class="lu-hint">EXP ${fmt(o.xp || 0)}/${fmt(nx)} · 위아래로 밀어 목표 레벨 선택</div>`;
         btn.classList.toggle("dis", to === o.lvl || short);
       };
-      const step = (k) => { const n = Math.max(o.lvl, Math.min(mL, to + k)); if (n !== to) { to = n; draw(); } };
+      const step = (k) => { const top = reach > o.lvl ? reach : mL, n = Math.max(o.lvl, Math.min(top, to + k)); if (n !== to) { to = n; draw(); } };   // (12/6 밤) the wheel stops at what the records on hand can reach (it ran past it, and the button went dead with no reason given)
       strip.addEventListener("wheel", (e) => { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, { passive: false });
       let dy = null, acc = 0;
       strip.addEventListener("pointerdown", (e) => { dy = e.clientY; acc = 0; strip.setPointerCapture(e.pointerId); });
-      strip.addEventListener("pointermove", (e) => { if (dy === null) return; acc += dy - e.clientY; dy = e.clientY; const k = Math.trunc(acc / 18); if (k) { acc -= k * 18; step(k); } });
+      strip.addEventListener("pointermove", (e) => { if (dy === null) return; acc += dy - e.clientY; dy = e.clientY; const k = Math.trunc(acc / 34); if (k) { acc -= k * 34; step(k); } });   // 18 → 34 px a level: a small pull moved it ten levels
       strip.addEventListener("pointerup", () => { dy = null; });
       strip.addEventListener("click", (e) => { if (e.target.closest(".lu-up.b")) step(1); else if (e.target.closest(".lu-up")) step(2); else if (e.target.closest(".lu-chev")) step(-1); });
       maxf.onclick = () => { to = Math.max(o.lvl, reach > o.lvl ? reach : mL); draw(); };
@@ -30388,8 +30427,11 @@ window.BSL_DEV = true;
       const can1 = S.res.ticket > 0 || S.res.orb >= PULL, can10 = S.res.orb >= PULL * 10 || S.res.ticket >= 10;
       const p1 = h("div", "btn pull p1" + (can1 ? "" : " dis"), `<div class="a">1회</div><div class="b">${S.res.ticket > 0 ? "아카이브 수신권 1" : "합성옥 " + PULL}</div>`);
       const p10 = h("div", "btn pull p10" + (can10 ? "" : " dis"), `<div class="a">10회</div><div class="b">${S.res.ticket >= 10 ? "수신권 10" : "합성옥 " + fmt(PULL * 10)}</div>`);
-      p1.onclick = () => { if (!can1) return toast("합성옥이 부족합니다"); if (S.res.ticket > 0) S.res.ticket--; else S.res.orb -= PULL; showPulls(el, pullN(ban, 1), { banner: ban }); };
-      p10.onclick = () => { if (!can10) return toast("합성옥이 부족합니다"); if (S.res.ticket >= 10) S.res.ticket -= 10; else S.res.orb -= PULL * 10; showPulls(el, pullN(ban, 10), { banner: ban }); };
+      /* (12/6 밤) a link paid in 합성옥 asks first (the newcomer test spent it unawares once the tickets ran out); short of 합성옥, the 원옥 box opens */
+      p1.onclick = () => { if (!can1) return S.res.stone > 0 ? stoneBox("합성옥이 부족합니다") : toast("합성옥이 부족합니다"); if (S.res.ticket > 0) { S.res.ticket--; return showPulls(el, pullN(ban, 1), { banner: ban }); }
+        confirmBox("링크 1회", `수신권이 없습니다. 합성옥 <b>${fmt(PULL)}</b>을 사용합니다. (보유 ${fmt(S.res.orb)})`, "링크", () => { S.res.orb -= PULL; showPulls(el, pullN(ban, 1), { banner: ban }); }); };
+      p10.onclick = () => { if (!can10) return S.res.stone > 0 ? stoneBox("합성옥이 부족합니다") : toast("합성옥이 부족합니다"); if (S.res.ticket >= 10) { S.res.ticket -= 10; return showPulls(el, pullN(ban, 10), { banner: ban }); }
+        confirmBox("링크 10회", `합성옥 <b>${fmt(PULL * 10)}</b>을 사용합니다. (보유 ${fmt(S.res.orb)})`, "링크", () => { S.res.orb -= PULL * 10; showPulls(el, pullN(ban, 10), { banner: ban }); }); };
       el.append(p1, p10);
     },
 
@@ -30453,20 +30495,21 @@ window.BSL_DEV = true;
       el.appendChild(h("div", "rz-wm", EMBLEM_SVG));
       const hexes = [0, 1, 2].map((i) => `<svg viewBox="0 0 60 66" class="${i < r.stars ? "on" : ""}" style="animation-delay:${0.35 + i * 0.18}s"><path d="M30 2l26 15v32L30 64 4 49V17z"/><path class="in" d="M30 14l6 12h-12zM18 38l6-12 6 12zM42 38l-6-12-6 12zM30 33v-7M24 38l6-5 6 5"/></svg>`).join("");
       const need = playerExpNeed(), f = Math.min(1, S.exp / need), f0 = rw.lvup ? 0 : Math.max(0, (S.exp - (rw.exp || 0)) / need);
-      const items = [rw.coin && ["coin", rw.coin], rw.orb && ["orb", rw.orb], rw.refund && ["stam", rw.refund], ...(rw.items || [])].filter(Boolean)
+      const items = [rw.coin && ["coin", rw.coin], rw.stone && ["stone", rw.stone], rw.orb && ["orb", rw.orb], rw.refund && ["stam", rw.refund], ...(rw.items || [])].filter(Boolean)
         .map(([k, n]) => `<div class="rz-it t${(ITEM[k] || {}).tier || 0}">${icn(ITEM[k].ic)}<b class="en">+${fmt(n)}</b></div>`).join("");
       const box = h("div", "rz-l", `<div class="rz-op"><small class="en">OPERATION</small><b class="en">${esc(s.code)}</b></div>
         <div class="rz-nm">${esc(s.name)}</div>
         <div class="rz-big">${win ? "작전 종료" : "작전 실패"}</div>
         <div class="rz-en en${win ? "" : " bad"}">${win ? "MISSION RESULTS" : "MISSION FAILED"}</div>
-        ${win ? `<div class="rz-md">${hexes}</div>` : ""}`);
-      el.appendChild(box);
+        ${win ? `<div class="rz-md">${hexes}</div>` : ""}
+        ${!win && s.lose ? `<div class="rz-adv"><b>다시 하기 전에</b><p>${esc(s.lose)}</p><small>작전 화면의 ‘연습’은 기력을 쓰지 않습니다.</small></div>` : ""}`);   /* (12/6 밤) the stage's advice on a loss: the newcomer test lost BL-06 three times and never saw it (it was drawn only in the test builds' battle panel) */
+      el.appendChild(box); if (!win && s.lose) el.classList.add("rzlose");
       const lv = h("div", "rz-lv", `<div class="n en"><small>LV</small>${S.lvl}</div><div class="rz-exp"><i style="width:${(f0 * 100).toFixed(1)}%"></i><span class="en"><small>EXP</small> ${fmt(S.exp)}<em>/${fmt(need)}</em></span></div>${rw.lvup ? '<div class="up en">LEVEL UP</div>' : ""}`);
       el.appendChild(lv);
       if (items) el.appendChild(h("div", "rz-rw", items));
       requestAnimationFrame(() => requestAnimationFrame(() => { const i = lv.querySelector(".rz-exp i"); if (i) i.style.width = (f * 100).toFixed(1) + "%"; }));
       const tap = h("div", "rz-tap"); el.appendChild(tap);
-      setTimeout(() => { tap.onclick = () => toStage(r.stageIdx); }, 600);   // not on the tap that ended the battle
+      setTimeout(() => { tap.onclick = () => toStage(r.stageIdx); }, 1200);   // not on the tap that ended the battle (12/6 밤: 0.6 → 1.2 s, the newcomer test tapped through it)
     },
   };
 
@@ -30605,6 +30648,7 @@ window.BSL_DEV = true;
   }
   // ---------- drawn icons, kept in one sprite: items with facets, rims and glints; medals; the lens; the story badge ----------
   const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="g-stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d7ff"/><stop offset=".5" stop-color="#a65ce0"/><stop offset="1" stop-color="#4a1d78"/></linearGradient>
     <linearGradient id="g-orb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc58a"/><stop offset=".45" stop-color="#ff6d2c"/><stop offset="1" stop-color="#b52a0a"/></linearGradient>
     <linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".45" stop-color="#e0ad3a"/><stop offset="1" stop-color="#7c4f0c"/></linearGradient>
     <linearGradient id="g-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d064"/><stop offset="1" stop-color="#b9801a"/></linearGradient>
@@ -30613,6 +30657,7 @@ window.BSL_DEV = true;
     <linearGradient id="g-exp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f88a"/><stop offset=".55" stop-color="#c6d82c"/><stop offset="1" stop-color="#6f8a12"/></linearGradient>
     <linearGradient id="g-md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fdcff"/><stop offset=".5" stop-color="#1c9fe0"/><stop offset="1" stop-color="#0b5f9c"/></linearGradient>
     <radialGradient id="g-glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient>
+    <symbol id="it-stone" viewBox="0 0 64 64"><path d="M32 4 52 16 56 40 38 60 20 58 8 36 14 14z" fill="url(#g-stone)"/><path d="M32 4 52 16 34 28 14 14z" fill="#fff" opacity=".42"/><path d="M34 28 56 40 38 60z" fill="#000" opacity=".22"/><path d="M14 14 34 28 20 58 8 36z" fill="#fff" opacity=".12"/></symbol>
     <symbol id="it-orb" viewBox="0 0 64 64"><path d="M32 3 55 25 32 61 9 25z" fill="url(#g-orb)"/><path d="M32 3 55 25 32 31z" fill="#ffe2c4" opacity=".55"/><path d="M32 3 9 25 32 31z" fill="#fff" opacity=".38"/>
       <path d="M9 25 32 31v30z" fill="#6e1704" opacity=".35"/><path d="M55 25 32 31v30z" fill="#a52f0a" opacity=".22"/><path d="M32 3 55 25 32 61 9 25z" fill="none" stroke="#4a1203" stroke-width="1.6" stroke-linejoin="round"/>
       <path d="M17 22l7-8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="44" cy="40" r="1.6" fill="#fff" opacity=".8"/></symbol>
@@ -30672,7 +30717,8 @@ window.BSL_DEV = true;
   };
   const CLS_REP = { 선봉: "vanguard", 근위: "guard", 중장: "defender", 저격: "sniper", 술사: "caster", 의무: "medic", 보조: "supporter", 특수: "specialist" };
   const ITEM = {
-    orb: { n: "합성옥", ic: "it-orb", d: "아카이브에서 가사인격체와 링크할 때 쓰는 결정. 600개로 링크 1회를 실행할 수 있다.", src: "작전 첫 클리어 · 수신 선물" },
+    stone: { n: "원옥", ic: "it-stone", d: "다듬지 않은 결정. 1개를 합성옥 600개(링크 1회)로 바꾸거나, 기력을 가득 채우는 데 쓴다. 기력 칸이나 합성옥 칸의 +에서.", src: "작전 첫 클리어" },
+    orb: { n: "합성옥", ic: "it-orb", d: "아카이브에서 가사인격체와 링크할 때 쓰는 결정. 600개로 링크 1회를 실행할 수 있다.", src: "원옥 교환 · 수신 선물" },
     coin: { n: "주화", ic: "it-coin", d: "가사인격의 레벨업과 정예화에 드는 통화.", src: "작전 클리어 · 받은 별이 많을수록 더 많이" },
     stam: { n: "기력", ic: "it-stam", d: "작전을 개시할 때 소모한다. 6분마다 1씩 회복되고, 수신자 레벨이 오르면 가득 찬다.", src: "시간 경과 · 레벨 업" },
     ticket: { n: "아카이브 수신권", ic: "it-ticket", d: "합성옥 없이 아카이브 링크 1회를 실행한다.", src: "수신 선물" },
@@ -30722,7 +30768,7 @@ window.BSL_DEV = true;
     }
     sheet.appendChild(m);
   }
-  const HAVE = { orb: () => S.res.orb, coin: () => S.res.coin, stam: () => S.res.stam, ticket: () => S.res.ticket, start: () => S.res.start, exp: () => S.exp };
+  const HAVE = { stone: () => S.res.stone, orb: () => S.res.orb, coin: () => S.res.coin, stam: () => S.res.stam, ticket: () => S.res.ticket, start: () => S.res.start, exp: () => S.exp };
   // ---------- the growth economy: records, books, chips, materials ----------
   const EC = window.BSL_ECON;
   const icOf = (k, it) => k === "perm" ? "it-perm" : k === "rush" ? "it-rush" : k.startsWith("bm") ? "it-bm" + it.tier : k.startsWith("rec") ? "it-rec" + it.tier : k.startsWith("bk") ? "it-book" + it.tier : k.startsWith("chip_") ? "chipc-1-" + CLS_REP[it.cls] : k.startsWith("pack_") ? "chipc-2-" + CLS_REP[it.cls] : "it-" + k.slice(3) + it.tier;
@@ -31615,7 +31661,7 @@ window.BSL_DEV = true;
     const w = h("div", "itm-m rw-m"); w.onclick = (e) => { if (e.target === w) w.remove(); };
     const cell = (k, n, tag, got) => `<div class="btn rw-it${got ? " got" : ""}" data-k="${k}"><div class="ci">${icn(ITEM[k].ic)}</div><b class="en">${n}</b>${tag ? `<em>${tag}</em>` : ""}<span>${ITEM[k].n}</span></div>`;
     w.innerHTML = `<div class="rw-b"><div class="rw-h"><b>보상</b><span class="en">${s.code} ${esc(s.name)}</span></div>
-      ${m.first.orb ? `<div class="rw-sec"><div class="lb">첫 클리어 보상</div><div class="row">${cell("orb", fmt(m.first.orb), rec.clears ? "획득 완료" : "", !!rec.clears)}</div></div>` : ""}
+      ${m.first.orb ? `<div class="rw-sec"><div class="lb">첫 클리어 보상</div><div class="row">${cell("stone", Math.max(1, Math.round(m.first.orb / 600)), rec.clears ? "획득 완료" : "", !!rec.clears)}</div></div>` : ""}
       <div class="rw-sec"><div class="lb">고정 보상</div><div class="row">${cell("coin", fmt(m.coin), "")}${cell("exp", fmt(m.exp), "")}${dp.filter((d) => !d[2]).map(([k, n]) => cell(k, n, "")).join("")}</div></div>
       ${dp.some((d) => d[2]) ? `<div class="rw-sec"><div class="lb">확률 보상</div><div class="row">${dp.filter((d) => d[2]).map(([k, n, t]) => cell(k, n || "", t)).join("")}</div>${m.supply ? `<p>${EC.SUPPLY[m.supply].mat ? "보강 자재는 클리어할 때마다 나오고, 강화 골조는 확률로 더해진다." : "클리어할 때마다 칩이 하나 이상 나온다."}</p>` : `<p>재료는 확률로 나온다. 높은 등급일수록 드물다.</p>`}</div>` : ""}
       <div class="rw-sec"><div class="lb">평가 보상</div><div class="row">${cell("coin", "+200", "별 1개마다")}</div><p>받은 별 하나마다 주화 200이 더해진다. 실패하면 소모한 기력 중 ${m.cost - 1}을 돌려받는다.</p></div></div>`;
@@ -31707,7 +31753,7 @@ window.BSL_DEV = true;
       <div class="intel"><div class="btn ibox foes"><div class="h">적 정보</div><div class="th">${kinds.slice(0, 3).map(({ k }) => `<span style="background-image:url(${B.foeIcon(k)});${seen(k) ? "" : "filter:brightness(0)"}"></span>`).join("")}</div><i class="lens">${icn("ic-lens")}</i></div>
         <div class="btn ibox map"><div class="h">맵</div><div class="th" style="background-image:url(${mapImg(s)})">${mapVeil(s)}</div><i class="lens">${icn("ic-lens")}</i></div></div>
       <div class="rwrow"><div class="btn l"><span>보상</span><i>${icn("ic-lens")}</i></div>
-        ${m.first.orb ? `<div class="btn rwc${rec.clears ? " got" : ""}" data-k="orb"><i>${icn("it-orb")}</i><b class="en">${fmt(m.first.orb)}</b><em>${rec.clears ? "획득 완료" : "첫 클리어"}</em></div>` : ""}
+        ${m.first.orb ? `<div class="btn rwc${rec.clears ? " got" : ""}" data-k="stone"><i>${icn("it-stone")}</i><b class="en">${Math.max(1, Math.round(m.first.orb / 600))}</b><em>${rec.clears ? "획득 완료" : "첫 클리어"}</em></div>` : ""}
         <div class="btn rwc" data-k="coin"><i>${icn("it-coin")}</i><b class="en">${fmt(m.coin)}+</b></div>
         ${dropPreview(sel).slice(0, m.first.orb ? 3 : 4).map(([k, n, tag]) => `<div class="btn rwc t${ITEM[k].tier || 1}" data-k="${k}"><i>${icn(ITEM[k].ic)}</i><b class="en">${n}</b>${tag ? `<em>${tag}</em>` : ""}</div>`).join("")}</div>`;
     { const bp = d.querySelector(".row2 .tx p"), more = () => bp.classList.toggle("more", bp.scrollTop + bp.clientHeight < bp.scrollHeight - 2); bp.onscroll = more; requestAnimationFrame(more); }   // fade the foot while there is more below
@@ -32925,7 +32971,7 @@ window.BSL_DEV = true;
       const tick = () => { const f = fx[n]; if (f) { delete fx[n]; if (f.includes("!")) jolt(); if (f.includes("~")) { typing = setTimeout(tick, 420); return; } }
         n++; txt.innerHTML = toks.slice(0, n).join(""); if (n >= toks.length) return finishType(); typing = setTimeout(tick, iv); };
       typing = setTimeout(tick, iv);
-      function finishType() { clearTimeout(typing); typing = null; if (Object.values(fx).some((f) => f.includes("!"))) jolt(); for (const k in fx) delete fx[k]; txt.innerHTML = toks.join(""); if (o.cutoff) { waitClick = false; return setTimeout(next, 120); } arrow.style.display = ""; waitClick = true; if (auto) setTimeout(() => { if (auto && waitClick) next(); }, 900 + plain.length * 45); }
+      function finishType() { clearTimeout(typing); typing = null; if (Object.values(fx).some((f) => f.includes("!"))) jolt(); for (const k in fx) delete fx[k]; txt.innerHTML = toks.join(""); if (o.cutoff) { waitClick = false; return setTimeout(next, 120); } arrow.style.display = ""; const lastL = noMoreLines(); arrow.classList.toggle("end", lastL); waitClick = !lastL; if (lastL) setTimeout(() => { if (!ended) waitClick = true; }, 450); if (auto) setTimeout(() => { if (auto && waitClick) next(); }, 900 + plain.length * 45); }
       txt.finish = finishType;
     }
     // { impact: { cg, at: [x, y] (where it bursts, 0..1), sfx: "fx_sfx_kwa", hold } }: the still punched in, flash, the screen jumping,
@@ -32972,6 +33018,10 @@ window.BSL_DEV = true;
       setTimeout(() => { sx.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06) translateY(-10px)" }], { duration: 380, fill: "forwards" }); c.style.transition = "opacity .6s, transform 1s ease-out"; c.style.opacity = 0; c.style.transform = "scale(1.0)"; }, hold);
       setTimeout(() => { sx.remove(); c.remove(); dlg.style.visibility = ""; next(); }, hold + 650);
     }
+    /* (12/6 밤) the scene's last line: the arrow becomes a still square and the tap that closes the scene waits a beat (the newcomer test tapped
+       through the last lines and the screens after them, with nothing to say a scene was ending). Only when nothing that could still speak is left */
+    function noMoreLines() { const K = ["say", "nar", "me", "mono", "think", "sys", "ask", "choice", "choices", "testimony", "testi", "inq", "simulate", "title", "if", "call", "steps", "branch", "goto", "card", "evidence"];
+      for (const f of stack) for (let k = f.i; k < f.list.length; k++) { const q = f.list[k]; if (q && typeof q === "object" && K.some((x) => q[x] !== undefined)) return false; } return true; }
     function next() {
       if (ended) return;
       waitClick = false; nbi.classList.remove("hint");
@@ -33237,7 +33287,7 @@ window.BSL_DEV = true;
         const first = rec.clears === 0;
         rec.clears++; rec.stars = Math.max(rec.stars, r.stars);
         reward.coin = m.coin + r.stars * 200; S.res.coin += reward.coin;
-        if (first && m.first.orb) { reward.orb = m.first.orb; S.res.orb += reward.orb; }
+        if (first && m.first.orb) { reward.stone = Math.max(1, Math.round(m.first.orb / 600)); S.res.stone += reward.stone; }   // (12/6 밤) first clears give 원옥 (one per 600 합성옥 of the old reward)
         reward.items = mergeItems(rollDrops(sel)); addItems(reward.items);
         if (m.evidence) {   // (12/5) a chapter 3 investigation: what was found goes into the trial's notebook (S.trial[code].ev), and the hint (a flag the trial reads) when its test holds
           const E = m.evidence, T = (S.trial = S.trial || {})[E.trial] || (S.trial[E.trial] = { ev: [], flags: {}, solved: {}, cp: null }); reward.evidence = [];
