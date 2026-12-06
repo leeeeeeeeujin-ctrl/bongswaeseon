@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# play <command> [args]   — the only way to touch the game. Commands:
+#   shot                      screenshot -> prints the png path (open it with Read)
+#   click X Y                 tap at (X, Y) in the 1280x720 screen
+#   dclick X Y                double tap
+#   hold X Y [ms]             press and hold
+#   drag X1 Y1 X2 Y2          press at 1, slide to 2, release
+#   key NAME                  a key (Escape, Enter, Space, ArrowLeft, ...)
+#   type TEXT                 type text (Korean is fine)
+#   scroll X Y DY [DX]        mouse wheel at (X, Y)
+#   wait MS                   let real time pass (story, menus, animations), up to 15000
+#   advance SECONDS           in battle only: let battle time run on (0.2 to 10 s); battle time is otherwise held still
+import sys, json, urllib.request, urllib.parse
+a = sys.argv[1:]
+if not a: print(open(__file__).read().split('\nimport')[0]); sys.exit()
+c, r = a[0], a[1:]
+keys = {'click': ['x', 'y', 'ms'], 'dclick': ['x', 'y'], 'hold': ['x', 'y', 'ms'], 'drag': ['x1', 'y1', 'x2', 'y2'], 'key': ['k'], 'type': ['t'], 'scroll': ['x', 'y', 'dy', 'dx'], 'wait': ['ms'], 'advance': ['s'], 'shot': []}
+if c not in keys: print(json.dumps({'error': 'unknown command', 'commands': list(keys)})); sys.exit(1)
+if c == 'type': r = [' '.join(r)]
+q = urllib.parse.urlencode(dict(zip(keys[c], r)))
+import time, os
+PORT = os.environ.get('PORT', '8790')
+for attempt in range(25):   # the harness is restarted now and then: wait for it (up to about 2 minutes) rather than fail
+    try: print(urllib.request.urlopen(f'http://127.0.0.1:{PORT}/{c}?{q}', timeout=120).read().decode()); break
+    except Exception as e:
+        if attempt == 24: print(json.dumps({'error': 'harness not answering: ' + str(e)[:100]})); sys.exit(2)
+        time.sleep(5)
