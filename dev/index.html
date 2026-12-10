@@ -8411,16 +8411,24 @@ window.BGM = (() => {
                      "#,,,,.,,,,.,S",
                      "###h##h######"],   // ground 8, high 9
       salve: { n: 2, life: 30 },
-      mul: { hp: 0.753, atk: 0.802 }, rmul: { hp: 0.972, atk: 0.911 },   // hand solution (informer shot from (6,6) by 45 s, salve the merge) wins with 2-3 lives at E1 40-50; without the shot it loses at 89
-      waves: () => { const RIV = { via: [[5, 5], [2, 4]] }, RUE = { via: [[7, 1], [7, 2]] }; return W1([
-        [3, "soldier", 1, 1], [10, "soldier", 2, 1], [17, "soldier", 2, 1, 0, RIV], [24, "chasseur", 1, 1, 0, RUE], [30, "soldier", 1, 2, 2.2],   // each road once, alone
-        [40, "mouchard3", 1, 1, 0, { at: [7, 3], until: 150, goneAt: 150 }],   // the informer stands in the street by the barricades (7,3): he sees the merge (4,3), (4,4) and (7,0) (7,1) (6,6) (11,3)
-        [46, "garderouge", 1, 2, 3], [50, "soldier", 2, 2, 2], [58, "garderouge", 2, 1, 0, RIV], [59, "chasseur", 2, 1], [66, "soldier", 1, 2, 2],   // red coats while he points: two up the street, one round by the river with a rifle behind
-        [76, "soldier", 0, 1], [84, "garderouge", 0, 2, 2.5], [88, "chasseur", 1, 1], [96, "grenadier", 2, 1], [100, "soldier", 2, 3, 1.4, RIV],   // the rue opens behind the barricade; a grenadier the short way while three go round by the river
-        // 110-122: a breath
-        [122, "sergent", 1, 1], [124, "garderouge", 1, 3, 2], [130, "soldier", 2, 2, 1.5, RIV], [136, "chasseur", 0, 2, 2], [146, "grenadier", 0, 1], [146, "garderouge", 2, 2, 2], [156, "soldier", 1, 3, 1.2]]); },
+      mul: { hp: 0.565, atk: 0.601 }, rmul: { hp: 0.729, atk: 0.684 },   // (12/10 evening, five phases) hand solution: shooter facing the informer by 40 s, a blocker at the street mouth (11,3) for the red coats and scouts, pulled back at 124 so the Guard walks into the fire at (4,3) — 3 lives at E1 40-50; no shot at the informer loses at 62; not pulling back 1 life; E0 30 loses
+      waves: () => { const RIV = { via: [[5, 5], [2, 4]] }; return W1([
+        // (12/10 evening, after watching AK 3-7 and 1-7 played through: there every 30-40 s brings a new kind with a new problem and the old kind stops coming — hounds never
+        // return after the first 100 s; a gate unused until then opens mid-stage with something new; the end is a few heavy men, one at a time. Here the old versions sent
+        // soldiers from start to end and only the count changed.) Five phases, each a different problem; each kind belongs to one phase (the red coats come back once the
+        // sergeant brings a new mark).
+        // 1. 0-30 the line: soldiers down the street only. Hold the merge.
+        [4, "soldier", 1, 2, 2.0], [16, "soldier", 1, 3, 1.8],
+        // 2. 30-62 the informer takes the middle of the road (7,3); sling boys run in from the quay and the street and throw only at whoever he points out.
+        [32, "mouchard3", 1, 1, 0, { at: [7, 3], until: 140, goneAt: 140 }], [36, "gamin", 2, 3, 1.0, RIV], [46, "gamin", 1, 3, 1.0], [54, "gamin", 2, 3, 0.9, RIV],
+        // 3. 62-95 red coats (half again as hard while anyone is marked) up the street and the quay, carbines with them.
+        [64, "garderouge", 1, 3, 1.4], [70, "chasseur", 1, 2, 2.0], [80, "garderouge", 2, 3, 1.4], [86, "chasseur", 2, 1],
+        // 4. 95-125 the north alley opens: skirmishers down it shoot anyone standing alone; scouts on the street and the quay turn toward whichever lane is held thinnest.
+        [96, "voltigeur", 0, 3, 2.2], [104, "eclaireur", 1, 3, 1.0], [114, "eclaireur", 2, 3, 1.0],
+        // 5. 125-170 the Guard: grenadiers one at a time, the sergeant (marks whoever hits him hardest) with red coats again.
+        [126, "grenadier", 1, 1], [134, "sergent", 2, 1], [136, "garderouge", 2, 2, 1.5], [144, "grenadier", 0, 1], [154, "grenadier", 1, 1], [156, "garderouge", 1, 2, 1.5]]); },
       desc: "궁 밖 생토노레 거리. 스모퀸이 건넨 마녀의 고약을 빈 칸에 바르면 덤불이 돋습니다. 덤불 위의 가사인격은 적이 노리지 못하고 지목도 받지 않습니다. 고약은 30초 뒤 마르고, 두 번 쓸 수 있습니다.",
-      lose: "40초에 밀고자가 바리케이드 곁 길 한가운데 (7,3)에 서서 합류점 (4,3)과 고지 (4,4)를 봅니다. (6,6)·(7,0)에서는 그를 쏠 수 있지만 거기도 그의 눈에 듭니다. 바리케이드 안쪽 (1,2)·(2,0)·(2,4)는 그가 못 봅니다. 강가로 돈 무리는 (2,4)로 올라와 줄 뒤를 칩니다. 76초에 북쪽 골목 (8,0)이 열립니다. 122초의 하사는 자기를 가장 세게 친 이를 지목하고, 붉은 근위병은 지목이 하나라도 있으면 세집니다." },
+      lose: "32초에 밀고자가 길 한가운데 (7,3)에 서서 합류점 (4,3)과 고지 (4,4)를 봅니다. (6,6)·(7,0)에서는 그를 쏠 수 있지만 거기도 그의 눈에 듭니다. 바리케이드 안쪽 (1,2)·(2,0)·(2,4)는 그가 못 봅니다. 돌팔매 소년은 지목된 이에게만 돌을 던집니다. 강가로 돈 무리는 (2,4)로 올라와 줄 뒤를 칩니다. 96초에 북쪽 골목 (8,0)이 열립니다. 척후병은 덜 막힌 길로 꺾습니다. 134초의 하사는 자기를 가장 세게 친 이를 지목하고, 붉은 근위병은 지목이 하나라도 있으면 세집니다." },
     // C4-02 폭풍 속으로: out of the west gate into the storm. Only the two gate lamps (1,2) (1,4) light anything at first ((1,1) (2,3) (1,5) can take someone); every one of ours
     // lights the way it faces, further every 8 s, and the light starts again from nothing when they are set down again. Gates: 0 the rye (12,1): along the hedge to the north lamp
     // (HEDGE (2,1)-(2,2)) or through the rye onto the road (RYE (6,1)-(6,3)); 1 the Brussels road (12,3), straight; 2 the farm track (6,6), from 96 s, up (6,5)-(6,4) into the road.
