@@ -4,7 +4,7 @@
 // change meaning: a changed picture gets a new name), only the page shell is per build, and the pictures the cache lacks are
 // filled in quietly after the game's loading screen is done (the page sends "fill").
 // The page: network first (a new build shows at once when online), the cache when offline. Pictures and fonts: the cache first.
-const VERSION = "97c255164145";
+const VERSION = "865bddb1144e";
 const SHELL = "bsl-dev-shell-" + VERSION, ASSETS = "bsl-dev-assets";
 const CORE = ["./", "index.html", "manifest.webmanifest", "asset_list.json", "fonts/fonts.css", "icons/icon-192.png", "icons/icon-512.png"];
 const isAsset = (url) => url.pathname.includes("/a/") || url.pathname.includes("/fonts/");

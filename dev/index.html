@@ -11557,7 +11557,7 @@ window.BGM = (() => {
         }
         if (e.drops && e.hoverT > 0) {   // an airship holding over its drop point: the men go down the ropes one by one
           e.hoverT -= dt; const q = e.drops[e.dropI - 1];
-          if (e.hoverT <= 0 && e.leave && e.dropI >= e.drops.length) { e.dead = true; e.landed = true; this.killed++; continue; }
+          if (e.hoverT <= 0 && e.leave && e.dropI >= e.drops.length) { e.dead = true; e.landed = true; this.killed++; this.fx.push({ k: "droneoff", x: e.x, y: e.y, type: e.type, id: e.id, face: e.face, t: 0, life: 1.8 }); continue; }   /* (12/10) the airship climbs away when its men are down */
           while (q && q.left > 0 && e.hoverT <= q.next) {
             q.left--; q.next -= AIR_DROP.gap; e.cargo--;
             const m = this.spawn(q.type, 0), off = [[0, 0], [0.3, -0.25], [-0.3, 0.25], [0.3, 0.25]][q.n - q.left - 1 & 3];
@@ -11624,7 +11624,7 @@ window.BGM = (() => {
           if (reached && e.land) {   // touchdown: the drone drops its man here and pulls away
             e.dead = true; e.landed = true; this.killed++;
             const q = this.spawn(e.drop, 0); CLIMB_USE = this.climber(q.def); q.path = bfsPath(e.land, BASE) || [e.land.slice(), BASE.slice()]; CLIMB_USE = false; q.seg = 0; q.segT = 0; q.x = e.land[0]; q.y = e.land[1]; q.remain = segLen(q.path); q.dropT = this.t;
-            this.total++; this.fx.push({ k: "land", x: e.land[0], y: e.land[1], t: 0, life: 0.8 }); continue;
+            this.total++; this.fx.push({ k: "land", x: e.land[0], y: e.land[1], t: 0, life: 0.8 }); this.fx.push({ k: "droneoff", x: e.x, y: e.y, type: e.type, id: e.id, face: e.face, t: 0, life: 1.4 }); continue;   /* (12/10) the drone pulls away (drawn), it does not just turn into the man */
           }
           if (reached && e.toEscort && this.escort && !e.blockedBy && !e.heldBy) { e.dead = true; e.leaked = true; this.escort.hp -= e.def.life; this.leaked++; this.fx.push({ k: "escorthit", x: this.escort.x, y: this.escort.y, t: 0, life: 0.9 }); continue; }
           if (reached && !e.blockedBy && !e.heldBy && !e.aimHold) { if (e.riders && e.riders.length) this.cargoLeak(e); if (e.def.bomb) this.explode(e); e.dead = true; e.leaked = true; if (e.leakTo) this.meter(e.leakTo.meter, e.leakTo.by); else this.life -= e.def.life; this.leaked++; this.fx.push({ k: "leak", t: 0, life: 0.8 }); continue; }
@@ -14709,6 +14709,10 @@ window.BGM = (() => {
     // chapter 3's dark streets: every square no lamp reaches lies under a blue-black shade
     if (game.stage.lamps) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = tileAt(x, y); if (c === "#" || c === "F" || !game.darkAt(x, y)) continue;
       poly(ctx, quad(x, y, RISE(c) ? HZ + 0.01 : 0.012)); ctx.fillStyle = "rgba(3,5,14,.74)"; ctx.fill(); }
+    // (12/10) where a drone will set its man down: a red ring and a falling chevron on that square while it comes, brighter as it nears (user: "떨구는 게 잘 안 보인다")
+    for (const e of game.enemies) { if (e.dead || !e.land) continue; const lx = e.land[0], ly = e.land[1], d = Math.hypot(e.x - lx, e.y - ly), near = Math.max(0, Math.min(1, 1 - d / 6)), c0 = P(lx, ly, RISE(tileAt(lx, ly)) ? HZ + 0.02 : 0.02), kk = c0[2], pl = 0.5 + 0.5 * Math.sin(clock * 7);
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.55 * near; ctx.strokeStyle = `rgba(255,${110 + 60 * pl},90,1)`; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(c0[0], c0[1], kk * 0.42, kk * 0.18, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      const cy = c0[1] - kk * (0.55 + 0.25 * ((clock * 1.6) % 1)); ctx.fillStyle = "rgba(255,120,90,.9)"; ctx.beginPath(); ctx.moveTo(c0[0] - kk * 0.12, cy - kk * 0.1); ctx.lineTo(c0[0] + kk * 0.12, cy - kk * 0.1); ctx.lineTo(c0[0], cy + kk * 0.04); ctx.closePath(); ctx.fill(); ctx.restore(); }
     // (12/6 chapter 4) the witch's bushes: a low tangle of dark leaves on the square; whoever stands in it cannot be made out
     if (game.bush && game.bush.size) for (const k of game.bush) { const x = k % 100, y = (k / 100) | 0, c = tileAt(x, y), z = RISE(c) ? HZ + 0.02 : 0.02, c0 = P(x, y, z), kk = c0[2];
       const t1 = game.bushEnd && game.bushEnd.get(k), left = t1 ? t1 - game.t : 99; ctx.save(); ctx.globalAlpha = left < 6 ? 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(clock * 9)) * (left / 6) + 0.2 : 1;   /* (12/10) a salve about to wash off flickers */
@@ -14867,6 +14871,12 @@ window.BGM = (() => {
         if (!paused && Math.random() < 0.15 * m) emit({ x: c0[0] + rr(-k0 * 0.2, k0 * 0.2), y: c0[1] - rr(k0 * 0.2, k0 * 0.8), vx: rr(-10, 10), vy: rr(-50, -20), life: 0.6, tex: TEX.glow, col: "#ff6a3a", size: k0 * 0.12, add: true }); }
     }
     for (const fx of game.fx) {
+      if (fx.k === "land" || fx.k === "droneoff") {   /* (12/10) a man set down from the air: dust and a ring where he lands; the drone or airship climbs away and fades (it used to vanish as he appeared) */
+        const u = fx.t / fx.life, c0 = P(fx.x, fx.y, fx.k === "land" ? zOf(Math.round(fx.x), Math.round(fx.y)) + 0.02 : 0), k0 = c0[2];
+        if (fx.k === "land") { ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = "rgba(230,220,200,.9)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(c0[0], c0[1], k0 * (0.2 + 0.4 * u), k0 * (0.08 + 0.16 * u), 0, 0, Math.PI * 2); ctx.stroke();
+          for (let i = 0; i < 7; i++) { const a = i * 0.9 + fx.x; ctx.fillStyle = "rgba(200,190,175,.8)"; ctx.beginPath(); ctx.arc(c0[0] + Math.cos(a) * k0 * 0.45 * u, c0[1] + Math.sin(a) * k0 * 0.18 * u - k0 * 0.1 * u, k0 * 0.05 * (1 - u * 0.5), 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
+        else { const ez = ease(u); ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u * 1.1); drawFlier(ctx, { type: fx.type, id: fx.id || 0, face: fx.face || 1, _off: true }, c0[0] + (fx.face || 1) * k0 * 0.6 * ez, c0[1] - k0 * 1.4 * ez, k0, clock); ctx.restore(); }
+        continue; }
       if (fx.k === "windwarn" || fx.k === "gust") {   // the blizzard: arrows along the side it comes from, then the gust itself streaming across
         const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][fx.dir], u = fx.storm ? Math.max(Math.min(0.5, fx.t / 8), 1 - (fx.life - fx.t) / 2.4) : fx.t / fx.life;   /* the endless blizzard: full strength after its first second, until it is cut short */
         if (fx.k === "windwarn") {
@@ -17963,6 +17973,16 @@ window.BGM = (() => {
       g.fillStyle = "#2b3c48"; g.beginPath(); g.arc(0, h * 0.42, k * 0.09, 0, Math.PI * 2); g.fill();
       g.fillStyle = `rgba(150,225,255,${0.45 + 0.4 * rdy * (0.5 + 0.5 * Math.sin(t * 9))})`; g.beginPath(); g.arc(0, h * 0.42, k * 0.055, 0, Math.PI * 2); g.fill();
     }
+    if (!big && e.land && du === undefined && !e._off) {   /* (12/10) a drone carrying a man: he hangs under it on a short line, swaying, so the drop reads before it happens */
+      const sw = Math.sin(t * 3.1 + e.id) * 0.08, y0 = h * 0.42; g.save(); g.translate(0, y0); g.rotate(sw);
+      g.strokeStyle = "rgba(40,36,34,.9)"; g.lineWidth = Math.max(1, k * 0.018); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, k * 0.12); g.stroke();
+      const fy = k * 0.12; g.fillStyle = "#3a3f52"; g.fillRect(-k * 0.055, fy + k * 0.07, k * 0.11, k * 0.17);   /* the coat */
+      g.fillStyle = "#2a2a30"; g.fillRect(-k * 0.05, fy + k * 0.24, k * 0.035, k * 0.11); g.fillRect(k * 0.015, fy + k * 0.24, k * 0.035, k * 0.11);   /* legs, dangling */
+      g.fillStyle = "#d8c0a8"; g.beginPath(); g.arc(0, fy + k * 0.045, k * 0.042, 0, Math.PI * 2); g.fill();   /* face */
+      g.fillStyle = "#1e1e24"; g.fillRect(-k * 0.045, fy - k * 0.03, k * 0.09, k * 0.05);   /* shako */
+      g.fillStyle = "#c03030"; g.fillRect(-k * 0.045, fy + k * 0.005, k * 0.09, k * 0.012);
+      g.strokeStyle = "#5a4630"; g.lineWidth = Math.max(1, k * 0.014); g.beginPath(); g.moveTo(-k * 0.09, fy + k * 0.2); g.lineTo(k * 0.1, fy + k * 0.06); g.stroke();   /* the musket across him */
+      g.restore(); }
     if (!big) {   // the drone's red eye glows and its rotors whirl
       const ex = w * 0.19, ey = -h * 0.02, pulse = 0.6 + 0.4 * Math.sin(t * 6 + e.id);
       g.globalCompositeOperation = "lighter";
