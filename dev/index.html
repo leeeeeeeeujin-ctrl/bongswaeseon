@@ -14986,11 +14986,13 @@ window.BGM = (() => {
       ctx.save(); ctx.fillStyle = "rgba(255,206,100,.22)"; ctx.strokeStyle = "rgba(255,214,120,.55)"; ctx.lineWidth = 1.5;
       for (const [x, y, hi] of e._sight.L) { const z = hi ? HZ + 0.012 : 0.012, a = P(x - 0.47, y - 0.47, z), b = P(x + 0.47, y - 0.47, z), c = P(x + 0.47, y + 0.47, z), d = P(x - 0.47, y + 0.47, z);
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      const h0 = P(e.x, e.y, 1.9); text("시선", h0[0], h0[1], 15, "rgba(255,220,140,.9)", { align: "center", weight: 800, shadow: true }); ctx.restore(); }
+      const onSpot = (game.search || []).some((q) => Math.abs(q.at[0] - e.x) < 0.75 && Math.abs(q.at[1] - e.y) < 0.75), h0 = P(e.x, e.y, onSpot ? 2.45 : 1.9);   /* (12/10) over the figures (lateLabels); a step higher if he stands by a place to search, whose name sits lower */
+      lateLabels.push(() => text("시선", h0[0], h0[1], 15, "rgba(255,220,140,.9)", { align: "center", weight: 800, shadow: true })); ctx.restore(); }
     if (game.search && game.search.length) for (const q of game.search) { const c0 = P(q.at[0], q.at[1], RISE(tileAt(q.at[0], q.at[1])) ? HZ + 0.02 : 0.03), k0 = c0[2], fr = q.p / q.t, pl = 0.5 + 0.5 * Math.sin(clock * 4);
       ctx.save(); ctx.strokeStyle = q.done ? "rgba(255,214,110,.95)" : `rgba(150,220,255,${0.55 + 0.35 * pl})`; ctx.lineWidth = 2.5; ctx.setLineDash(q.done ? [] : [6, 5]); ctx.beginPath(); ctx.ellipse(c0[0], c0[1], k0 * 0.4, k0 * 0.17, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       if (!q.done && fr > 0) { ctx.strokeStyle = q.by ? "rgba(150,230,255,.98)" : "rgba(150,200,230,.6)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(c0[0], c0[1], k0 * 0.48, k0 * 0.2, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fr); ctx.stroke(); }
-      const h0 = P(q.at[0], q.at[1], 1.15); text((q.done ? "✓ " : "? ") + q.name + (q.tag && !q.done ? " · " + q.tag : ""), h0[0], h0[1], 16, q.done ? "rgba(255,224,140,.98)" : "rgba(200,236,255,.95)", { align: "center", weight: 800, shadow: true }); ctx.restore(); }
+      const h0 = P(q.at[0], q.at[1], 1.15), lab = (q.done ? "✓ " : "? ") + q.name + (q.tag && !q.done ? " · " + q.tag : ""), lc = q.done ? "rgba(255,224,140,.98)" : "rgba(200,236,255,.95)";
+      lateLabels.push(() => text(lab, h0[0], h0[1], 16, lc, { align: "center", weight: 800, shadow: true })); ctx.restore(); }   /* (12/10) over the figures: someone standing there hid it */
     for (const e of game.enemies) if (e.catchCfg && !e.dead && e.catchAcc > 0) { const c0 = P(e.x, e.y, 0.03), k0 = c0[2];
       ctx.strokeStyle = "rgba(255,220,120,.95)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(c0[0], c0[1], k0 * 0.42, k0 * 0.18, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, e.catchAcc / e.catchCfg.t)); ctx.stroke(); }
     for (const fx of game.fx) if (fx.k === "found" || fx.k === "caught") { const u = fx.t / fx.life, h0 = P(fx.x, fx.y, 1.6 + u * 0.6);
@@ -25596,6 +25598,7 @@ window.BGM = (() => {
     if (startOpt.det !== undefined && startOpt.det !== null) game.detStart(startOpt.det);
     if (startOpt.edits) game.editsSet(startOpt.edits);
     if (startOpt.proxy) game.proxyStart(startOpt.proxy);
+    if (startOpt.replay) game.noLose = true;   /* (12/10 밤) 재현을 처음 재생할 때도: 되감기(seek)에서만 걸려 있어서, 한 번도 안 감고 재생만 하면 목숨 0에서 끝나 거짓 줄이 나오기 전에 "끝"이 됐다. 지휘를 넘겨받으면(takeover) 다시 꺼진다 */
   }
   // the lobby drives battles through this
   window.TDB = {
@@ -25620,6 +25623,7 @@ window.BGM = (() => {
         game.noLose = true;   /* (12/10) watching: the other side's version runs on to its end even with no life left, so every line and row can be looked at */
         const goal = Math.max(0, t || 0); let n = 0;
         while (!game.over && game.t < goal - 1e-6 && n++ < 60 * 1200) game.update(1 / 60);
+        if (game.edits && game.editsStep) game.editsStep();   /* (12/10) a jump to 0 s runs no update, so the edits due at 0 s (the other side's version: its added foes count in the total) were not on yet: 0/25 instead of 0/32 */
         game.fx = game.fx.filter((f) => f.k !== "deploy" && f.k !== "land");   /* the drop-in light of everyone set down on the way here is not news at the moment jumped to */
         prevGameT = null; window.__gPrev = game.t;
       },
@@ -36574,6 +36578,7 @@ window.BSL_DEV = true;
           if (rp.live && nd) { const html = `<span class="k">살필 곳</span>${nd.list.map((q) => `<span class="${q.done ? "ok" : ""}">${esc(fill(q.name))}${q.done ? " ✓" : ""}</span>`).join("")}<span class="tm">남은 ${rpMMSS(Math.max(0, (R.to || rp.end) - S2.t))}</span>`; if (gl._h !== html) { gl.innerHTML = html; gl._h = html; }
             if (nd.all && !S2.over && !rpFalseLeft()) { P().pause(true); const done = R.done || []; rpClose(); stack.push({ list: [...done], i: 0 }); return next(); } }
           if (lines.length && !rp.lineLock) { const k = lineAt(S2.t); if (k !== rp.li) { rp.li = k; showLine(); } }
+          if (R.to && rp.toHit && !rp.live && !S2.over && S2.t >= R.to && !S2.paused) P().pause(true);   /* (12/10 밤) 지켜보는 동안엔 끝(to)을 넘겨 재생되지 않는다: 지켜보기가 목숨 0에서도 안 끝나게 된 뒤로, "끝까지 봤네" 다음에 재생을 다시 누르면 끝을 지나 계속 갔다(2:21 / 1:10) */
           if (R.to) { if (S2.t < R.to - 0.5) rp.toHit = false; else if (!rp.toHit && !S2.over) { rp.toHit = true; P().pause(true);   // the end of the stretch the trial plays
               if (rp.live) { if ((!rpNeed() || rpNeed().all) && !rpFalseLeft()) { const done = R.done || []; rpClose(); stack.push({ list: [...done], i: 0 }); return next(); }
                 return rpLiveFail(); }   // time ran out with the places not searched: as a loss, back to the checkpoint
